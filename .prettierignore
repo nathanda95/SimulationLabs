@@ -1,0 +1,5 @@
+/docs/
+/pnpm-lock.yaml
+/.github/pull_request_template.md
+/AGENTS.md
+**/dist/

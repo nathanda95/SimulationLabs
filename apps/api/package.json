@@ -1,0 +1,17 @@
+{
+  "name": "@simulation-academy/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit && tsc -p tests",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7"
+  }
+}

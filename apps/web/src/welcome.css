@@ -1,0 +1,121 @@
+:root {
+  color: #f1f5f9;
+  background: #080d16;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.welcome {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+
+.hero {
+  width: min(100%, 58rem);
+  overflow: hidden;
+  border: 1px solid #2b3b50;
+  border-radius: 1rem;
+  background: #101827;
+}
+
+.orbit-field {
+  position: relative;
+  display: grid;
+  min-height: clamp(13rem, 35vw, 23rem);
+  place-items: center;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at center, #1a394c 0%, transparent 64%),
+    radial-gradient(#94a3b866 1px, transparent 1px) 0 0 / 37px 41px,
+    radial-gradient(#a78bfa66 1px, transparent 1px) 17px 10px / 61px 53px,
+    #0b1320;
+}
+
+.planet {
+  width: clamp(6rem, 16vw, 10rem);
+  aspect-ratio: 1;
+  border: 1px solid #38d9f57a;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(
+      145deg,
+      transparent 0 13px,
+      #a78bfa26 16px,
+      transparent 21px
+    ),
+    radial-gradient(
+      circle at 29% 25%,
+      #8ae8f5,
+      #367790 29%,
+      #33335b 63%,
+      #11172b 83%
+    );
+  box-shadow: 0 0 3rem #38d9f533;
+}
+
+.orbit {
+  position: absolute;
+  border: 1px solid #38d9f56b;
+  border-radius: 50%;
+  aspect-ratio: 3 / 1;
+  transform: rotate(-23deg);
+}
+
+.orbit-wide {
+  width: min(75%, 30rem);
+}
+
+.orbit-close {
+  width: min(56%, 22rem);
+  border-color: #a78bfa91;
+}
+
+.orbit::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #38d9f5;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.orbit-close::after {
+  right: 0;
+  left: auto;
+  background: #a78bfa;
+  transform: translate(50%, -50%);
+}
+
+.welcome-copy {
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  line-height: 1.05;
+}
+
+p {
+  margin: 1rem 0 0;
+  color: #94a3b8;
+}
+
+.campaign-status {
+  color: #a78bfa;
+}
