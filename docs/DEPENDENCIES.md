@@ -1,0 +1,2 @@
+# Lecture des dépendances
+Les nombres abrégés du PDD désignent SA-xxx. SA-015 requiert SA-006 à SA-014 inclus. Les tickets API authentifiés SA-007, SA-011, SA-012 et SA-013 requièrent aussi SA-006 ; SA-013 suppose l’atelier SA-009. SA-014 suppose SA-012 pour le résumé carnet si activé. SA-020 dépend également du catalogue officiel externe. Le traitement séquentiel SA-001 à SA-032 satisfait ces dépendances, sauf blocage externe. En cas de divergence, suivre l’ordre et documenter l’arbitrage.
