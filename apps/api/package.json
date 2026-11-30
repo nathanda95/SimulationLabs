@@ -6,7 +6,8 @@
     "dev": "node --watch --experimental-strip-types src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit && tsc -p tests",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "db:migrate": "node --experimental-strip-types scripts/migrate.ts"
   },
   "dependencies": {
     "fastify": "5.12.8"

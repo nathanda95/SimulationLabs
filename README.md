@@ -31,6 +31,52 @@ curl -i http://127.0.0.1:5173/api/health
 
 Les deux requêtes renvoient HTTP 200 et `{"status":"ok"}`. Le lancement local ne demande ni configuration ni service supplémentaire.
 
+## Développement avec Docker Compose
+
+Démarrer Docker et utiliser Docker Compose v2. Pour lancer les commandes depuis WSL avec Docker Desktop, activer l’intégration pour la distribution WSL. Arrêter les serveurs lancés via `pnpm dev` s’ils occupent les mêmes ports.
+
+```bash
+cp -n .env.example .env
+```
+
+Renseigner `POSTGRES_PASSWORD` dans le fichier `.env`, ignoré par Git. Utiliser une valeur réservée à cette instance locale.
+
+```bash
+docker compose config --quiet
+docker compose up --build --wait
+docker compose ps
+```
+
+| Service    | Adresse                                         |
+| ---------- | ----------------------------------------------- |
+| Web        | `http://127.0.0.1:5173/` (`WEB_PORT`)           |
+| API        | `http://127.0.0.1:3001/api/health` (`API_PORT`) |
+| PostgreSQL | `db:5432` sur le réseau Compose                 |
+
+Les ports web et API sont publiés sur la boucle locale. Compose attend que PostgreSQL accepte une requête SQL avant de démarrer l’API, puis que l’API réponde avant de démarrer le web. Vite transmet `/api` à `http://api:3001` sur le réseau Compose. Les sources sont intégrées dans les images. Relancer `docker compose up --build --wait` après une modification, ou utiliser `pnpm dev` pour travailler avec le rechargement local.
+
+```bash
+curl -i http://127.0.0.1:3001/api/health
+curl -i http://127.0.0.1:5173/api/health
+docker compose exec api pnpm --filter @simulation-academy/api db:migrate
+```
+
+Les deux requêtes doivent renvoyer HTTP 200 et `{"status":"ok"}`. La commande `db:migrate` est le point d’entrée pour les migrations applicatives. Elle affiche actuellement « Aucune migration disponible. ».
+
+### Recette de persistance
+
+Sur l’instance de développement, la commande suivante ajoute un marqueur de recette temporaire dans PostgreSQL. Après redémarrage, attendre que `docker compose ps` indique `healthy` pour les trois services, puis lire le marqueur et supprimer la table créée pour la recette.
+
+```bash
+docker compose exec db psql -U simulation_academy -d simulation_academy -v ON_ERROR_STOP=1 -c "CREATE TABLE sa002_recette (marqueur text); INSERT INTO sa002_recette VALUES ('SA-002');"
+docker compose restart
+docker compose up --wait
+docker compose ps
+docker compose exec db psql -U simulation_academy -d simulation_academy -v ON_ERROR_STOP=1 -c "TABLE sa002_recette; DROP TABLE sa002_recette;"
+```
+
+`docker compose down` arrête et retire les conteneurs. Le volume nommé `postgres-data` conserve les données. Garder le même mot de passe dans `.env` pour les démarrages suivants. PostgreSQL utilise cette valeur pour initialiser un volume vide.
+
 ## Vérifications
 
 ```bash
