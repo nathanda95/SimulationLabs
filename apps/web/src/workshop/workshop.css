@@ -1,4 +1,8 @@
 .workshop-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-3);
+  align-items: center;
   margin-block: var(--sa-space-3) var(--sa-space-4);
 }
 .workshop-tabs {

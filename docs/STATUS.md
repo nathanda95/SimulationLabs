@@ -18,7 +18,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-010 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-011 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-012 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-013 | pending | — |
+| SA-013 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-014 | pending | — |
 | SA-015 | pending | — |
 | SA-016 | pending | — |
@@ -167,4 +167,15 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (5 tests). Le test carnet vérifie le CRUD, la relecture après logout/login, le filtrage par expérience, le refus des écritures sans origine autorisée et l’isolation lecture/modification/suppression entre deux comptes.
 - **Navigateur** : Chromium 1440×900 et 390×844, comparé au carnet du prototype. Création d’une note liée dans l’atelier, aperçu Markdown sans balise HTML brute, sauvegarde et édition, relecture dans un nouveau contexte après connexion puis suppression. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Captures [ordinateur](recette/sa-012/carnet-1440.png) et [mobile](recette/sa-012/carnet-390.png). Projet et volume de recette retirés.
 - **Limites** : sauvegarde explicite. Le brouillon est local à l’éditeur. Voir « Recette du carnet » dans le README.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-013 — 1er décembre 2026
+
+- **Fichiers** : API et dépôt du musée, migration Drizzle 0002, contrats partagés, galerie et détail dans le web, vignette PNG de démonstration, tests, README et captures.
+- **Décisions** : la création est explicite et possible avant Bronze sur une expérience accessible. Les pièces restent privées. Le serveur choisit une miniature locale connue à partir du catalogue. L’interface affiche un visuel de secours en cas d’absence ou d’échec de chargement.
+- **Qualité** : installation verrouillée, formatage, lint, typecheck, 37 tests Vitest, build et génération Drizzle sans delta réussis dans une copie propre, hors fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` réussis dans un projet isolé. Les 6 tests couvrent notamment le CRUD, la relecture après reconnexion, l’isolation entre propriétaires et le refus de la visibilité publique. Migration 0002 vérifiée sur l’ancien schéma avec conservation d’une pièce préexistante. Projet et volume de recette retirés.
+- **Navigateur** : Chromium 1440×900 et 390×844, comparé au musée du prototype. Création via l’atelier, miniature, mise à jour, actualisation, accès tiers refusé, secours après blocage du PNG et suppression vérifiés. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées sur la galerie. Voir « Recette du musée » dans le README.
+- **Captures** : [galerie ordinateur](recette/sa-013/galerie-1440.png), [détail ordinateur](recette/sa-013/detail-1440.png), [galerie mobile](recette/sa-013/galerie-390.png), [détail mobile](recette/sa-013/detail-390.png).
+- **Limites** : miniature prédéfinie de la démo, sans capture utilisateur. Publication et versions avancées hors périmètre.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

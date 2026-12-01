@@ -1,3 +1,4 @@
+import { MuseumPage } from './museum/museum';
 import { JournalPage } from './journal/journal';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -39,11 +40,14 @@ function Welcome() {
 const path = location.pathname.replace(/\/$/, '');
 const worldRoute = /^\/campaign\/([a-z0-9-]+)$/.exec(path);
 const labRoute = /^\/lab\/([a-z0-9-]+)$/.exec(path);
+const itemRoute = /^\/museum\/([a-f0-9-]+)$/.exec(path);
 const page =
   path === '/ui' ? (
     <Catalog />
   ) : path === '/journal' ? (
     <JournalPage />
+  ) : path === '/museum' || itemRoute ? (
+    <MuseumPage itemId={itemRoute?.[1]} />
   ) : path === '/campaign' || worldRoute || labRoute ? (
     <CampaignPage worldId={worldRoute?.[1]} labId={labRoute?.[1]} />
   ) : (

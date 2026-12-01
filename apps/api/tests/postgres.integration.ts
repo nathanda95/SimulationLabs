@@ -205,7 +205,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 2);
+  assert.equal(journal.rows[0].count, 3);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -775,6 +775,180 @@ test('carnet CRUD, reconnexion, protection CSRF et isolation des notes par propr
       404,
     );
     assert.deepEqual((await list(again)).json(), []);
+  } finally {
+    await app.close();
+    await pool.end();
+  }
+});
+
+test('musée CRUD privé, miniature contrôlée et persistance après reconnexion', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-013';
+  const emailA = 'museum-a@example.invalid';
+  const emailB = 'museum-b@example.invalid';
+  const owner = await createAccount(db, {
+    email: emailA,
+    displayName: 'Compte fictif musée A',
+    password,
+  });
+  await createAccount(db, {
+    email: emailB,
+    displayName: 'Compte fictif musée B',
+    password,
+  });
+  const catalog = await loadCatalog('fixture');
+  const [first, second] = catalog.experiments;
+  assert(first && second);
+  const pool = new Pool({ database });
+  const app = createApp({
+    db: drizzle(pool),
+    origin,
+    secureCookies: true,
+    catalog,
+  });
+  try {
+    async function signIn(email: string) {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return String(result.headers['set-cookie']).split(';')[0]!;
+    }
+    const a = await signIn(emailA);
+    const b = await signIn(emailB);
+    assert.equal((await app.inject('/api/museum')).statusCode, 401);
+    const data = {
+      experimentId: first.id,
+      title: 'Pièce fictive',
+      description: 'Signal cyan.',
+    };
+    const create = (payload: Record<string, unknown>, from = origin) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/museum/items',
+        headers: { origin: from, cookie: a },
+        payload,
+      });
+    assert.equal(
+      (await create({ ...data, visibility: 'public' })).statusCode,
+      400,
+    );
+    assert.equal(
+      (await create({ ...data, thumbnail: 'fixture-non-autorisée' }))
+        .statusCode,
+      400,
+    );
+    assert.equal(
+      (await create(data, 'https://other.example.invalid')).statusCode,
+      403,
+    );
+    assert.equal(
+      (await create({ ...data, experimentId: second.id })).statusCode,
+      409,
+    );
+    const created = await create(data);
+    assert.equal(created.statusCode, 201);
+    const entry = created.json();
+    assert.equal(entry.visibility, 'private');
+    assert.equal(entry.thumbnail, 'orbit-preview');
+    assert.equal(entry.userId, undefined);
+    assert.equal(entry.publishedVersionId, undefined);
+    assert.deepEqual(await userRepository(db, owner.id).listMedals(), []);
+    const path = `/api/museum/items/${entry.id}`;
+    assert.equal(created.headers.location, path);
+    assert.equal(created.headers['cache-control'], 'no-store');
+    const list = (cookie: string) =>
+      app.inject({ url: '/api/museum', headers: { cookie } });
+    assert.deepEqual((await list(a)).json(), [entry]);
+    assert.deepEqual((await list(b)).json(), []);
+    assert.equal(
+      (await app.inject({ url: path, headers: { cookie: b } })).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'PATCH',
+          url: path,
+          headers: { cookie: b, origin },
+          payload: { title: 'Pièce étrangère fictive' },
+        })
+      ).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: path,
+          headers: { cookie: b, origin },
+        })
+      ).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'PATCH',
+          url: path,
+          headers: { cookie: a, origin },
+          payload: { visibility: 'public' },
+        })
+      ).statusCode,
+      400,
+    );
+    const updated = await app.inject({
+      method: 'PATCH',
+      url: path,
+      headers: { cookie: a, origin },
+      payload: { title: 'Pièce fictive modifiée' },
+    });
+    assert.equal(updated.statusCode, 200);
+    assert.equal(updated.json().thumbnail, 'orbit-preview');
+
+    // The second experience has no preset thumbnail even after it becomes available.
+    await db
+      .insert(medals)
+      .values({ userId: owner.id, experimentId: first.id, tier: 'bronze' });
+    const fallback = await create({ ...data, experimentId: second.id });
+    assert.equal(fallback.statusCode, 201);
+    assert.equal(fallback.json().thumbnail, null);
+    assert.equal(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/logout',
+          headers: { cookie: a, origin },
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal((await list(a)).statusCode, 401);
+    const nextSession = await signIn(emailA);
+    const reopened = await app.inject({
+      url: path,
+      headers: { cookie: nextSession },
+    });
+    assert.deepEqual(reopened.json(), updated.json());
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: path,
+          headers: { cookie: nextSession, origin },
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal(
+      (await app.inject({ url: path, headers: { cookie: nextSession } }))
+        .statusCode,
+      404,
+    );
+    assert.equal((await list(nextSession)).json().length, 1);
   } finally {
     await app.close();
     await pool.end();

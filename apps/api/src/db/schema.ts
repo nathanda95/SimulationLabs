@@ -101,6 +101,8 @@ export const museumItems = pgTable(
     userId: owner(),
     experimentId: text('experiment_id'),
     title: text('title').notNull(),
+    description: text('description').default('').notNull(),
+    createdAt: instant('created_at').defaultNow().notNull(),
     visibility: museumVisibility('visibility').default('private').notNull(),
     publishedVersionId: uuid('published_version_id'),
   },

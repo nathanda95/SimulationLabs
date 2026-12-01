@@ -170,6 +170,11 @@ function WorkshopContent({
         >
           {statusLabels[status]}
         </Badge>
+        {details.bronze && (
+          <a href={`/museum?experienceId=${encodeURIComponent(nodeId)}`}>
+            Ajouter au musée
+          </a>
+        )}
       </div>
       <div
         className="workshop-tabs"

@@ -169,6 +169,21 @@ Après démarrage de Compose et exécution de `db:migrate`, connecter un compte 
 4. Supprimer la note avec le bouton de confirmation. Elle disparaît de la liste.
 5. Pour vérifier l’isolation serveur et le CRUD, exécuter `docker compose exec api pnpm --filter @simulation-academy/api db:test`. Les requêtes d’un autre compte vers l’ID d’une note reçoivent 404.
 
+## Recette du musée
+
+Après démarrage de Compose et exécution de `db:migrate`, connecter un compte local dans [le musée](http://127.0.0.1:5173/museum). Depuis l’atelier de l’expérience fictive A, « Ajouter au musée » ouvre le formulaire avec l’expérience présélectionnée.
+
+1. Saisir un titre et une courte description, puis cliquer sur « Créer la pièce privée ». Le détail montre le badge « Privée », la miniature de la démo, la date et l’expérience associée. La création est volontaire et possible avant Bronze sur une expérience accessible.
+2. Modifier le titre et enregistrer. Revenir à la galerie, puis recharger. La carte porte le nouveau titre et donne accès au détail. Le lien « Ouvrir l’expérience » retourne à l’atelier.
+3. Dans une fenêtre privée, se connecter avec un autre compte local et ouvrir la même URL de détail. Vérifier « Pièce introuvable » et l’absence de cette pièce dans la galerie de l’autre compte.
+4. Si l’expérience B est disponible, créer une pièce liée à B pour voir « Miniature indisponible ». Le test de composant couvre également l’échec du chargement de la vignette.
+5. Sur le compte propriétaire, supprimer la pièce de recette et confirmer. Elle disparaît de la galerie.
+
+```bash
+pnpm exec vitest run apps/web/tests/museum.test.tsx
+docker compose exec api pnpm --filter @simulation-academy/api db:test
+```
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.

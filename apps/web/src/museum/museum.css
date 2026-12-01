@@ -1,0 +1,147 @@
+.museum-page {
+  width: min(100%, 80rem);
+  margin-inline: auto;
+}
+.museum-page h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: var(--sa-space-4) 0 var(--sa-space-2);
+}
+.museum-page > a {
+  display: inline-block;
+  margin-block-start: var(--sa-space-4);
+}
+.museum-page p,
+.museum-meta {
+  color: var(--sa-muted);
+}
+.museum-page [role='alert'] {
+  color: var(--sa-danger);
+}
+.museum-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--sa-space-4);
+  padding: 0;
+  list-style: none;
+}
+.museum-piece {
+  overflow: hidden;
+}
+.museum-piece h2 {
+  margin: var(--sa-space-4) 0 var(--sa-space-2);
+}
+.museum-piece h2 a,
+.museum-page h1 {
+  overflow-wrap: anywhere;
+}
+.museum-piece h2 a {
+  color: var(--sa-text);
+  text-underline-offset: 0.15em;
+}
+.museum-piece h2 a:hover {
+  color: var(--sa-primary);
+}
+.museum-thumbnail {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-md);
+  background:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--sa-discovery) 18%, transparent),
+      transparent 70%
+    ),
+    var(--sa-orbit-background);
+}
+.museum-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.museum-thumbnail-fallback {
+  display: grid;
+  justify-items: center;
+  gap: var(--sa-space-2);
+  padding: var(--sa-space-2);
+  color: var(--sa-muted);
+  text-align: center;
+}
+.museum-thumbnail-fallback > span {
+  color: var(--sa-discovery);
+  font-size: 2rem;
+}
+.museum-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sa-space-2) var(--sa-space-3);
+  margin-block-start: var(--sa-space-3);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.museum-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--sa-space-4);
+  margin-block-start: var(--sa-space-4);
+}
+.museum-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.museum-piece > a {
+  display: inline-block;
+  margin-block-start: var(--sa-space-3);
+}
+.museum-editor {
+  margin-block-start: var(--sa-space-4);
+}
+.museum-detail .museum-editor {
+  margin-block-start: 0;
+}
+.museum-editor h2 {
+  margin: 0 0 var(--sa-space-3);
+}
+.museum-editor form,
+.museum-editor label {
+  display: grid;
+  gap: var(--sa-space-2);
+}
+.museum-editor form {
+  gap: var(--sa-space-3);
+}
+.museum-editor form .sa-button {
+  justify-self: start;
+}
+.museum-editor input,
+.museum-editor select,
+.museum-editor textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--sa-space-2) var(--sa-space-3);
+  border: 1px solid var(--sa-muted);
+  border-radius: var(--sa-radius-md);
+  background: var(--sa-background);
+  color: var(--sa-text);
+}
+.museum-editor > .sa-button,
+.museum-actions {
+  margin-block-start: var(--sa-space-4);
+}
+.museum-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sa-space-2);
+}
+@media (max-width: 50rem) {
+  .museum-detail {
+    grid-template-columns: 1fr;
+  }
+}

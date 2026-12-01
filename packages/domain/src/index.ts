@@ -89,3 +89,16 @@ export type NoteDraft = {
 };
 
 export type ResearchNote = NoteDraft & { id: string; updatedAt: string };
+
+export type MuseumDraft = {
+  title: string;
+  description: string;
+  experimentId: string;
+};
+export type MuseumPiece = Omit<MuseumDraft, 'experimentId'> & {
+  id: string;
+  experimentId: string | null;
+  visibility: 'private';
+  createdAt: string;
+  thumbnail: 'orbit-preview' | null;
+};

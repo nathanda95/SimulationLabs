@@ -17,6 +17,7 @@ const nav = [
   { href: '/', label: 'Accueil', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎', current: true },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
+  { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
 ];
 type Data = { catalog: Catalog; progress: ProgressResponse | null };

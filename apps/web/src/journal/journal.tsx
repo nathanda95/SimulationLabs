@@ -11,6 +11,7 @@ const nav = [
   { href: '/', label: 'Accueil', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
   { href: '/journal', label: 'Carnet', symbol: '▤', current: true },
+  { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
 ];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {

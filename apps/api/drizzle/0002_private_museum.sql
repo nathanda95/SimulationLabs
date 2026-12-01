@@ -1,0 +1,2 @@
+ALTER TABLE "museum_items" ADD COLUMN "description" text DEFAULT '' NOT NULL;--> statement-breakpoint
+ALTER TABLE "museum_items" ADD COLUMN "created_at" timestamp with time zone DEFAULT now() NOT NULL;
