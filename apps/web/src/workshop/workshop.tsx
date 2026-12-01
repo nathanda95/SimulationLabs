@@ -1,3 +1,4 @@
+import { BronzeChecklist } from './bronze-checklist';
 import { OrbitSimulation } from './orbit-simulation';
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -105,13 +106,20 @@ export function Workshop({
           )}
         </Card>
       ) : (
-        <WorkshopContent details={state.details} />
+        <WorkshopContent nodeId={nodeId} details={state.details} />
       )}
     </>
   );
 }
 
-function WorkshopContent({ details }: { details: WorkshopDetails }) {
+function WorkshopContent({
+  nodeId,
+  details,
+}: {
+  nodeId: string;
+  details: WorkshopDetails;
+}) {
+  const [status, setStatus] = useState(details.status);
   const [active, setActive] = useState(currentTab);
   const [revealed, setRevealed] = useState(0);
   const prefix = useId();
@@ -151,9 +159,15 @@ function WorkshopContent({ details }: { details: WorkshopDetails }) {
     <>
       <div className="workshop-status">
         <Badge
-          tone={details.status === 'available' ? 'available' : 'discovery'}
+          tone={
+            status === 'available'
+              ? 'available'
+              : status === 'completed' || status === 'mastered'
+                ? 'success'
+                : 'discovery'
+          }
         >
-          {statusLabels[details.status]}
+          {statusLabels[status]}
         </Badge>
       </div>
       <div
@@ -226,11 +240,20 @@ function WorkshopContent({ details }: { details: WorkshopDetails }) {
           <Card>
             <div className="sa-eyebrow">Journal de mission</div>
             <h2 id={`${prefix}-objectives`}>Objectifs</h2>
-            <ul className="workshop-objectives">
-              {details.objectives.map((objective, index) => (
-                <li key={index}>{objective}</li>
-              ))}
-            </ul>
+            {details.bronze ? (
+              <BronzeChecklist
+                nodeId={nodeId}
+                objectives={details.objectives}
+                state={details.bronze}
+                onClaim={setStatus}
+              />
+            ) : (
+              <ul className="workshop-objectives">
+                {details.objectives.map((objective, index) => (
+                  <li key={index}>{objective}</li>
+                ))}
+              </ul>
+            )}
             <h3>Indices</h3>
             {hints.length === 0 ? (
               <p>Aucun indice disponible.</p>

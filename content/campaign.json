@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -18,7 +18,10 @@
       "summary": "Nœud initial de la recette.",
       "prerequisites": [],
       "tiers": {
-        "bronze": ["Confirmer l’état fictif A."]
+        "bronze": [
+          "Confirmer l’état fictif A.",
+          "Confirmer la présence du repère cyan."
+        ]
       },
       "workshop": {
         "demo": "orbit-preview",

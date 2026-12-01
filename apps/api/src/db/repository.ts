@@ -1,4 +1,5 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { bronzeXp } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   medals,
@@ -7,6 +8,7 @@ import {
   progress,
   researchNotes,
   rewardEvents,
+  users,
 } from './schema.ts';
 
 export function userRepository(db: NodePgDatabase, userId: string) {
@@ -28,6 +30,62 @@ export function userRepository(db: NodePgDatabase, userId: string) {
           },
           setWhere: inArray(progress.status, ['locked', 'available']),
         }),
+    lockOwner: () =>
+      db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for('update'),
+    totalXp: async () => {
+      const [row] = await db
+        .select({
+          total: sql`coalesce(sum(${rewardEvents.xpDelta}), 0)`.mapWith(Number),
+        })
+        .from(rewardEvents)
+        .where(eq(rewardEvents.userId, userId));
+      return row!.total;
+    },
+    recordBronze: async (experimentId: string) => {
+      const now = new Date();
+      const [medal] = await db
+        .insert(medals)
+        .values({ userId, experimentId, tier: 'bronze' })
+        .onConflictDoNothing({
+          target: [medals.userId, medals.experimentId, medals.tier],
+        })
+        .returning({ id: medals.id });
+      await db
+        .insert(progress)
+        .values({
+          userId,
+          nodeId: experimentId,
+          status: 'completed',
+          startedAt: now,
+          completedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [progress.userId, progress.nodeId],
+          set: {
+            status: sql`case when ${progress.status} = 'mastered' then ${progress.status} else 'completed'::progress_status end`,
+            startedAt: sql`coalesce(${progress.startedAt}, now())`,
+            completedAt: sql`coalesce(${progress.completedAt}, now())`,
+          },
+        });
+      if (!medal) return 0;
+      const [event] = await db
+        .insert(rewardEvents)
+        .values({
+          userId,
+          rewardKey: `medal:bronze:${experimentId}`,
+          xpDelta: bronzeXp,
+          sourceId: experimentId,
+        })
+        .onConflictDoNothing({
+          target: [rewardEvents.userId, rewardEvents.rewardKey],
+        })
+        .returning({ xp: rewardEvents.xpDelta });
+      return event?.xp ?? 0;
+    },
     listProgress: () =>
       db.select().from(progress).where(eq(progress.userId, userId)),
     listMedals: () => db.select().from(medals).where(eq(medals.userId, userId)),

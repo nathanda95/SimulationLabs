@@ -1,13 +1,17 @@
 import { catalogIdSchema } from '@simulation-academy/content-schema';
 import type { Catalog } from '@simulation-academy/content-schema';
 import { computeProgress } from '@simulation-academy/domain';
-import type { WorkshopDetails } from '@simulation-academy/domain';
+import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
 
 const paramsSchema = z.object({ nodeId: catalogIdSchema });
+const checklistSchema = z.strictObject({
+  catalogVersion: z.string(),
+  checkedCriteria: z.array(z.number().int().nonnegative()),
+});
 
 export function registerProgression(
   app: FastifyInstance,
@@ -56,18 +60,97 @@ export function registerProgression(
       ].find(({ id }) => id === nodeId);
       if (!activity)
         return reply.code(404).send({ error: 'Activité inconnue.' });
-      const node = (await readProgress(request.sessionUser!.id)).find(
-        (candidate) => candidate.nodeId === nodeId,
-      )!;
-      if (node.status === 'locked')
+      return db.transaction(
+        async (tx) => {
+          const repository = userRepository(tx, request.sessionUser!.id);
+          const medals = await repository.listMedals();
+          const node = computeProgress(
+            catalog,
+            await repository.listProgress(),
+            medals,
+          ).find((candidate) => candidate.nodeId === nodeId)!;
+          if (node.status === 'locked')
+            return reply.code(409).send({ error: 'Prérequis incomplets.' });
+          const details: WorkshopDetails = {
+            status: node.status,
+            objectives:
+              'tiers' in activity ? activity.tiers.bronze : activity.objectives,
+            content: 'workshop' in activity ? activity.workshop : undefined,
+          };
+          if ('tiers' in activity) {
+            details.bronze = {
+              earned: medals.some(
+                (medal) =>
+                  medal.experimentId === nodeId && medal.tier === 'bronze',
+              ),
+              totalXp: await repository.totalXp(),
+              catalogVersion: catalog.version,
+            };
+          }
+          return details;
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
+      );
+    },
+  );
+
+  app.post(
+    '/api/experiments/:nodeId/medals/bronze/claim',
+    {
+      preHandler: [requireUser, requireOrigin],
+      bodyLimit: 4096,
+    },
+    async (request, reply) => {
+      const params = paramsSchema.safeParse(request.params);
+      const checklist = checklistSchema.safeParse(request.body);
+      if (!params.success || !checklist.success)
+        return reply
+          .code(400)
+          .send({ error: 'Demande de validation invalide.' });
+      const experiment = catalog.experiments.find(
+        ({ id }) => id === params.data.nodeId,
+      );
+      if (!experiment)
+        return reply.code(404).send({ error: 'Expérience inconnue.' });
+      if (checklist.data.catalogVersion !== catalog.version)
+        return reply
+          .code(409)
+          .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
+      const checked = new Set(checklist.data.checkedCriteria);
+      if (
+        checklist.data.checkedCriteria.length !==
+          experiment.tiers.bronze.length ||
+        !experiment.tiers.bronze.every((_, index) => checked.has(index))
+      ) {
+        return reply
+          .code(422)
+          .send({ error: 'Tous les critères Bronze doivent être confirmés.' });
+      }
+
+      const result = await db.transaction(
+        async (tx) => {
+          const repository = userRepository(tx, request.sessionUser!.id);
+          // Serializes claims for this account, including claims on different experiments.
+          await repository.lockOwner();
+          const node = computeProgress(
+            catalog,
+            await repository.listProgress(),
+            await repository.listMedals(),
+          ).find(({ nodeId }) => nodeId === experiment.id)!;
+          if (node.status === 'locked') return null;
+          const xpGained = await repository.recordBronze(experiment.id);
+          const claim: BronzeClaim = {
+            status: node.status === 'mastered' ? 'mastered' : 'completed',
+            xpGained,
+            totalXp: await repository.totalXp(),
+          };
+          return claim;
+        },
+        { isolationLevel: 'read committed' },
+      );
+      if (!result)
         return reply.code(409).send({ error: 'Prérequis incomplets.' });
-      const details: WorkshopDetails = {
-        status: node.status,
-        objectives:
-          'tiers' in activity ? activity.tiers.bronze : activity.objectives,
-        content: 'workshop' in activity ? activity.workshop : undefined,
-      };
-      return details;
+      return result;
     },
   );
 

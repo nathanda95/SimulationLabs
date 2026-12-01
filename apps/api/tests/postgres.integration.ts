@@ -457,3 +457,158 @@ test('progression authentifiée, verrouillage, démarrage idempotent et isolatio
     await pool.end();
   }
 });
+
+test('validation Bronze atomique, concurrente, isolée et déblocage du prochain nœud', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-011';
+  const emailA = 'bronze-a@example.invalid';
+  const emailB = 'bronze-b@example.invalid';
+  const a = await createAccount(db, {
+    email: emailA,
+    displayName: 'Compte fictif Bronze A',
+    password,
+  });
+  const b = await createAccount(db, {
+    email: emailB,
+    displayName: 'Compte fictif Bronze B',
+    password,
+  });
+  const catalog = await loadCatalog('fixture');
+  const [first, second] = catalog.experiments;
+  assert(first && second);
+  const pool = new Pool({ database });
+  const app = createApp({
+    db: drizzle(pool),
+    origin,
+    secureCookies: true,
+    catalog,
+  });
+  const ownerA = userRepository(db, a.id);
+  const ownerB = userRepository(db, b.id);
+  try {
+    async function signIn(email: string) {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return String(result.headers['set-cookie']).split(';')[0]!;
+    }
+    const cookieA = await signIn(emailA);
+    const cookieB = await signIn(emailB);
+    const checklist = (indexes: number[]) => ({
+      catalogVersion: catalog.version,
+      checkedCriteria: indexes,
+    });
+    const indexes = first.tiers.bronze.map((_, index) => index);
+    const full = checklist(indexes);
+    const claim = (
+      cookie: string,
+      nodeId = first.id,
+      payload = full,
+      requestOrigin = origin,
+    ) =>
+      app.inject({
+        method: 'POST',
+        url: `/api/experiments/${nodeId}/medals/bronze/claim`,
+        headers: { origin: requestOrigin, cookie },
+        payload,
+      });
+    assert.equal((await claim('', first.id)).statusCode, 401);
+    assert.equal(
+      (await claim(cookieA, first.id, full, 'https://other.example.invalid'))
+        .statusCode,
+      403,
+    );
+    assert.equal(
+      (await claim(cookieA, first.id, checklist([0]))).statusCode,
+      422,
+    );
+    assert.equal(
+      (await claim(cookieA, first.id, checklist([0, 0]))).statusCode,
+      422,
+    );
+    assert.equal(
+      (await claim(cookieA, first.id, { ...full, catalogVersion: '0.0.0' }))
+        .statusCode,
+      409,
+    );
+    assert.equal(
+      (await claim(cookieA, second.id, checklist([0]))).statusCode,
+      409,
+    );
+    assert.deepEqual(await ownerA.listProgress(), []);
+
+    await client.query(
+      'ALTER TABLE reward_events ADD CONSTRAINT fixture_reject_bonus CHECK (xp_delta <> 100) NOT VALID',
+    );
+    try {
+      assert.equal((await claim(cookieA)).statusCode, 500);
+      assert.deepEqual(await ownerA.listMedals(), []);
+      assert.deepEqual(await ownerA.listRewardEvents(), []);
+      assert.deepEqual(await ownerA.listProgress(), []);
+    } finally {
+      await client.query(
+        'ALTER TABLE reward_events DROP CONSTRAINT fixture_reject_bonus',
+      );
+    }
+
+    const concurrent = await Promise.all([claim(cookieA), claim(cookieA)]);
+    assert(concurrent.every(({ statusCode }) => statusCode === 200));
+    const claims = concurrent.map((response) =>
+      response.json<{ xpGained: number; totalXp: number; status: string }>(),
+    );
+    assert.deepEqual(
+      claims.map(({ xpGained }) => xpGained).sort((a, b) => a - b),
+      [0, 100],
+    );
+    assert(
+      claims.every(
+        ({ totalXp, status }) => totalXp === 100 && status === 'completed',
+      ),
+    );
+    assert.equal((await claim(cookieA)).json().xpGained, 0);
+    assert.equal((await ownerA.listMedals()).length, 1);
+    assert.equal((await ownerA.listRewardEvents()).length, 1);
+    assert.equal((await ownerA.listProgress())[0]?.status, 'completed');
+    assert.deepEqual(await ownerB.listMedals(), []);
+    assert.deepEqual(await ownerB.listRewardEvents(), []);
+
+    const unlocked = await app.inject({
+      url: '/api/progress',
+      headers: { cookie: cookieA },
+    });
+    const locked = await app.inject({
+      url: '/api/progress',
+      headers: { cookie: cookieB },
+    });
+    assert.equal(
+      unlocked
+        .json()
+        .nodes.find((node: { nodeId: string }) => node.nodeId === second.id)
+        .status,
+      'available',
+    );
+    assert.equal(
+      locked
+        .json()
+        .nodes.find((node: { nodeId: string }) => node.nodeId === second.id)
+        .status,
+      'locked',
+    );
+    const workshop = await app.inject({
+      url: `/api/lab/${first.id}`,
+      headers: { cookie: cookieA },
+    });
+    assert.deepEqual(workshop.json().bronze, {
+      earned: true,
+      totalXp: 100,
+      catalogVersion: catalog.version,
+    });
+  } finally {
+    await app.close();
+    await pool.end();
+  }
+});

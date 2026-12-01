@@ -148,6 +148,17 @@ Quitter l’onglet puis y revenir pour confirmer que la démo repart à l’éta
 pnpm exec vitest run packages/simulation-sdk/tests/orbit.test.ts apps/web/tests/orbit-simulation.test.tsx
 ```
 
+## Recette Bronze et XP
+
+Sur un compte local neuf, ouvrir [l’Expérience fictive A](http://127.0.0.1:5173/lab/fixture-experiment-a) après démarrage de Compose et exécution de `db:migrate`.
+
+1. Vérifier que « Valider le Bronze » est désactivé avec zéro ou une case cochée.
+2. Cocher les deux critères et cliquer sur « Valider le Bronze ». La boîte de récompense affiche « +100 XP ». Fermer avec Échap ou Continuer.
+3. Actualiser. « Bronze obtenu » et « 100 XP cumulés » restent affichés. La récompense ne se rouvre pas.
+4. Retourner à la campagne. L’expérience A est terminée et l’expérience B est disponible.
+
+`docker compose exec api pnpm --filter @simulation-academy/api db:test` couvre également le refus serveur d’une checklist incomplète, les requêtes concurrentes, le retour arrière en cas d’erreur d’écriture et l’isolation de deux comptes.
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.

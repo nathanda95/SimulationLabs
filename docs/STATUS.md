@@ -16,7 +16,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-008 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-009 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-010 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-011 | pending | — |
+| SA-011 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-012 | pending | — |
 | SA-013 | pending | — |
 | SA-014 | pending | — |
@@ -147,4 +147,14 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (3 tests PostgreSQL). Chromium 1440×900 et 390×844, comparé au prototype Atelier : pixels Canvas effectivement tracés, réglages clavier, lecture, pause, reprise, deux réinitialisations identiques, sortie/retour d’onglet et repli avec un contexte Canvas indisponible. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Les tests de composants vérifient l’annulation de la dernière frame, le retrait de l’écoute de visibilité et la déconnexion de l’observateur. Projet Compose et volume de recette retirés.
 - **Recette manuelle** : ouvrir l’Expérience fictive A, onglet Simulation. Voir « Recette de la démonstration Canvas » dans le README. Captures [ordinateur](recette/sa-010/canvas-1440.png) et [mobile](recette/sa-010/canvas-390.png).
 - **Limites** : démo technique locale à la fixture. Les réglages s’effacent quand on quitte l’onglet. Le moteur pédagogique et WASM restent hors de ce ticket.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-011 — 1er décembre 2026
+
+- **Fichiers** : endpoint Bronze et dépôt PostgreSQL, contrat de résultat dans `packages/domain/`, checklist d’atelier et boîte de récompense partagée, tests UI et PostgreSQL, manifeste fictif, README et captures.
+- **Décisions** : la demande associe les cases à la version du catalogue. Le serveur vérifie la session, l’origine, la complétude et l’accès au nœud. La médaille, le statut terminé et l’événement de 100 XP sont enregistrés dans une transaction. Le verrou PostgreSQL par compte série les validations concurrentes. Les contraintes existantes empêchent les doublons de médaille et d’XP. Le total est calculé depuis le registre.
+- **Vérifications** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (32 tests dont 2 checklist) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (4 tests). Le test Bronze confirme le refus d’une checklist incomplète ou dupliquée, d’un catalogue périmé, d’un nœud verrouillé et d’une mauvaise origine. Deux validations concurrentes ont renvoyé 100 et 0 XP. Une erreur d’écriture provoquée a laissé progression, médailles et registre intacts. Le second compte est resté isolé.
+- **Navigateur** : Chromium 1440×900 et 390×844, comparé à la récompense du prototype. Bouton désactivé après une seule case, activation clavier, +100 XP, fermeture par Échap et bouton Continuer avec retour du focus, persistance après actualisation et déblocage de B vérifiés. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées sur la récompense. Captures [ordinateur](recette/sa-011/bronze-1440.png) et [mobile](recette/sa-011/bronze-390.png). Projet et volume de recette retirés.
+- **Limites** : auto-validation guidée Bronze. Les cases en cours de saisie restent locales à la page. La recette manuelle du README utilise un compte neuf pour observer le premier gain.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

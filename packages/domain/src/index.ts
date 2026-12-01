@@ -67,8 +67,17 @@ export function computeProgress(
   ];
 }
 
+export const bronzeXp = 100;
+
+export type BronzeClaim = {
+  status: 'completed' | 'mastered';
+  xpGained: number;
+  totalXp: number;
+};
+
 export type WorkshopDetails = {
   status: Exclude<NodeStatus, 'locked'>;
   objectives: string[];
   content?: WorkshopContent;
+  bronze?: { earned: boolean; totalXp: number; catalogVersion: string };
 };

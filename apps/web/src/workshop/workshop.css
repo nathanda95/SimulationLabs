@@ -110,3 +110,34 @@
     padding-inline: var(--sa-space-3);
   }
 }
+
+.bronze-checklist fieldset {
+  min-width: 0;
+  padding: var(--sa-space-2) 0 0;
+  margin: 0;
+  border: 0;
+}
+.bronze-checklist legend {
+  padding: 0;
+}
+.bronze-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sa-space-2);
+  padding-block: var(--sa-space-2);
+}
+.bronze-checklist input {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--sa-bronze);
+}
+.bronze-checklist [role='status'] {
+  color: var(--sa-success);
+}
+.bronze-checklist .workshop-xp {
+  margin-block-end: 0;
+  color: var(--sa-primary);
+  font-family: var(--sa-font-mono);
+}

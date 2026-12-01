@@ -42,17 +42,20 @@ export function RewardDialog({
   tier,
   title,
   xp,
+  onClose,
 }: {
   dialogRef: Ref<HTMLDialogElement>;
   tier: MedalTier;
   title: string;
   xp: number;
+  onClose?: () => void;
 }) {
   const titleId = useId();
   const descriptionId = useId();
   return (
     <dialog
       ref={dialogRef}
+      onClose={onClose}
       className="sa-reward"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
