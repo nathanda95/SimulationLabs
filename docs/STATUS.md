@@ -15,7 +15,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-007 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-008 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-009 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-010 | pending | — |
+| SA-010 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-011 | pending | — |
 | SA-012 | pending | — |
 | SA-013 | pending | — |
@@ -137,4 +137,14 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Navigateur** : Chromium 1440×900 et 390×844, comparé au prototype Atelier. Connexion et parcours campagne → atelier, six onglets, focus et flèches, actualisation et historique, indices successifs, objectifs visibles, état vide, erreur et réessai, accès direct verrouillé vérifiés. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Projet et volume de recette retirés. Voir « Recette de l’atelier » dans le README.
 - **Captures** : [atelier ordinateur](recette/sa-009/atelier-1440.png), [objectifs sur mobile](recette/sa-009/atelier-390.png), [aperçu mobile](recette/sa-009/simulation-390.png).
 - **Limites** : aperçu de simulation statique. Le carnet et l’onglet Mon code présentent l’état vide de la fixture. La révélation des indices se réinitialise au rechargement ; l’onglet se conserve dans l’URL.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-010 — 1er décembre 2026
+
+- **Fichiers** : moteur pur et tests dans `packages/simulation-sdk/`, activation dans le contrat et le catalogue fictif, composant Canvas et tests de contrôles dans `apps/web/`, lockfile, README et captures.
+- **Décisions** : tracé orbital technique en Canvas 2D et mesures textuelles du temps et des positions X/Y. La vue démarre en pause. Le rayon modifie la trajectoire, la fréquence modifie la cadence de rotation et la vitesse modifie le temps simulé écoulé par seconde réelle. Réinitialiser conserve les réglages, remet le temps et la phase à zéro et met en pause. Quitter l’onglet démonte le composant ; un document masqué suspend les frames sans rattrapage du temps.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (30 tests dont 4 pour SA-010) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (3 tests PostgreSQL). Chromium 1440×900 et 390×844, comparé au prototype Atelier : pixels Canvas effectivement tracés, réglages clavier, lecture, pause, reprise, deux réinitialisations identiques, sortie/retour d’onglet et repli avec un contexte Canvas indisponible. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Les tests de composants vérifient l’annulation de la dernière frame, le retrait de l’écoute de visibilité et la déconnexion de l’observateur. Projet Compose et volume de recette retirés.
+- **Recette manuelle** : ouvrir l’Expérience fictive A, onglet Simulation. Voir « Recette de la démonstration Canvas » dans le README. Captures [ordinateur](recette/sa-010/canvas-1440.png) et [mobile](recette/sa-010/canvas-390.png).
+- **Limites** : démo technique locale à la fixture. Les réglages s’effacent quand on quitte l’onglet. Le moteur pédagogique et WASM restent hors de ce ticket.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

@@ -21,6 +21,7 @@ const props = {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   history.replaceState(null, '', '/');
 });
 
@@ -59,6 +60,7 @@ test('les blocs, objectifs et indices se rendent sans quitter la mission', async
 
 test('six onglets, flèches et URL restaurée au remontage', async () => {
   const user = userEvent.setup();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   history.replaceState(null, '', '/lab/fixture-experiment-a?tab=cours');
   vi.stubGlobal(
     'fetch',
@@ -100,6 +102,7 @@ test('un atelier verrouillé ne rend aucun bloc', async () => {
 
 test('une erreur réseau propose un réessai sans perdre l’onglet demandé', async () => {
   const user = userEvent.setup();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   history.replaceState(null, '', '/lab/fixture-experiment-a?tab=simulation');
   const fetchMock = vi
     .fn(async () => Response.json(details))

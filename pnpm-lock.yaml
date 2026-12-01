@@ -72,6 +72,9 @@ importers:
       '@simulation-academy/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@simulation-academy/simulation-sdk':
+        specifier: workspace:*
+        version: link:../../packages/simulation-sdk
       '@simulation-academy/ui':
         specifier: workspace:*
         version: link:../../packages/ui

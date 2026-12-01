@@ -96,23 +96,6 @@
   font-family: var(--sa-font-mono);
   font-size: 0.75rem;
 }
-.workshop-signal {
-  display: grid;
-  place-items: center;
-  width: min(65%, 24rem);
-  aspect-ratio: 3 / 1;
-  border: 1px dashed var(--sa-primary);
-  border-radius: 50%;
-  transform: rotate(-15deg);
-}
-.workshop-signal::after {
-  width: 0.75rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--sa-primary);
-  box-shadow: 0 0 1.25rem var(--sa-primary);
-  content: '';
-}
 @media (max-width: 62rem) {
   .workshop-layout {
     grid-template-columns: 1fr;

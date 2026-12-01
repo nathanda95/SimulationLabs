@@ -19,6 +19,7 @@ const block = z.strictObject({
   body: text,
 });
 const workshopSchema = z.strictObject({
+  demo: z.literal('orbit-preview').optional(),
   tabs: z.strictObject({
     mission: z.array(block).optional(),
     cours: z.array(block).optional(),

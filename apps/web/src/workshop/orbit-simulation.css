@@ -1,0 +1,73 @@
+.orbit-demo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orbit-demo .workshop-viewport p {
+  margin: var(--sa-space-6);
+  padding: var(--sa-space-3);
+  border-radius: var(--sa-radius-md);
+  background: var(--sa-surface);
+}
+.orbit-toolbar,
+.orbit-parameters,
+.orbit-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-3);
+  margin-block-start: var(--sa-space-4);
+}
+.orbit-toolbar {
+  align-items: center;
+}
+.orbit-toolbar label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sa-space-2);
+}
+.orbit-toolbar select {
+  min-height: 44px;
+  padding-inline: var(--sa-space-2);
+  border: 1px solid var(--sa-muted);
+  border-radius: var(--sa-radius-md);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+}
+.orbit-parameters label,
+.orbit-metrics div {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: var(--sa-space-3);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-md);
+  background: var(--sa-raised);
+}
+.orbit-parameters label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sa-space-2);
+}
+.orbit-parameters input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--sa-primary);
+}
+.orbit-parameters span,
+.orbit-metrics dd {
+  color: var(--sa-primary);
+  font-family: var(--sa-font-mono);
+}
+.orbit-metrics {
+  margin-block-end: 0;
+}
+.orbit-metrics dt {
+  color: var(--sa-muted);
+  font-size: 0.875rem;
+}
+.orbit-metrics dd {
+  margin: 0;
+}

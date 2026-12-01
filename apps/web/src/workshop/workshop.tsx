@@ -1,3 +1,4 @@
+import { OrbitSimulation } from './orbit-simulation';
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { WorkshopDetails } from '@simulation-academy/domain';
@@ -191,12 +192,11 @@ function WorkshopContent({ details }: { details: WorkshopDetails }) {
               >
                 <Card className="workshop-content">
                   <h2>{label}</h2>
-                  {id === 'simulation' && blocks.length > 0 && (
-                    <div className="workshop-viewport">
-                      <div className="workshop-signal" aria-hidden="true" />
-                      <span>Aperçu statique</span>
-                    </div>
-                  )}
+                  {id === 'simulation' &&
+                    active === id &&
+                    details.content?.demo === 'orbit-preview' && (
+                      <OrbitSimulation />
+                    )}
                   {blocks.length === 0 ? (
                     <p>Aucun bloc disponible dans cet onglet.</p>
                   ) : (

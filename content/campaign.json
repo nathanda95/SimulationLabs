@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -21,6 +21,7 @@
         "bronze": ["Confirmer l’état fictif A."]
       },
       "workshop": {
+        "demo": "orbit-preview",
         "tabs": {
           "mission": [
             {

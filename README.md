@@ -136,7 +136,17 @@ Démarrer Compose, appliquer les migrations et se connecter dans la [campagne](h
 3. Dans « Carnet » ou « Mon code », vérifier le message de contenu vide. Dans le journal de mission, révéler les deux indices un par un et vérifier que les objectifs restent affichés.
 4. Sur un compte neuf, ouvrir directement `http://127.0.0.1:5173/lab/fixture-experiment-b`. Un message indique que les prérequis sont incomplets et les onglets restent masqués.
 
-Le panneau Simulation montre un aperçu statique. Les tests de composants se lancent avec `pnpm exec vitest run apps/web/tests/workshop.test.tsx`.
+Le panneau Simulation contient la démonstration technique Canvas de SA-010. Les tests de composants se lancent avec `pnpm exec vitest run apps/web/tests/workshop.test.tsx`.
+
+## Recette de la démonstration Canvas
+
+Dans l’atelier de l’Expérience fictive A, ouvrir « Simulation ». La démo est en pause à l’ouverture. Modifier le rayon et vérifier que « Position X » et la taille de l’orbite changent. Démarrer, puis modifier la fréquence et la vitesse de lecture. Mettre la démo en pause et vérifier que le temps simulé et la position restent fixes. Réinitialiser deux fois et vérifier un temps nul et la même position de départ pour le même rayon. Réinitialiser conserve les réglages et met la démo en pause.
+
+Quitter l’onglet puis y revenir pour confirmer que la démo repart à l’état initial sans lecture automatique. Les mesures restent disponibles si le contexte Canvas 2D est indisponible.
+
+```bash
+pnpm exec vitest run packages/simulation-sdk/tests/orbit.test.ts apps/web/tests/orbit-simulation.test.tsx
+```
 
 ## Catalogue Singularity
 
