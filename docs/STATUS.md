@@ -9,7 +9,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-001 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-002 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-003 | accepted | Utilisateur, 30 novembre 2026 |
-| SA-004 | in_progress | — |
+| SA-004 | ready_for_review | — |
 | SA-005 | pending | — |
 | SA-006 | pending | — |
 | SA-007 | pending | — |
@@ -80,3 +80,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Non-régression SA-001 et SA-002** : les ports hôte habituels étaient déjà occupés. Recette web native sur 15173 avec API isolée sur `127.0.0.2:3001` : accueil et santé directe/proxy réussis. Projet Compose isolé sur 25173 et 23001 : `config --quiet`, `up --build --wait`, trois services `healthy`, HTTP 200 pour l’accueil, le catalogue et la santé directe/proxy. `db:migrate` affiche « Aucune migration disponible. ». Le marqueur SQL a été conservé après `restart`. Le projet de recette et son volume ont été retirés.
 - **Limites** : le catalogue utilise des données en mémoire pour ses interactions de démonstration. L’audit automatisé couvre le catalogue dans Chromium.
 - **État** : `accepted` le 30 novembre 2026. L’utilisateur a validé le catalogue après vérification sur son instance Compose.
+
+### SA-004 — 1er décembre 2026
+
+- **Fichiers** : `packages/content-schema/` (contrat Zod et tests), `content/campaign.json`, `pnpm-lock.yaml` et README.
+- **Décisions** : format `schemaVersion: 1`, version du contenu au format `MAJEUR.MINEUR.CORRECTIF`, IDs slug uniques dans le catalogue. Le consommateur choisit explicitement le mode et le schéma vérifie le marqueur du document. La production exige 12 mondes, 69 expériences et 12 boss. Chaque monde a un boss ; les transitions entre mondes pointent vers des boss. La validation du graphe tient compte de l’appartenance au monde et empêche les quêtes de bloquer la campagne.
+- **Vérifications** : formatage ciblé avec `pnpm exec prettier --write packages/content-schema content`, puis `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (14 tests réussis, dont 10 catalogue), `pnpm build`, `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette** : `pnpm exec vitest run packages/content-schema/tests/catalog.test.ts` a validé le parsing, les erreurs sur les IDs et références, la détection des cycles et les deux modes. En important le package compilé depuis Node, le manifeste a été accepté en mode fixture (1 monde, 2 expériences, 1 boss, 1 quête) et refusé en mode production (erreurs sur le mode et les trois totaux).
+- **Limites** : le contrat valide des données déjà chargées. Le catalogue officiel et le chargement dans l’API ou l’interface relèvent des tickets suivants.
+- **État** : `ready_for_review`. Validation utilisateur en attente.

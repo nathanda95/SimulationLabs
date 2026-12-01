@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'ID invalide (slug ASCII en minuscules).');
+const id = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'ID invalide (slug ASCII en minuscules).',
+  );
 const text = z.string().trim().min(1);
 const prerequisites = z.array(id);
 const objectiveList = z.array(text).min(1);
@@ -9,22 +14,32 @@ const activity = { ...entry, worldId: id };
 
 const documentSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  version: z.string().regex(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/),
+  version: z
+    .string()
+    .regex(/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/),
   mode: z.enum(['fixture', 'production']),
   worlds: z.array(z.strictObject(entry)).min(1),
-  experiments: z.array(z.strictObject({
-    ...activity,
-    estimatedMinutes: z.number().int().positive().optional(),
-    tiers: z.strictObject({
-      bronze: objectiveList,
-      silver: objectiveList.optional(),
-      gold: objectiveList.optional(),
-    }),
-  })).min(1),
-  bosses: z.array(z.strictObject({
-    ...activity,
-    objectives: objectiveList,
-  })).min(1),
+  experiments: z
+    .array(
+      z.strictObject({
+        ...activity,
+        estimatedMinutes: z.number().int().positive().optional(),
+        tiers: z.strictObject({
+          bronze: objectiveList,
+          silver: objectiveList.optional(),
+          gold: objectiveList.optional(),
+        }),
+      }),
+    )
+    .min(1),
+  bosses: z
+    .array(
+      z.strictObject({
+        ...activity,
+        objectives: objectiveList,
+      }),
+    )
+    .min(1),
   quests: z.array(z.strictObject({ ...activity, objectives: objectiveList })),
 });
 
@@ -70,7 +85,8 @@ export function createCatalogSchema(mode: CatalogMode) {
     if (mode === 'production') {
       for (const [collection, total] of Object.entries(officialCounts)) {
         const key = collection as keyof typeof officialCounts;
-        if (catalog[key].length !== total) issue([key], `Total attendu en production : ${total}.`);
+        if (catalog[key].length !== total)
+          issue([key], `Total attendu en production : ${total}.`);
       }
     }
 
@@ -78,7 +94,8 @@ export function createCatalogSchema(mode: CatalogMode) {
     const ids = new Map<string, Collection>();
     for (const kind of collections) {
       catalog[kind].forEach((node, index) => {
-        if (ids.has(node.id)) issue([kind, index, 'id'], `ID dupliqué : ${node.id}.`);
+        if (ids.has(node.id))
+          issue([kind, index, 'id'], `ID dupliqué : ${node.id}.`);
         ids.set(node.id, kind);
       });
     }
@@ -96,17 +113,22 @@ export function createCatalogSchema(mode: CatalogMode) {
             issue(refPath, `Prérequis inconnu : ${prerequisite}.`);
             return;
           }
-          if (dependencies.has(prerequisite)) issue(refPath, `Prérequis dupliqué : ${prerequisite}.`);
-          if (kind === 'worlds' && target !== 'bosses') issue(refPath, 'La transition vers un monde dépend d’un boss.');
-          if (kind !== 'quests' && target === 'quests') issue(refPath, 'Une quête ne peut pas bloquer la campagne.');
+          if (dependencies.has(prerequisite))
+            issue(refPath, `Prérequis dupliqué : ${prerequisite}.`);
+          if (kind === 'worlds' && target !== 'bosses')
+            issue(refPath, 'La transition vers un monde dépend d’un boss.');
+          if (kind !== 'quests' && target === 'quests')
+            issue(refPath, 'Une quête ne peut pas bloquer la campagne.');
           dependencies.add(prerequisite);
         });
 
-        if ('worldId' in node) {
-          if (ids.get(node.worldId) !== 'worlds') issue([...path, 'worldId'], `Monde inconnu : ${node.worldId}.`);
+        if ('worldId' in node && typeof node.worldId === 'string') {
+          if (ids.get(node.worldId) !== 'worlds')
+            issue([...path, 'worldId'], `Monde inconnu : ${node.worldId}.`);
           else dependencies.add(node.worldId);
           if (kind === 'bosses') {
-            if (bossWorlds.has(node.worldId)) issue([...path, 'worldId'], 'Ce monde possède déjà un boss.');
+            if (bossWorlds.has(node.worldId))
+              issue([...path, 'worldId'], 'Ce monde possède déjà un boss.');
             bossWorlds.add(node.worldId);
           }
         }
@@ -115,9 +137,11 @@ export function createCatalogSchema(mode: CatalogMode) {
     }
 
     catalog.worlds.forEach((world, index) => {
-      if (!bossWorlds.has(world.id)) issue(['worlds', index, 'id'], 'Ce monde doit posséder un boss.');
+      if (!bossWorlds.has(world.id))
+        issue(['worlds', index, 'id'], 'Ce monde doit posséder un boss.');
     });
 
-    if (hasCycle(graph)) issue([], 'Le graphe des prérequis contient un cycle.');
+    if (hasCycle(graph))
+      issue([], 'Le graphe des prérequis contient un cycle.');
   });
 }

@@ -95,6 +95,16 @@ pnpm build
 
 Vite produit le site statique dans `apps/web/dist`. Après compilation, `pnpm --filter @simulation-academy/api start` lance la version JavaScript de l’API. Le proxy est configuré pour le développement local.
 
+## Valider le catalogue
+
+Le manifeste [de recette](content/campaign.json) porte explicitement le mode `fixture`. Le package `@simulation-academy/content-schema` expose `createCatalogSchema(mode)` pour valider un document JSON déjà chargé. Le consommateur choisit le mode attendu. Le mode `production` attend 12 mondes, 69 expériences et 12 boss.
+
+```bash
+pnpm exec vitest run packages/content-schema/tests/catalog.test.ts
+```
+
+Le manifeste sépare la version du format (`schemaVersion`) de la version des données (`version`). Les IDs au format slug sont uniques parmi les mondes, expériences, boss et quêtes. Les prérequis utilisent ces IDs. L’appartenance à un monde compte aussi dans la détection des cycles.
+
 ## Organisation
 
 - `apps/web` contient l’accueil React et la configuration Vite.
