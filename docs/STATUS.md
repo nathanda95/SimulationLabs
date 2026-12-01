@@ -13,7 +13,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-005 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-006 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-007 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-008 | pending | — |
+| SA-008 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-009 | pending | — |
 | SA-010 | pending | — |
 | SA-011 | pending | — |
@@ -116,4 +116,14 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (19 tests, dont 5 moteur de progression) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. Le catalogue a aussi été chargé depuis le code compilé. `git diff --check` et le contrôle d’intégrité du prototype passent.
 - **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi. Les trois tests PostgreSQL passent. Le parcours HTTP via Vite a confirmé 401 sans session, un premier nœud disponible, un second verrouillé avec 409 au démarrage, un premier démarrage répété avec le même état, puis la relecture après redémarrage de l’API. Le test d’intégration vérifie aussi l’isolation de deux comptes et le déblocage du boss avec une quête facultative non terminée. Le projet de recette et son volume ont été retirés. Voir « API de progression » dans le README.
 - **Limites** : surface API uniquement. Les validations de médailles sont simulées dans les tests PostgreSQL et la carte relève de SA-008.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-008 — 1er décembre 2026
+
+- **Fichiers** : `apps/web/src/campaign/`, navigation web et tests de composants, endpoint catalogue et test PostgreSQL, lockfile, README et captures `docs/recette/sa-008/`.
+- **Décisions** : `GET /api/campaign` sert les métadonnées du catalogue chargé par le serveur. Les états personnels viennent de `GET /api/progress`. Les positions et connexions sont calculées à partir des entrées et prérequis. La vue liste est proposée par défaut sous 640 px. Les visiteurs peuvent consulter le catalogue et se connecter localement dans la campagne. Les nœuds verrouillés restent inspectables. Le démarrage passe par le POST authentifié de SA-007 avant la navigation vers `/lab/:id`.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (22 tests dont 3 campagne) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (3 tests PostgreSQL). Dans Chromium à 1440×900 et 390×844, comparaison avec le prototype, vérification de la connexion, de la carte et de la liste au clavier, du prérequis affiché et du bouton désactivé pour B, de l’accès à l’atelier A et de l’état « En cours » après actualisation. Accès direct à l’atelier B refusé. Erreur réseau et réessai vérifiés. Axe-core n’a signalé aucune violation WCAG A/AA parmi les règles exécutées sur le détail monde aux deux tailles. Le projet de recette et son volume ont été retirés. Voir « Recette de la campagne » dans le README.
+- **Captures** : [carte ordinateur](recette/sa-008/campagne-1440.png), [détail monde](recette/sa-008/monde-1440.png), [liste mobile](recette/sa-008/monde-390.png), [prérequis sur mobile](recette/sa-008/prerequis-390.png).
+- **Limites** : la fixture ne comporte qu’un seul monde. L’URL d’atelier présente une entrée minimale pour tester la navigation. Son contenu relève de SA-009.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

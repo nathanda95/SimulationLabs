@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './theme.css';
 import { Catalog } from './catalog';
+import { CampaignPage } from './campaign/campaign';
 import './welcome.css';
 
 const root = document.getElementById('root');
@@ -22,7 +23,9 @@ function Welcome() {
             Construire, expérimenter et découvrir dans un laboratoire de
             simulations.
           </p>
-          <p className="campaign-status">La campagne est en préparation.</p>
+          <p className="campaign-status">
+            <a href="/campaign">Explorer la campagne</a>
+          </p>
           <p>
             <a href="/ui">Catalogue Singularity</a>
           </p>
@@ -32,8 +35,16 @@ function Welcome() {
   );
 }
 
-createRoot(root).render(
-  <StrictMode>
-    {location.pathname.replace(/\/$/, '') === '/ui' ? <Catalog /> : <Welcome />}
-  </StrictMode>,
-);
+const path = location.pathname.replace(/\/$/, '');
+const worldRoute = /^\/campaign\/([a-z0-9-]+)$/.exec(path);
+const labRoute = /^\/lab\/([a-z0-9-]+)$/.exec(path);
+const page =
+  path === '/ui' ? (
+    <Catalog />
+  ) : path === '/campaign' || worldRoute || labRoute ? (
+    <CampaignPage worldId={worldRoute?.[1]} labId={labRoute?.[1]} />
+  ) : (
+    <Welcome />
+  );
+
+createRoot(root).render(<StrictMode>{page}</StrictMode>);

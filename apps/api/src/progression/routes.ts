@@ -29,6 +29,8 @@ export function registerProgression(
     );
   }
 
+  app.get('/api/campaign', async () => catalog);
+
   app.get('/api/progress', { preHandler: requireUser }, async (request) => ({
     catalogVersion: catalog.version,
     catalogMode: catalog.mode,

@@ -348,6 +348,9 @@ test('progression authentifiée, verrouillage, démarrage idempotent et isolatio
   const reopened = createApp(options);
   try {
     assert.equal((await app.inject('/api/progress')).statusCode, 401);
+    const campaign = await app.inject('/api/campaign');
+    assert.equal(campaign.statusCode, 200);
+    assert.deepEqual(campaign.json(), catalog);
     async function signIn(email: string) {
       const result = await app.inject({
         method: 'POST',

@@ -116,6 +116,17 @@ Avec un cookie de session valide, `GET /api/progress` renvoie le mode du catalog
 
 Pour la recette, lancer `docker compose exec api pnpm --filter @simulation-academy/api db:test` après application des migrations. Le sous-test « progression authentifiée » vérifie qu’un nouveau compte peut démarrer le premier nœud, que le second reste verrouillé avant validation, que le démarrage survit à la réouverture de l’API et qu’un autre compte conserve sa propre progression. Il vérifie aussi que le boss devient disponible même si la quête facultative n’est pas accomplie.
 
+## Recette de la campagne
+
+Démarrer Compose, appliquer les migrations et créer un compte avec la commande de la section « Compte local et session ». Ouvrir [la campagne](http://127.0.0.1:5173/campaign) et se connecter avec ce compte. Sur une session neuve, la recette attend les résultats suivants.
+
+1. Sur ordinateur, la carte affiche un « Monde fictif » et le badge « Catalogue fictif ». Basculer sur « Liste » au clavier et ouvrir le même monde avec Entrée.
+2. Sélectionner « Expérience fictive B ». Le panneau indique « Verrouillé », montre « Expérience fictive A » dans les prérequis et désactive « Ouvrir l’atelier ».
+3. Sélectionner « Expérience fictive A » et activer « Ouvrir l’atelier ». L’URL se termine par `/lab/fixture-experiment-a` et la page affiche « Entrée de l’atelier ». Revenir au monde et vérifier l’état « En cours » après actualisation.
+4. En largeur mobile, ouvrir la campagne et vérifier que la liste est proposée par défaut. Les vues carte et liste donnent accès aux mêmes destinations.
+
+Les composants de campagne se testent avec `pnpm exec vitest run apps/web/tests/campaign.test.tsx`.
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.
