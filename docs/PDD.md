@@ -1,5 +1,8 @@
 # Simulation Academy — Product Design Document (PDD)
 
+> **Phase post-MVP.** Les sections historiques sur les dépôts de simulations indépendants, la publication WASM, le déploiement et les dépendances des tickets concernés sont actualisées par [l’architecture](ARCHITECTURE.md), le [backlog canonique](BACKLOG.md) et la [roadmap](ROADMAP.md). Les projets personnels résident dans le monorepo officiel ; les tickets DEP livrent l’infrastructure et les tickets SA ses usages. L’accès de production reste réservé au propriétaire.
+
+
 **Version :** 0.1 — 30 novembre 2026  
 **Statut :** première spécification de référence, prête à être découpée en tickets  
 **Projet parent :** SimulationLabs  

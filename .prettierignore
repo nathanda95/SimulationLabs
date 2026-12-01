@@ -7,3 +7,6 @@
 /apps/api/drizzle/meta/
 /playwright-report/
 /test-results/
+
+/templates/**/build/
+/experiences/

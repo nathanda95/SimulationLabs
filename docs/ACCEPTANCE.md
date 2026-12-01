@@ -35,3 +35,17 @@ Une pièce publiée reste consultable avec ses métadonnées et son artefact/ver
 
 ## Recette graphique du prototype
 Ouvrir QG, reprendre expérience 03, modifier les paramètres, pause/reset, ajouter une note, cocher critères, valider Bronze, constater XP et déblocage, consulter musée, rafraîchir. Le prototype est une référence locale fictive ; l'application finale doit reproduire la boucle avec persistance serveur. Vérifier clavier, mobile, reduced motion et échec réseau.
+
+## Gate de production post-MVP
+
+Avant l’exposition du domaine, consigner les preuves de restauration DEP-003, l’audit DEP-005 et l’autorisation du Product Owner. Une recette locale ou isolée est possible avant ouverture.
+
+| Contrôle | Preuve attendue |
+|---|---|
+| Production isolée | Démarrage reproductible, santé SQL/API/Nginx, persistance après recréation, absence d’exposition DB/API |
+| Accès | Identité externe refusée sur site/API/bundles, double authentification du propriétaire, protections de session et origine simulée cloisonnée |
+| Builds et versions | Matrices différentielles, promotion séparée, digest vérifié, historique conservé malgré panne ou suppression source |
+| Reprise | Restauration DB+registre+bundle référencé testée ; candidat invalide ou migration incompatible traité sans rollback silencieux |
+| Exploitation | Version active et échecs identifiables, rotation, seuil disque et reprise après reboot documentés dans DEP-004 |
+
+Le partage public SA-032 reste conditionné à une décision explicite distincte sur la visibilité et l’origine. Aucun résultat de cette grille n’est acquis à la phase de spécification.

@@ -5,6 +5,8 @@ export default [
   {
     ignores: [
       '**/dist/',
+      'templates/**/build/',
+      'experiences/',
       '**/coverage/',
       'docs/prototype/',
       'playwright-report/',

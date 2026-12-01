@@ -1,6 +1,6 @@
 # Suivi des implémentations
 
-Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fondations SA-001 et environnement SA-002 acceptés.
+MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations validé par le Product Owner le 1er décembre 2026.
 
 États : pending, in_progress, ready_for_review, accepted, changes_requested, blocked. Seul utilisateur accepte.
 
@@ -21,6 +21,14 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-013 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-014 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-015 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
+| DEP-006 | accepted | Utilisateur, 1er décembre 2026 |
+| DEP-001 | pending | — |
+| DEP-007 | pending | — |
+| DEP-008 | pending | — |
+| DEP-003 | pending | — |
+| DEP-005 | pending | — |
+| DEP-002 | pending | — |
+| DEP-004 | pending | — |
 | SA-016 | pending | — |
 | SA-017 | pending | — |
 | SA-018 | pending | — |
@@ -197,3 +205,21 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Qualité** : mêmes vérifications racine que SA-014, exécutées sur la livraison commune. Rapport conservé localement dans `playwright-report/index.html`, accessible avec `pnpm exec playwright show-report`.
 - **CI et limite** : le job navigateur installe Chromium, utilise la même recette sur une base neuve et publie le rapport. La première exécution hébergée reste à vérifier après le push de ce lot. La recette locale couvre Chromium et la campagne fictive.
 - **État** : `accepted` le 1er décembre 2026, après validation utilisateur.
+
+### Phase documentaire production et simulations — 1er décembre 2026
+
+- Inventaire de l’implémentation au commit `e7d16ef`. Les huit tickets DEP sont documentés et en attente. Les contrats, ADR, graphe, feuille de route et critères de mise en ligne sont proposés à validation.
+- SA-021, SA-022, SA-024, SA-026, SA-028, SA-029 et SA-032 précisent désormais les responsabilités fonctionnelles après DEP. SA-001 à SA-015 conservent leur validation.
+- Vérification documentaire : cohérence des IDs, dépendances, ordre et liens relatifs des documents concernés, `git diff --check` et périmètre documentaire. Les tests applicatifs et recettes d’infrastructure ne font pas partie de cette intervention.
+- Conditions ouvertes : inventaire serveur et disponibilités, identité Access et origine des simulations, sauvegarde externe et objectifs de reprise, politique de rétention, entrée webhook éventuelle et décision distincte pour tout partage public.
+
+- **Validation** : le Product Owner a accepté le cadrage documentaire et les cinq ADR de la phase. Les huit tickets DEP restent `pending`.
+
+### DEP-006 — 1er décembre 2026
+
+- **Fichiers** : conventions dans `experiences/`, schéma Zod v1 dans `packages/content-schema/src/simulation.ts`, validateur et tests dans `tooling/simulation/`, template multifichier et asset imbriqué dans `templates/cpp-raylib/`. La démo technique est séparée du catalogue. Aucune modification React, du prototype ou des réalisations personnelles.
+- **Contrat** : réutilisation des IDs du catalogue, manifeste strict et vérification des chemins, des liens, des doublons et de l’association des projets ready au catalogue de production. Les références aux dépendances partagées sont validées syntaxiquement ; leur résolution et la matrice relèvent de DEP-007.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (47 tests, dont 8 de validation des projets), `pnpm build`, `git diff --check` et les deux modes `pnpm simulation:validate` / `--demo` réussis. Formatage réussi avec une règle temporaire excluant le fichier local non suivi `.vscode/extensions.json`. `pnpm test:e2e` réussi avec 6 tests PostgreSQL et 1 scénario Chromium.
+- **Builds et recette** : CMake 3.28.3 et GCC/G++ 13.3.0 sous Ubuntu 24.04 WSL, Raylib 5.5 épinglé par commit et Emscripten 3.1.74. Les presets native et web compilent. Fenêtre native 960×540 observée sous WSLg et ressource copiée contrôlée. Chromium a chargé le HTML, le WASM avec MIME `application/wasm` et le .data en HTTP dans une iframe sandboxée de recette. Le pixel du disque correspond à la couleur de la ressource empaquetée. [Capture Web](recette/dep-006/canvas-wasm.png).
+- **Recette manuelle** : suivre le [README du template](../templates/cpp-raylib/README.md). Vérifier que la fenêtre puis le Canvas Web affichent le disque cyan et « Ressource chargee ». Vérifier le WASM et le .data en HTTP 200 dans le navigateur.
+- **Limites et état** : recette sur WSL Ubuntu 24.04 et Chromium ; le catalogue officiel et la protection Access des bundles restent à valider dans leurs tickets respectifs. `accepted` le 1er décembre 2026 après confirmation du Product Owner que la recette a fonctionné.

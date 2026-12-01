@@ -13,6 +13,7 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "simulation:validate": "node --disable-warning=ExperimentalWarning --experimental-strip-types tooling/simulation/validate.mjs",
     "test:e2e": "bash scripts/e2e.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -1,6 +1,21 @@
 # Backlog canonique
 
-Les 32 tickets SA du PDD sont conservés. Les tickets UI de la discussion sont intégrés aux SA correspondants pour éviter les doubles implémentations.
+Les 32 tickets SA du PDD sont conservés. Les huit tickets DEP s’intercalent après le MVP accepté et avant la reprise SA-016. Les tickets UI de la discussion sont intégrés aux SA correspondants pour éviter les doubles implémentations.
+
+## Infrastructure et simulations
+
+| ID | Priorité | Taille | Objet | Dépendances |
+|---|---|---|---|---|
+| [DEP-006](tickets/DEP-006.md) | P0 | M | Architecture des expériences et template C++ | SA-004, SA-015 |
+| [DEP-001](tickets/DEP-001.md) | P0 | L | Infrastructure de production | DEP-006 |
+| [DEP-007](tickets/DEP-007.md) | P0 | L | CI dynamique native et WebAssembly | DEP-006 |
+| [DEP-008](tickets/DEP-008.md) | P0 | L | Publication, stockage et registre des simulations | DEP-001, DEP-007 |
+| [DEP-003](tickets/DEP-003.md) | P0 | M | Sauvegarde et restauration | DEP-001, DEP-008 |
+| [DEP-005](tickets/DEP-005.md) | P0 | M/L | Audit et sécurité de production | DEP-001, DEP-007, DEP-008, DEP-003 |
+| [DEP-002](tickets/DEP-002.md) | P0 | L | CI/CD et déploiement automatique | DEP-001, DEP-003, DEP-005, DEP-008 |
+| [DEP-004](tickets/DEP-004.md) | P1 | M | Supervision et logs | DEP-002 |
+
+## Tickets fonctionnels
 
 | ID | Priorité | Taille | Objet | Dépendances |
 |---|---|---|---|---|
@@ -24,18 +39,18 @@ Les 32 tickets SA du PDD sont conservés. Les tickets UI de la discussion sont i
 | [SA-018](tickets/SA-018.md) | P1 | M | Quêtes secondaires et récompenses plafonnées | SA-011 |
 | [SA-019](tickets/SA-019.md) | P1 | M | Succès et catalogue de compétences | SA-011,016,017 |
 | [SA-020](tickets/SA-020.md) | P1 | M | Import d'un catalogue réel et contrôle 12/69/12 | SA-004,007 |
-| [SA-021](tickets/SA-021.md) | P1 | M | Connexion GitHub et sélection explicite d'un repo | SA-006 |
-| [SA-022](tickets/SA-022.md) | P1 | S | Lier commit/URL de preuve à une expérience | SA-021 |
+| [SA-021](tickets/SA-021.md) | P1 | M | Connexion GitHub facultative au monorepo officiel | SA-006 |
+| [SA-022](tickets/SA-022.md) | P1 | S | Associer les commits du monorepo aux expériences | SA-021, DEP-006 |
 | [SA-023](tickets/SA-023.md) | P1 | M | Carnet : recherche, liens et export Markdown/JSON | SA-012 |
-| [SA-024](tickets/SA-024.md) | P1 | M | Musée : versions, tags, recherche, état publié/brouillon | SA-013 |
+| [SA-024](tickets/SA-024.md) | P1 | M | Musée : versions immuables, tags, recherche et visibilité | SA-013, DEP-008 |
 | [SA-025](tickets/SA-025.md) | P1 | S | UX de reprise après absence, états vides et erreurs | SA-014 |
-| [SA-026](tickets/SA-026.md) | P1 | M | SDK `SimulationAdapter` et chargement d'un module WASM préparé | SA-010 |
+| [SA-026](tickets/SA-026.md) | P1 | M | Atelier : lecture WASM via registre et iframe isolée | SA-010, DEP-008 |
 | [SA-027](tickets/SA-027.md) | P1 | M | Responsive mobile, clavier, accessibilité AA visée | SA-008,009,014 |
-| [SA-028](tickets/SA-028.md) | P2 | L | GitHub App, webhooks signés et synchronisation résiliente | SA-021,022 |
-| [SA-029](tickets/SA-029.md) | P2 | L | CI de publication d'artefacts WASM versionnés | SA-026,028 |
+| [SA-028](tickets/SA-028.md) | P2 | L | GitHub App : synchronisation et webhooks signés | SA-021, SA-022, DEP-005 |
+| [SA-029](tickets/SA-029.md) | P2 | L | Suivi des builds et versions publiées dans l’interface | SA-026, DEP-007, DEP-008 |
 | [SA-030](tickets/SA-030.md) | P2 | M | Gestion de contenu/prévisualisation et migrations de catalogue | SA-020 |
 | [SA-031](tickets/SA-031.md) | P2 | M | Comparaison de versions/paramètres dans le musée | SA-024,026 |
-| [SA-032](tickets/SA-032.md) | P2 | M | Publication/partage public explicite d'une pièce | SA-024 |
+| [SA-032](tickets/SA-032.md) | P2 | M | Musée : partage explicite sous réserve de décision d’exposition | SA-024 |
 
 ## Correspondance UI
 | UI | SA |

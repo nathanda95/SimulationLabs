@@ -242,3 +242,9 @@ Le manifeste sépare la version du format (`schemaVersion`) de la version des do
 - [Instructions agents](AGENTS.md), [recette](docs/ACCEPTANCE.md), [décisions](docs/adr/0001-baseline.md).
 
 Les cours officiels seront fournis séparément. Ne pas traiter les fixtures comme le vrai programme.
+
+## Phase post-MVP
+
+La [roadmap](docs/ROADMAP.md) décrit les tickets de production et de compilation C++/WASM à valider avant leur implémentation. Voir la [cible de production](docs/deployment/PRODUCTION.md) et le [contrat des projets d’expérience](docs/experiences/BUILD_CONTRACT.md). Les commandes de développement ci-dessus restent applicables.
+
+Le [template C++20/Raylib](templates/cpp-raylib/README.md) documente la compilation Linux et WebAssembly depuis WSL. Pour vérifier le manifeste de démonstration, lancer `pnpm simulation:validate --demo`.

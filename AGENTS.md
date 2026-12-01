@@ -18,3 +18,5 @@ Singularity : laboratoire spatial sombre, carte planétaire centrale, cyan/viole
 
 ## Frontière pédagogique
 Fixtures clairement marquées fictives. Aucun cours réel, solution C++ ou catalogue canonique inventé. La démonstration technique JS/WASM de la plateforme n'est pas une solution d'exercice.
+
+Les sources sous `experiences/` appartiennent au Product Owner. Codex développe la plateforme et les outils techniques. Toute modification d’une réalisation personnelle exige une autorisation explicite. Les cours, solutions pédagogiques et corrections automatiques d’algorithmes d’exercice sont hors mission. Les templates génériques et démonstrations techniques restent identifiables et séparés du cursus. Une compilation réussie ne valide aucun acquis et ne déclenche ni médaille ni XP.

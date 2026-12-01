@@ -1,76 +1,35 @@
 # Architecture technique
 
-## 8. Architecture technique recommandée **[PROPOSÉ]**
+## Architecture constatée au jalon MVP
 
-### 8.1 Choix pragmatiques
+| Couche | Implémentation au commit `e7d16ef` |
+|---|---|
+| Web | React/Vite, TypeScript, CSS et composants Singularity partagés ; requêtes HTTP avec fetch |
+| API | Fastify, services de session, progression, carnet, musée privé et synthèse QG |
+| Données | PostgreSQL/Drizzle, trois migrations, XP transactionnel et magasin filtré par propriétaire |
+| Catalogue | Chargé par l’API et validé par Zod ; fixture locale et contrat de production 12/69/12 |
+| Simulation | Démo Canvas JS et calcul orbital dans `simulation-sdk` ; aucun chargeur C++/WASM publié |
+| Auth | CLI de création des comptes, sessions en DB, cookies HttpOnly, contrôles d’origine, GitHub optionnel |
+| Exploitation | Compose local, API watch et proxy Vite ; health HTTP simple et healthcheck SQL du conteneur DB |
+| CI | Workflow GitHub Actions qualité et Chromium, avec Compose et DB de test isolés |
 
-| Couche | Proposition | Motif |
-|---|---|---|
-| Frontend | React + TypeScript + Vite | Familiarité, rapidité de développement, excellent outillage |
-| UI | Tailwind CSS + composants accessibles, design tokens | Cohérence et vitesse |
-| État distant | TanStack Query ; état local limité | Cache, erreurs et synchronisation explicites |
-| Backend | Node.js + TypeScript + Fastify | API typée, légère et extensible |
-| Validation/contrats | Zod + schémas OpenAPI | Même structure entre API, front et contenu |
-| Base | PostgreSQL + Drizzle ORM | Persistance, migrations et contraintes solides |
-| Authentification | Sessions sécurisées par cookies HttpOnly | Web app classique ; GitHub dissocié de l'auth utilisateur |
-| Contenus | MDX/Markdown + manifestes JSON/YAML validés | Versionnables dans Git, sans CMS prématuré |
-| Visuels | Canvas 2D ; moteur WASM via Worker si pertinent | Résultats interactifs sans infrastructure lourde |
-| Test | Vitest + Testing Library + Playwright | Unitaires, composants, E2E |
-| Déploiement | Docker Compose, reverse proxy HTTPS, PostgreSQL sauvegardé | Simple sur VPS ou serveur personnel |
-| CI | GitHub Actions lint/typecheck/test/build | Qualité avant déploiement |
+Le musée dispose d’un modèle de version/référence d’artefact, tandis que le MVP expose des pièces privées à miniature connue. Aucune chaîne GHCR, sauvegarde de production ni intégration GitHub utilisateur n’est en place.
 
-**Non retenu pour le MVP :** microservices, Kubernetes, Redis par défaut, éditeur multi-langage à compilation distante, système de jobs complexe, reconnaissance automatique de la qualité scientifique du code.
-
-### 8.2 Diagramme logique
+## Cible de production validée
 
 ```text
-Navigateur
- ├─ React : QG, Campagne, Atelier, Musée, Carnet
- ├─ SimulationAdapter JS/WASM (Web Worker, Canvas)
- └─ Session / requêtes API
-       │ HTTPS
-       ▼
-API Fastify
- ├─ Authentification / Profil
- ├─ Catalogue / Prérequis
- ├─ Progression / XP / Succès
- ├─ Carnet / Musée / Fichiers
- └─ Intégration GitHub (optionnelle)
-       │
-       ├── PostgreSQL (données et registres de récompenses)
-       ├── Stockage d'objets (captures, bundles publiés) [ultérieur]
-       └── GitHub API / Webhooks
-
-Référentiel de contenu versionné ──(validation au build)──> Catalogue API
+Navigateur → HTTPS Cloudflare Access → Tunnel sortant → Nginx
+  Plateforme React → /api → Fastify → PostgreSQL privé
+  Origine dédiée → service statique privé → volume des bundles vérifiés
+GitHub Actions → GHCR privé ← récupération sortante par systemd
+  Promotion web/API et promotion par simulation indépendantes
 ```
 
-### 8.3 Monorepo proposé
+Le dépôt officiel conserve `apps/`, `packages/`, `content/` et `infra/docker/`. Les répertoires cibles `experiences/`, `templates/cpp-raylib/`, `tooling/simulation/` et `infrastructure/production/` sont ajoutés lors des tickets concernés. Le catalogue garde les identifiants stables et les règles pédagogiques, GitHub fournit des preuves facultatives, et le registre fournit des versions techniques. L’API demeure seule autorité sur les récompenses.
 
-```text
-simulation-academy/
-  apps/
-    web/                  # React/Vite
-    api/                  # Fastify
-  packages/
-    domain/               # Types, règles de progression, XP
-    ui/                   # Composants et tokens de design
-    content-schema/       # Manifestes et validation
-    simulation-sdk/       # SimulationAdapter et chargement JS/WASM
-  content/
-    campaign.json         # 12 mondes / 69 expériences / 12 boss, fourni séparément
-    worlds/               # Métadonnées de monde
-    experiments/          # Descripteurs, cours plus tard
-    quests/               # Quêtes annexes
-  infra/
-    docker/
-  docs/
-    PDD.md
-    adr/
-  .github/workflows/
-  docker-compose.yml
-```
-
-Si le contenu n'est pas encore prêt, `content/campaign.json` contient **une structure de test explicitement fictive**, non présentée comme le vrai programme. La validation métier refuse un catalogue de production contredisant les totaux attendus 12/69/12 une fois activé.
+- [Production et prérequis](deployment/PRODUCTION.md), [CI/CD](deployment/CI_CD.md) et [sauvegarde](deployment/BACKUP_RESTORE.md).
+- [Projets](experiences/PROJECT_STRUCTURE.md), [contrat de build](experiences/BUILD_CONTRACT.md) et [publication](experiences/PUBLICATION.md).
+- ADR validées [monorepo](adr/0004-monorepo-experiences.md), [compilation](adr/0005-compilation-cpp-wasm.md), [stockage](adr/0006-stockage-simulations.md), [déploiement](adr/0007-deploiement-sortant.md) et [isolation](adr/0008-isolation-web.md).
 
 ## 9. Modèle de données initial
 
@@ -144,4 +103,5 @@ Les actions sensibles ont des contrôles d'appartenance (`user_id`) et des sché
 
 
 ## Stratégie de livraison
-Contrats et règles dans packages/domain et content-schema ; API seule autorité sur les récompenses ; le runtime navigateur ne doit jamais pouvoir attribuer des XP directement. Les versions exactes des dépendances seront choisies et verrouillées à SA-001. Auth locale à préciser en SA-006 via ADR ; pas de mot de passe en clair. Développement local d’abord, déploiement public non inclus dans le kit. Pour WASM : artefacts de confiance, isolation adaptée, limites mémoire/temps, aucun secret dans le bundle.
+
+Les tickets DEP apportent composition de production, compilation, stockage, protections et exploitation. Les tickets SA apportent les usages de l’atelier, du musée et de GitHub. Les contrats HTTP et le modèle de données qui suivent le MVP restent indicatifs dans les sections métier ci-dessus. Voir [l’ordre de réalisation](ROADMAP.md) et [les conditions de mise en ligne](ACCEPTANCE.md).
