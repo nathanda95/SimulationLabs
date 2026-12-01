@@ -24,7 +24,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-006 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-001 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-007 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
-| DEP-008 | pending | — |
+| DEP-008 | accepted | Utilisateur, 1er décembre 2026. GHCR et Access restant à valider |
 | DEP-003 | pending | — |
 | DEP-005 | pending | — |
 | DEP-002 | pending | — |
@@ -241,3 +241,14 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Qualité** : installation verrouillée, lint, typecheck, 58 tests Vitest, build, `actionlint` sur les deux workflows, `git diff --check` et `pnpm test:e2e` (6 tests PostgreSQL, 1 scénario Chromium) réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire.
 - **Recette manuelle** : exécuter les commandes du [guide CI/CD](deployment/CI_CD.md#recette-dep-007), comparer la matrice et la liste du bundle, puis effectuer le premier dispatch GitHub Actions après push.
 - **Limites et état** : `accepted` après validation utilisateur. Builds vérifiés sous Ubuntu 24.04 WSL x86_64 et Emscripten 3.1.74. Exécution hébergée, cache et upload GitHub à confirmer après push. Publication durable réservée à DEP-008.
+
+### DEP-008 — 1er décembre 2026
+
+- **Fichiers** : job GHCR dans `.github/workflows/simulations.yml`, outillage OCI et tests dans `tooling/simulation/`, routes privées Fastify, configuration Nginx et Compose, [guide de publication](experiences/PUBLICATION.md).
+- **Choix** : ORAS 1.3.0, paquets OCI privés par ID et SHA Git, installation sortante par digest approuvé. Vérification du manifeste, de la provenance déclarée, des chemins, des budgets et des sommes de contrôle. Stockage en lecture seule côté API, verrou d’installation, registre remplacé atomiquement et conservation intégrale des versions. Activation explicite après le premier install ; rollback par pointeur. L’origine d’assets n’expose pas l’API utilisateur et exige une URL de capacité liée à la version et limitée à dix minutes.
+- **Recette réelle** : deux versions fictives publiées et récupérées via un layout OCI local. Rejeu concurrent du même digest réussi, provenance incompatible refusée, pointeur conservé après échec et staging interrompu nettoyé. Retour à l’ancien SHA et réactivation visibles. Pose et activation du bundle indépendantes du frontend. Projet Compose isolé sain et retiré après recette.
+- **Navigateur** : scénario `tooling/simulation/smoke.mjs` réussi sur les deux versions, à travers Nginx sur deux origines locales distinctes. WASM avec MIME `application/wasm`, ressource .data et iframe sandboxée chargés. Accès au registre sans session refusé, jeton invalide refusé et API applicative absente de l’origine d’assets. Changement de version active vu sans redémarrage.
+- **Qualité** : installation verrouillée, lint, typecheck, 58 tests Vitest, build, 3 tests Python, actionlint, `git diff --check` et recette de développement (6 tests PostgreSQL et 1 scénario Playwright) réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire.
+- **Recette manuelle** : suivre les commandes de [publication locale et recette navigateur](experiences/PUBLICATION.md#recette-sur-un-layout-oci-local). Confirmer deux entrées, conservation de latest sur erreur, retour historique et chargement de toutes les ressources.
+- **Limites et état** : `accepted` après validation utilisateur. Le premier job hébergé avec une expérience ready approuvée, la visibilité GHCR, l’origine dédiée HTTPS et Cloudflare Access restent à vérifier. Le téléchargement est manuel jusqu’à DEP-002 ; la rétention automatique attend le suivi de références du musée. DEP-003 reste en attente.
+- **Contre-recette locale** : à la demande du Product Owner, relancée sur un nouveau projet Compose (58280/58281). Deux publications et pulls OCI réussis, journal inchangé après rejet d’un SHA incompatible. Deux passages Chromium réussis avant et après retour à la première version, sans redémarrage. Les trois tests Python repassent. Le projet jetable et son volume PostgreSQL ont été retirés. GHCR et Access restent à vérifier.

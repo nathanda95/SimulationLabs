@@ -13,3 +13,53 @@ Contrat privé v1 proposé : liste et détail par ID de catalogue, versions par 
 Sur `/opt/simulation-labs/data/simulations`, écrire dans un staging du même système de fichiers sous verrou. Vérifier identité, provenance et digest du package, vérifier chemins et types de fichiers avant extraction, puis tailles/checksums, ressources et entrée. Renommer atomiquement la version dans son emplacement immuable. Publier le registre par remplacement atomique après vérification que l’URL fonctionne. Après interruption, réconcilier staging et versions orphelines ; la lecture continue d’utiliser le dernier registre publié. Un rollback repointe sur un digest validé déjà installé ou réinstallé. Le serveur n’exécute pas le C++ ni le JavaScript des bundles.
 
 Paramétrer la rétention locale et GHCR ; protéger le dernier bon, les versions référencées par musée et sauvegardes, et les candidats en cours. Avant SA-024, éviter toute purge automatique de versions historiques tant que le relevé des références n’est pas garanti. Après SA-024, stocker une référence immuable et durable par version du musée. La suppression ou l’archivage des sources arrête les mises à jour automatiques, sans effacer l’historique.
+
+## Contrat et exploitation de DEP-008
+
+Le job `publish` utilise ORAS 1.3.0 et des droits GitHub séparés des builds. Seul un push sur `main` publie un projet ready, avec le bundle Web et le témoin natif réussi quand le natif est activé. Chaque résultat est traité indépendamment. Le package porte le nom `ghcr.io/nathanda95/simulationlabs-<id>`, le tag est le SHA complet et le digest affiché par le job est la référence d’installation. Vérifier que le package GHCR reste privé. Un projet draft est limité à la recette OCI locale.
+
+L’opérateur sélectionne le digest issu du job autorisé. L’installateur fait une récupération sortante par digest, vérifie le manifeste OCI brut, ses annotations de provenance et le contenu du bundle. Les annotations sont des métadonnées et la confiance provient du digest approuvé issu du job autorisé. La récupération périodique sera branchée par DEP-002. L’installateur ne contient aucune compilation. [Commandes ORAS](https://oras.land/docs/1.3/commands/use_oras_cli/).
+
+```bash
+python3 tooling/simulation/oci.py install \
+  --ref 'ghcr.io/nathanda95/simulationlabs-<id>@sha256:<digest>' \
+  --id '<id>' --commit '<sha-complet>' --root /opt/simulation-labs/data/simulations
+python3 tooling/simulation/oci.py activate \
+  --id '<id>' --commit '<sha-complet>' --root /opt/simulation-labs/data/simulations
+```
+
+La commande install active uniquement la première version, sauf `--activate` explicite. La commande activate accepte une version historique présente et conserve toutes les autres. Aucun nettoyage de versions installées n’est automatique avant le suivi des références de SA-024. Seuls les répertoires de staging d’une installation interrompue sont récupérés sous verrou. Le format prend en charge les fichiers et dossiers ordinaires avec des chemins ASCII composés de lettres, chiffres, point, tiret ou soulignement. Les liens, doublons et traversées sont refusés. Les budgets opérationnels sont de 512 Mio et 20 000 entrées par bundle.
+
+Les routes authentifiées `GET /api/simulations`, `GET /api/simulations/:id` et `GET /api/simulations/:id/:commit/launch` lisent le registre directement. Le lancement délivre une URL de capacité valable dix minutes pour un projet et une version. Elle est à traiter comme un identifiant privé et expire aussi au redémarrage de l’API. L’origine d’assets n’expose que les fichiers indexés et refuse l’API applicative. Sa politique CSP autorise l’origine plateforme comme parent et impose le sandbox. À l’ouverture réelle du domaine, configurer aussi Access sur l’origine dédiée et tous ses chemins. [Isolation Web](../adr/0008-isolation-web.md).
+
+## Recette sur un layout OCI local
+
+Prérequis : ORAS 1.3.0 dans le PATH, Python 3, Chromium Playwright et le bundle de la démo produit par [DEP-007](../deployment/CI_CD.md#recette-dep-007). Les deux SHA suivants sont des identifiants fictifs de recette.
+
+```bash
+fixture=$(mktemp -d)
+for version in 1 2; do
+  sha=$(printf 'DEP-008 fixture %s' "$version" | sha1sum | cut -d' ' -f1)
+  digest=$(python3 tooling/simulation/oci.py publish --layout --fixture \
+    --project templates/cpp-raylib/simulation.json \
+    --bundle "$artifacts/demo-raylib-web.tar.gz" \
+    --ref "$fixture/layout:$sha" --commit "$sha")
+  python3 tooling/simulation/oci.py install --layout \
+    --root "$fixture/storage" --ref "$fixture/layout@$digest" \
+    --id demo-raylib --commit "$sha" --activate
+done
+python3 -m json.tool "$fixture/storage/registry.json"
+```
+
+Vérifier deux versions et `latest` égal au second SHA. Une installation avec un autre SHA pour le même digest doit échouer sans modifier `registry.json`. Tester le retour à l’ancien SHA avec `activate`. Pour la recette navigateur, appliquer au Compose de [production locale](../deployment/PRODUCTION.md#recette-locale-de-limage-de-production) les paramètres suivants, dans un projet de recette dédié : `SIMULATION_STORAGE` avec le chemin absolu de `$fixture/storage`, `SIMULATION_ASSET_ORIGIN=http://127.0.0.1:18081` et `SIMULATION_ASSET_PORT=18081`. Le dossier doit être lisible par l’UID de l’API. Créer un compte de recette via la CLI prévue par DEP-001 et lancer :
+
+```bash
+read -rs -p 'Mot de passe du compte de recette : ' sa_password; printf '\n'
+printf '%s' "$sa_password" | \
+  SIMULATION_TEST_APP=http://127.0.0.1:18080 \
+  SIMULATION_TEST_ASSETS=http://127.0.0.1:18081 \
+  SIMULATION_TEST_EMAIL=recette@example.invalid node tooling/simulation/smoke.mjs
+unset sa_password
+```
+
+Le contrôle ouvre les deux versions en iframe et vérifie WASM, .data, MIME et refus des accès sans session ou avec un jeton invalide. Vérifier que le job GHCR publie et que le pull fonctionne avec le premier projet ready approuvé. Recetter séparément la session Access sur les deux origines avant la mise en ligne.

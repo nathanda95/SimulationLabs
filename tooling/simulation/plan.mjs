@@ -40,9 +40,12 @@ if (values.project || affectsSimulations(paths)) {
   );
 }
 const matrix = JSON.stringify({ include });
+const canPublish = include.some(
+  ({ target, status }) => target === 'web' && status === 'ready',
+);
 if (process.env.GITHUB_OUTPUT)
   await appendFile(
     process.env.GITHUB_OUTPUT,
-    `matrix=${matrix}\nhas_jobs=${include.length > 0}\n`,
+    `matrix=${matrix}\nhas_jobs=${include.length > 0}\ncan_publish=${canPublish}\n`,
   );
 process.stdout.write(matrix + '\n');

@@ -1,3 +1,4 @@
+import { registerSimulations } from '../simulations/routes.ts';
 import { registerMuseum } from '../museum/routes.ts';
 import { registerNotes } from '../notes/routes.ts';
 import type { Catalog } from '@simulation-academy/content-schema';
@@ -34,6 +35,7 @@ export function registerAuth(
     origin: string;
     secureCookies: boolean;
     catalog?: Catalog;
+    simulations?: { root: string; assetsOrigin: string };
   },
 ) {
   const { db, origin, secureCookies } = options;
@@ -161,6 +163,11 @@ export function registerAuth(
       },
     );
 
+    if (options.simulations)
+      registerSimulations(routes, requireUser, {
+        ...options.simulations,
+        appOrigin: origin,
+      });
     registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
     registerMuseum(routes, db, options.catalog, requireUser, requireOrigin);
     if (options.catalog)

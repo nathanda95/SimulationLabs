@@ -16,6 +16,14 @@ const app = createApp(
     ? {
         db: drizzle(pool),
         catalog,
+        simulations:
+          process.env.SIMULATION_ASSET_ORIGIN &&
+          process.env.SIMULATION_STORAGE_ROOT
+            ? {
+                root: process.env.SIMULATION_STORAGE_ROOT,
+                assetsOrigin: process.env.SIMULATION_ASSET_ORIGIN,
+              }
+            : undefined,
         origin: process.env.AUTH_ORIGIN ?? 'http://127.0.0.1:5173',
         secureCookies: process.env.AUTH_COOKIE_SECURE !== 'false',
       }

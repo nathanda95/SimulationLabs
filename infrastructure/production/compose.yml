@@ -5,7 +5,7 @@ x-api: &api
   build:
     context: ../..
     dockerfile: infrastructure/production/api.Dockerfile
-  environment:
+  environment: &api-environment
     PGHOST: db
     PGDATABASE: simulation_academy
     PGUSER: simulation_academy
@@ -57,7 +57,11 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      - simulations:/var/lib/simulation-labs/simulations:ro
+      - '${SIMULATION_STORAGE:-simulations}:/var/lib/simulation-labs/simulations:ro'
+    environment:
+      <<: *api-environment
+      SIMULATION_STORAGE_ROOT: /var/lib/simulation-labs/simulations
+      SIMULATION_ASSET_ORIGIN: '${SIMULATION_ASSET_ORIGIN:-}'
     depends_on:
       db:
         condition: service_healthy
@@ -77,6 +81,7 @@ services:
     restart: unless-stopped
     ports:
       - '127.0.0.1:${PROD_WEB_PORT:-18080}:8080'
+      - '127.0.0.1:${SIMULATION_ASSET_PORT:-18081}:8081'
     networks: [app]
     depends_on:
       api:
