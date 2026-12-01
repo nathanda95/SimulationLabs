@@ -19,8 +19,8 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-011 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-012 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-013 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-014 | pending | — |
-| SA-015 | pending | — |
+| SA-014 | accepted | Utilisateur, 1er décembre 2026 |
+| SA-015 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | SA-016 | pending | — |
 | SA-017 | pending | — |
 | SA-018 | pending | — |
@@ -179,3 +179,21 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Captures** : [galerie ordinateur](recette/sa-013/galerie-1440.png), [détail ordinateur](recette/sa-013/detail-1440.png), [galerie mobile](recette/sa-013/galerie-390.png), [détail mobile](recette/sa-013/detail-390.png).
 - **Limites** : miniature prédéfinie de la démo, sans capture utilisateur. Publication et versions avancées hors périmètre.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-014 — 1er décembre 2026
+
+- **Fichiers** : route et agrégation du QG dans `apps/api/src/dashboard/`, contrat partagé dans `packages/domain/`, écran et styles dans `apps/web/src/dashboard/`, navigation, tests de composants, README et captures.
+- **Décisions** : la synthèse authentifiée est lue dans une transaction cohérente et filtrée par compte. Le QG propose l’expérience commencée la plus récente, puis la première expérience disponible si aucune reprise n’est possible. Les XP proviennent du registre et la quête facultative affiche un état d’attente.
+- **Critères** : premier lancement à 0 XP, reprise en deux clics depuis l’atelier via le QG, et synthèse serveur mise à jour après le Bronze vérifiés dans Chromium. Après validation, le QG affiche la dernière victoire, 100 XP, l’expérience B et la pièce récente. À 390 px, aucun débordement horizontal constaté.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (39 tests dont deux QG), `pnpm build` et `git diff --check` réussis. `pnpm format:check` réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par un fichier d’ignorance temporaire. Prototype inchangé.
+- **Comparaison** : structure et palette comparées au [QG du prototype](recette/sa-014/prototype-1440.png). Captures du [premier lancement](recette/sa-014/qg-premiere-visite.png), du [QG après Bronze](recette/sa-014/qg-apres-bronze.png) et de la [vue mobile](recette/sa-014/qg-mobile.png).
+- **Recette manuelle** : démarrer Compose et appliquer les migrations, se connecter sur `/dashboard` avec un compte neuf, démarrer A et vérifier la reprise depuis le QG. Ajouter une note, obtenir le Bronze, ajouter une pièce au musée et revenir au QG pour vérifier les compteurs et la prochaine action.
+- **Limite et état** : catalogue de démonstration et quête d’attente. `accepted` le 1er décembre 2026, après validation utilisateur.
+
+### SA-015 — 1er décembre 2026
+
+- **Fichiers** : `playwright.config.ts`, scénario dans `e2e/`, orchestration `scripts/e2e.sh`, dépendance et lockfile, workflow CI, règles d’exclusion des rapports et README.
+- **Recette réelle** : `pnpm exec playwright install chromium` puis `pnpm test:e2e`. La recette a démarré trois conteneurs sains, appliqué les migrations et exécuté les 6 tests PostgreSQL avec succès. Le scénario Chromium est passé (1/1). Les deux nouveaux appels concurrents de Bronze ont chacun renvoyé 0 XP, avec un total de 100 XP. Le compte A a retrouvé sa note, sa pièce et ses XP après reconnexion. Le compte B est resté à 0 XP, sans accès à la note ni à la pièce. Compose a retiré le projet de recette et son volume.
+- **Qualité** : mêmes vérifications racine que SA-014, exécutées sur la livraison commune. Rapport conservé localement dans `playwright-report/index.html`, accessible avec `pnpm exec playwright show-report`.
+- **CI et limite** : le job navigateur installe Chromium, utilise la même recette sur une base neuve et publie le rapport. La première exécution hébergée reste à vérifier après le push de ce lot. La recette locale couvre Chromium et la campagne fictive.
+- **État** : `accepted` le 1er décembre 2026, après validation utilisateur.

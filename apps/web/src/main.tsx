@@ -1,3 +1,4 @@
+import { DashboardPage } from './dashboard/dashboard';
 import { MuseumPage } from './museum/museum';
 import { JournalPage } from './journal/journal';
 import { StrictMode } from 'react';
@@ -25,6 +26,9 @@ function Welcome() {
             Construire, expérimenter et découvrir dans un laboratoire de
             simulations.
           </p>
+          <p>
+            <a href="/dashboard">Ouvrir le QG</a>
+          </p>
           <p className="campaign-status">
             <a href="/campaign">Explorer la campagne</a>
           </p>
@@ -44,6 +48,8 @@ const itemRoute = /^\/museum\/([a-f0-9-]+)$/.exec(path);
 const page =
   path === '/ui' ? (
     <Catalog />
+  ) : path === '/dashboard' ? (
+    <DashboardPage />
   ) : path === '/journal' ? (
     <JournalPage />
   ) : path === '/museum' || itemRoute ? (

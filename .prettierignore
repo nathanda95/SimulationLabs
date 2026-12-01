@@ -5,3 +5,5 @@
 **/dist/
 
 /apps/api/drizzle/meta/
+/playwright-report/
+/test-results/

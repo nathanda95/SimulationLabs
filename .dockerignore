@@ -7,3 +7,6 @@
 **/.env.*
 **/*.log
 docs
+
+playwright-report
+test-results

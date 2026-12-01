@@ -1,5 +1,5 @@
 import type { NoteDraft } from '@simulation-academy/domain';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { bronzeXp } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
@@ -94,6 +94,13 @@ export function userRepository(db: NodePgDatabase, userId: string) {
     listMedals: () => db.select().from(medals).where(eq(medals.userId, userId)),
     listRewardEvents: () =>
       db.select().from(rewardEvents).where(eq(rewardEvents.userId, userId)),
+    countNotes: async () => {
+      const [row] = await db
+        .select({ value: count() })
+        .from(researchNotes)
+        .where(eq(researchNotes.userId, userId));
+      return row!.value;
+    },
     listNotes: (experimentId?: string) =>
       db
         .select()

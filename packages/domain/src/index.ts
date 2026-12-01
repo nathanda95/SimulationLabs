@@ -102,3 +102,25 @@ export type MuseumPiece = Omit<MuseumDraft, 'experimentId'> & {
   createdAt: string;
   thumbnail: 'orbit-preview' | null;
 };
+
+export type DashboardActivity = {
+  id: string;
+  title: string;
+  worldTitle: string;
+  summary: string;
+};
+export type DashboardSummary = {
+  firstVisit: boolean;
+  catalogMode: Catalog['mode'];
+  totalXp: number;
+  experiments: { completed: number; total: number };
+  bosses: { completed: number; total: number };
+  medalCount: number;
+  noteCount: number;
+  resume: DashboardActivity | null;
+  next: DashboardActivity | null;
+  victory:
+    | (DashboardActivity & { tier: EarnedMedal['tier']; awardedAt: string })
+    | null;
+  recentPieces: MuseumPiece[];
+};

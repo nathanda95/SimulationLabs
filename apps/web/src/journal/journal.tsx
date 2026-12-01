@@ -8,7 +8,7 @@ import { SessionPrompt } from '../session/session-prompt';
 import './journal.css';
 
 const nav = [
-  { href: '/', label: 'Accueil', symbol: '⌂' },
+  { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
   { href: '/journal', label: 'Carnet', symbol: '▤', current: true },
   { href: '/museum', label: 'Musée', symbol: '◇' },

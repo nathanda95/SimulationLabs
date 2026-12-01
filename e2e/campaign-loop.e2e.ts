@@ -1,0 +1,164 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+async function login(page: Page, actor: 'a' | 'b') {
+  await page.goto('/dashboard');
+  await page.getByLabel('Courriel').fill(`e2e-${actor}@example.invalid`);
+  await page.getByLabel('Mot de passe').fill(process.env.E2E_PASSWORD!);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(
+    page.getByText('Catalogue fictif', { exact: true }),
+  ).toBeVisible();
+}
+
+test('boucle du compte A et isolation du compte B', async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  if (!baseURL || !process.env.E2E_PASSWORD)
+    throw new Error('Démarrer la recette avec pnpm test:e2e.');
+  await login(page, 'a');
+  await expect(
+    page.getByText('Ton laboratoire est prêt pour ta première expérience.'),
+  ).toBeVisible();
+  await expect(page.getByText('0 XP', { exact: true })).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath('qg-premiere-visite.png'),
+    fullPage: true,
+  });
+
+  await page.getByRole('link', { name: 'Campagne', exact: true }).click();
+  await page.getByRole('link', { name: /Monde fictif Disponible/ }).click();
+  await page
+    .getByRole('button', { name: /Expérience fictive B Verrouillé/ })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Ouvrir l’atelier' }),
+  ).toBeDisabled();
+  await page
+    .getByRole('button', { name: /Expérience fictive A Disponible/ })
+    .click();
+  await page.getByRole('button', { name: 'Ouvrir l’atelier' }).click();
+  await expect(page).toHaveURL(/\/lab\/fixture-experiment-a$/);
+
+  await page.getByRole('link', { name: 'QG', exact: true }).click();
+  await page.getByRole('link', { name: /Reprendre l’expérience/ }).click();
+  await expect(page).toHaveURL(/\/lab\/fixture-experiment-a$/);
+  await page.getByRole('tab', { name: 'Simulation' }).click();
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  const elapsed = page.locator('.orbit-metrics dd').first();
+  await expect(elapsed).not.toHaveText('0,00 s');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+
+  await page.getByRole('tab', { name: 'Carnet' }).click();
+  await page
+    .getByLabel('Titre', { exact: true })
+    .fill('Observation fictive E2E');
+  await page
+    .getByLabel('Observation en Markdown')
+    .fill('**Signal de recette E2E**');
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
+  const noteList = await page.request.get('/api/notes');
+  expect(noteList.ok()).toBe(true);
+  const [note] = await noteList.json();
+  expect(note.title).toBe('Observation fictive E2E');
+
+  const boxes = page.getByRole('checkbox');
+  await boxes.first().check();
+  await expect(
+    page.getByRole('button', { name: 'Valider le Bronze' }),
+  ).toBeDisabled();
+  await boxes.nth(1).check();
+  await page.getByRole('button', { name: 'Valider le Bronze' }).click();
+  const reward = page.getByRole('dialog', { name: 'Médaille Bronze obtenue' });
+  await expect(reward.getByText('+100 XP', { exact: true })).toBeVisible();
+  await reward.getByRole('button', { name: 'Continuer' }).click();
+
+  const catalog = await (await page.request.get('/api/campaign')).json();
+  const claimPath = '/api/experiments/fixture-experiment-a/medals/bronze/claim';
+  const claims = await Promise.all(
+    [0, 1].map(() =>
+      page.request.post(claimPath, {
+        headers: { Origin: baseURL },
+        data: { catalogVersion: catalog.version, checkedCriteria: [0, 1] },
+      }),
+    ),
+  );
+  for (const response of claims) {
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toMatchObject({ xpGained: 0, totalXp: 100 });
+  }
+
+  await page.getByRole('link', { name: 'Ajouter au musée' }).click();
+  await page.getByLabel('Titre', { exact: true }).fill('Orbite fictive E2E');
+  await page.getByRole('button', { name: 'Créer la pièce privée' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Orbite fictive E2E' }),
+  ).toBeVisible();
+  const detail = page.url();
+  await page.reload();
+  await expect(page.getByText('Privée', { exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'QG', exact: true }).click();
+  await expect(page.getByText('100 XP', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Orbite fictive E2E' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Dernière victoire' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Expérience fictive B' }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath('qg-apres-bronze.png'),
+    fullPage: true,
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByText('100 XP', { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: testInfo.outputPath('qg-mobile.png'),
+    fullPage: true,
+  });
+
+  const other = await browser.newContext({ baseURL });
+  try {
+    const b = await other.newPage();
+    await login(b, 'b');
+    await expect(b.getByText('0 XP', { exact: true })).toBeVisible();
+    await expect(b.getByText('Ton musée est encore vide.')).toBeVisible();
+    expect((await b.request.get('/api/notes')).ok()).toBe(true);
+    expect(await (await b.request.get('/api/notes')).json()).toEqual([]);
+    expect((await b.request.get(`/api/notes/${note.id}`)).status()).toBe(404);
+    await b.goto(detail);
+    await expect(b.getByText('Pièce introuvable.')).toBeVisible();
+  } finally {
+    await other.close();
+  }
+
+  const restored = await browser.newContext({ baseURL });
+  try {
+    const a = await restored.newPage();
+    await login(a, 'a');
+    await expect(a.getByText('100 XP', { exact: true })).toBeVisible();
+    await a.getByRole('link', { name: 'Carnet', exact: true }).click();
+    await expect(
+      a.getByRole('button', { name: /Observation fictive E2E/ }),
+    ).toBeVisible();
+    await a.goto(detail);
+    await expect(
+      a.getByRole('heading', { name: 'Orbite fictive E2E' }),
+    ).toBeVisible();
+  } finally {
+    await restored.close();
+  }
+});

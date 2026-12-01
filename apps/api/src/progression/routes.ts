@@ -1,3 +1,4 @@
+import { registerDashboard } from '../dashboard/routes.ts';
 import { catalogIdSchema } from '@simulation-academy/content-schema';
 import type { Catalog } from '@simulation-academy/content-schema';
 import { computeProgress } from '@simulation-academy/domain';
@@ -153,6 +154,8 @@ export function registerProgression(
       return result;
     },
   );
+
+  registerDashboard(app, db, catalog, requireUser);
 
   app.get('/api/progress', { preHandler: requireUser }, async (request) => ({
     catalogVersion: catalog.version,

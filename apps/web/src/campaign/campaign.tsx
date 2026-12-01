@@ -14,7 +14,7 @@ import type {
 import './campaign.css';
 
 const nav = [
-  { href: '/', label: 'Accueil', symbol: '⌂' },
+  { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎', current: true },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },

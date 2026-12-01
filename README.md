@@ -184,6 +184,21 @@ pnpm exec vitest run apps/web/tests/museum.test.tsx
 docker compose exec api pnpm --filter @simulation-academy/api db:test
 ```
 
+## Recette du QG et du parcours E2E
+
+Avec Compose et les migrations à jour, ouvrir [le QG](http://127.0.0.1:5173/dashboard). Sur un compte neuf, vérifier le message de première visite et les compteurs à zéro. Démarrer l’expérience A, revenir au QG et vérifier que « Reprendre l’expérience » ouvre le même atelier. Après Bronze, le QG affiche la dernière victoire, 100 XP sur un compte neuf et l’expérience B comme prochaine action. Une pièce ajoutée au musée apparaît dans « Dernières créations ».
+
+Pour lancer la recette automatisée, installer Chromium via Playwright et démarrer Docker.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm exec playwright show-report
+```
+
+Le script démarre et retire sa propre instance Compose et son volume. Les ports de recette sont 56173 et 56001, configurables via `E2E_WEB_PORT` et `E2E_API_PORT`. La recette exécute les tests PostgreSQL avant Playwright. Le rapport HTML est généré dans `playwright-report/` et les captures dans `test-results/`. La CI exécute le même script et publie ces fichiers comme artefacts.
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.
