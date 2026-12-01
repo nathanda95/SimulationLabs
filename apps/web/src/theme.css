@@ -1,0 +1,24 @@
+@import '@simulation-academy/ui/styles.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme inline {
+  --color-background: var(--sa-background);
+  --color-surface: var(--sa-surface);
+  --color-raised: var(--sa-raised);
+  --color-border: var(--sa-border);
+  --color-primary: var(--sa-primary);
+  --color-discovery: var(--sa-discovery);
+  --color-success: var(--sa-success);
+  --color-warning: var(--sa-warning);
+  --color-danger: var(--sa-danger);
+  --color-foreground: var(--sa-text);
+  --color-muted: var(--sa-muted);
+  --color-locked: var(--sa-locked);
+  --color-bronze: var(--sa-bronze);
+  --color-silver: var(--sa-silver);
+  --color-gold: var(--sa-gold);
+  --font-sans: var(--sa-font-body);
+  --font-display: var(--sa-font-title);
+  --font-mono: var(--sa-font-mono);
+}

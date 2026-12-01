@@ -1,0 +1,46 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import './tokens.css';
+@import './components.css';
+
+:root {
+  color-scheme: dark;
+  background-color: var(--sa-background);
+  color: var(--sa-text);
+  font-family: var(--sa-font-body);
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--sa-font-title);
+  line-height: 1.15;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+a {
+  color: var(--sa-primary);
+}
+code,
+kbd,
+samp {
+  font-family: var(--sa-font-mono);
+}
+:focus-visible {
+  outline: 2px solid var(--sa-primary);
+  outline-offset: 3px;
+}

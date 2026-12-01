@@ -77,6 +77,12 @@ docker compose exec db psql -U simulation_academy -d simulation_academy -v ON_ER
 
 `docker compose down` arrête et retire les conteneurs. Le volume nommé `postgres-data` conserve les données. Garder le même mot de passe dans `.env` pour les démarrages suivants. PostgreSQL utilise cette valeur pour initialiser un volume vide.
 
+## Catalogue Singularity
+
+Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.
+
+Le catalogue utilise des données fictives pour présenter la navigation orbitale, les composants et les récompenses. Avec Tab, vérifier le lien « Aller au contenu », les éléments de navigation et les boutons. Entrée sélectionne un secteur disponible ou ouvre l’aperçu de récompense. Échap ferme l’aperçu. Le réglage système de réduction du mouvement désactive l’animation d’entrée.
+
 ## Vérifications
 
 ```bash

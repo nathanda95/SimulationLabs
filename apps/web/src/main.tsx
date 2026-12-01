@@ -1,12 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './theme.css';
+import { Catalog } from './catalog';
 import './welcome.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Point de montage React introuvable.');
 
-createRoot(root).render(
-  <StrictMode>
+function Welcome() {
+  return (
     <main className="welcome">
       <section className="hero">
         <div className="orbit-field" aria-hidden="true">
@@ -21,8 +23,17 @@ createRoot(root).render(
             simulations.
           </p>
           <p className="campaign-status">La campagne est en préparation.</p>
+          <p>
+            <a href="/ui">Catalogue Singularity</a>
+          </p>
         </div>
       </section>
     </main>
+  );
+}
+
+createRoot(root).render(
+  <StrictMode>
+    {location.pathname.replace(/\/$/, '') === '/ui' ? <Catalog /> : <Welcome />}
   </StrictMode>,
 );

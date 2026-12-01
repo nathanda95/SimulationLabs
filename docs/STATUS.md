@@ -1,14 +1,14 @@
 # Suivi des implémentations
 
-Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fondations SA-001 acceptées.
+Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fondations SA-001 et environnement SA-002 acceptés.
 
 États : pending, in_progress, ready_for_review, accepted, changes_requested, blocked. Seul utilisateur accepte.
 
 | Ticket | implementation_status | Validation |
 |---|---|---|
 | SA-001 | accepted | Utilisateur, 30 novembre 2026 |
-| SA-002 | ready_for_review | — |
-| SA-003 | pending | — |
+| SA-002 | accepted | Utilisateur, 30 novembre 2026 |
+| SA-003 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-004 | pending | — |
 | SA-005 | pending | — |
 | SA-006 | pending | — |
@@ -68,4 +68,15 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette Compose** : Docker Desktop (moteur 28.3.3, Compose 2.39.2) depuis Windows, sur le dépôt WSL et avec un projet Compose isolé. `docker compose config --quiet` et `docker compose up --build --wait` réussis. Les trois services étaient `healthy` ; PostgreSQL était sain avant le démarrage de l’API, puis l’API avant le web. Accueil HTTP 200 et réponses `{"status":"ok"}` sur les deux URL de santé. Connexion TCP réussie du conteneur API à `db:5432`. La commande `docker compose exec api pnpm --filter @simulation-academy/api db:migrate` a affiché « Aucune migration disponible. ».
 - **Persistance** : marqueur SQL `SA-002` relu après `docker compose restart` et après `docker compose down` suivi de `docker compose up --wait`. Le projet et le volume isolés de recette ont été retirés ensuite. Les commandes de reproduction et les ports figurent dans le README.
 - **Limites** : les sources sont intégrées aux images de développement, à reconstruire après modification. Le mode `pnpm dev` conserve le rechargement local. La communication API–PostgreSQL a été testée au niveau TCP ; la commande de migration n’applique aucun schéma.
-- **État** : `ready_for_review`. Validation utilisateur en attente.
+- **État** : `accepted` le 30 novembre 2026. L’utilisateur a confirmé la réussite de sa recette locale et accepté le ticket.
+
+### SA-003 — 30 novembre 2026
+
+- **Fichiers** : `packages/ui/` (tokens, styles, polices, composants et tests), `apps/web/` (catalogue `/ui`, thème Tailwind et lien depuis l’accueil), lockfile, README et captures dans `docs/recette/sa-003/`.
+- **Décisions** : palette officielle partagée en variables CSS, reliée à Tailwind. Space Grotesk, Inter et JetBrains Mono sont embarquées via Fontsource. Le shell utilise une barre latérale sur ordinateur et une navigation basse sous 768 px. Les exemples de secteurs, de progression et de récompenses sont fictifs. Les composants exposent l’état via des libellés, des formes et des attributs d’accessibilité.
+- **Qualité** : `pnpm format`, `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (4 tests, dont 3 composants et 1 API) et `pnpm build` réussis. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette** : lancer `pnpm dev` et ouvrir `http://127.0.0.1:5173/ui`. Dans Chromium, comparaison avec la campagne du prototype à 1440×900 et 390×844. Les trois polices ont été chargées. Aucun débordement horizontal ni erreur JavaScript. Vérifiés aux deux tailles : navigation et lien d’évitement au clavier, anneau de focus visible, sélection orbitale, secteur verrouillé ignoré à la tabulation, message de statut, fermeture de la récompense au clavier et restitution du focus. L’animation est passée de 300 ms à 0 ms avec `prefers-reduced-motion`. Aucune violation dans les règles WCAG 2.0/2.1 A/AA exécutées par axe-core sur le catalogue.
+- **Captures** : [catalogue ordinateur](recette/sa-003/catalogue-1440.png), [catalogue mobile](recette/sa-003/catalogue-390.png), [aperçu de récompense](recette/sa-003/recompense-1440.png).
+- **Non-régression SA-001 et SA-002** : les ports hôte habituels étaient déjà occupés. Recette web native sur 15173 avec API isolée sur `127.0.0.2:3001` : accueil et santé directe/proxy réussis. Projet Compose isolé sur 25173 et 23001 : `config --quiet`, `up --build --wait`, trois services `healthy`, HTTP 200 pour l’accueil, le catalogue et la santé directe/proxy. `db:migrate` affiche « Aucune migration disponible. ». Le marqueur SQL a été conservé après `restart`. Le projet de recette et son volume ont été retirés.
+- **Limites** : le catalogue utilise des données en mémoire pour ses interactions de démonstration. L’audit automatisé couvre le catalogue dans Chromium.
+- **État** : `accepted` le 30 novembre 2026. L’utilisateur a validé le catalogue après vérification sur son instance Compose.

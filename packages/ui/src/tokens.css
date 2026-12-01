@@ -1,0 +1,47 @@
+:root {
+  --sa-background: #080d16;
+  --sa-surface: #101827;
+  --sa-raised: #192437;
+  --sa-border: #2b3b50;
+  --sa-primary: #38d9f5;
+  --sa-discovery: #a78bfa;
+  --sa-success: #34d399;
+  --sa-warning: #ffad42;
+  --sa-danger: #f87171;
+  --sa-text: #f1f5f9;
+  --sa-muted: #94a3b8;
+  --sa-locked: #64748b;
+  --sa-bronze: #cd8b55;
+  --sa-silver: #c5d2e2;
+  --sa-gold: #facc15;
+
+  --sa-sidebar: #0e1522;
+  --sa-orbit-background: #0b1320;
+  --sa-orbit-halo: #1a394c;
+  --sa-planet-light: #8ae8f5;
+  --sa-planet-mid: #367790;
+  --sa-planet-shadow: #33335b;
+  --sa-planet-dark: #11172b;
+  --sa-font-title: 'Space Grotesk Variable', system-ui, sans-serif;
+  --sa-font-body: 'Inter Variable', system-ui, sans-serif;
+  --sa-font-mono: 'JetBrains Mono Variable', monospace;
+
+  --sa-space-1: 0.25rem;
+  --sa-space-2: 0.5rem;
+  --sa-space-3: 0.75rem;
+  --sa-space-4: 1rem;
+  --sa-space-6: 1.5rem;
+  --sa-space-8: 2rem;
+  --sa-radius-sm: 6px;
+  --sa-radius-md: 10px;
+  --sa-radius-lg: 16px;
+  --sa-motion-fast: 140ms;
+  --sa-motion-reward: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sa-motion-fast: 0ms;
+    --sa-motion-reward: 0ms;
+  }
+}
