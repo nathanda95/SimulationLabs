@@ -23,3 +23,42 @@ Le connecteur cloudflared sur l’hôte atteint uniquement les listeners de bouc
 5. Avec DEP-004, suivre santé, digests actifs, migrations, état du registre, âge de la dernière sauvegarde, espace disque et historique. Vérifier rotation, alertes et reprise après reboot. Diagnostic de base avec `systemctl status`, `journalctl -u`, `docker compose ps` et l’historique de promotion, sans afficher l’environnement ou les jetons.
 
 La mise en service technique peut être validée sur fixture en environnement isolé. Le catalogue officiel reste livré via SA-020 et ne se déduit pas de la fixture.
+
+## Recette locale de l’image de production
+
+Depuis la racine du dépôt sous WSL, avec Docker Compose v2. Le nom de projet et le port ci-dessous sont réservés à cette recette. Vérifier qu’ils sont libres avant de commencer. Cette configuration sert la fixture sur la boucle locale HTTP, avec le mode de session de recette. Ne pas l’associer à un tunnel.
+
+```bash
+umask 077
+cp -n infrastructure/production/production.env.example .env.production
+chmod 600 .env.production
+```
+
+Éditer `.env.production` une fois. Générer séparément les deux mots de passe dans le fichier, sans les réutiliser. Pour cette recette, renseigner `PROD_WEB_PORT=18080`, `AUTH_ORIGIN=http://127.0.0.1:18080`, `AUTH_COOKIE_SECURE=false`, `CATALOG_MODE=fixture` et le chemin **absolu** de `content/campaign.json` dans `CATALOG_FILE`. Si le port est pris, changer ensemble le port et l’origine. Le serveur Fastify accepte cette exception uniquement pour la fixture sur `127.0.0.1`.
+
+```bash
+prod() {
+  docker compose --env-file .env.production -f infrastructure/production/compose.yml -p simulation-labs-recette "$@"
+}
+prod config --quiet
+prod up --build --wait --wait-timeout 120
+prod ps -a
+curl --fail http://127.0.0.1:18080/api/health
+```
+
+Attendre `healthy` pour `db`, `api` et `web`, et `Exited (0)` pour `migrate`. L’API vérifie à chaque contrôle de readiness sa disponibilité, la connexion SQL et le journal complet des migrations embarquées. Le processus d’initialisation PostgreSQL crée un rôle applicatif propriétaire de sa seule base, sans privilège d’administration du cluster. Le conteneur API fonctionne avec l’utilisateur non privilégié de l’image Node. Seul Nginx publie un port, lié à `127.0.0.1`.
+
+```bash
+read -rs -p 'Mot de passe du compte de recette : ' sa_password; printf '\n'
+printf '%s' "$sa_password" | prod exec -T api node apps/api/dist/commands/create-account.js \
+  recette@example.invalid "Compte de recette"
+unset sa_password
+```
+
+Ouvrir `http://127.0.0.1:18080/dashboard`, se connecter, ouvrir le Carnet et créer une note. Exécuter `prod up --force-recreate --wait --wait-timeout 120`, puis se reconnecter et retrouver la note. `prod down` arrête la recette et conserve les données. Le volume des simulations est distinct du volume DB et disponible en lecture seule pour l’API ; aucun bundle n’est présent dans l’image React ou exposé via Nginx.
+
+## Préparer l’installation sur le serveur
+
+Utiliser un autre nom de projet et un fichier d’environnement de production distinct, accessible seulement à l’exploitant. Le fichier d’exemple donne les valeurs HTTPS et Secure. Fournir un catalogue officiel vérifié avec `CATALOG_MODE=production`. Changer les valeurs de mot de passe dans l’environnement ne modifie pas les rôles d’une base déjà créée ; appliquer la rotation en base avec une procédure dédiée. Sauvegarder avant migration d’une base existante. Utiliser uniquement `config --quiet` dans les diagnostics qui pourraient être partagés.
+
+Pour préparer le futur tunnel, réserver le service d’origine `http://127.0.0.1:18080` et une application Access couvrant le domaine et tous les chemins, réservée à l’identité du propriétaire. Lors de DEP-005, recetter la validation Access et le refus sans jeton, puis la session applicative. Nginx supprime les en-têtes de transfert fournis et Fastify ne leur fait pas confiance ; la limite de connexions utilise l’adresse proxy, acceptable en mode propriétaire unique jusqu’à l’audit. N’activer ni DNS public ni route Tunnel à cette étape. La configuration réelle attend les sauvegardes, l’audit et l’accord de mise en ligne.

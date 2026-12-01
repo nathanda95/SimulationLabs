@@ -2,6 +2,9 @@ import { loadCatalog } from './progression/catalog.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { createApp } from './app.ts';
+import { assertProductionConfig } from './production-config.ts';
+
+if (process.env.NODE_ENV === 'production') assertProductionConfig(process.env);
 
 const pool = process.env.PGDATABASE ? new Pool() : undefined;
 const catalog =

@@ -22,7 +22,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-014 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-015 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | DEP-006 | accepted | Utilisateur, 1er décembre 2026 |
-| DEP-001 | pending | — |
+| DEP-001 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-007 | pending | — |
 | DEP-008 | pending | — |
 | DEP-003 | pending | — |
@@ -223,3 +223,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Builds et recette** : CMake 3.28.3 et GCC/G++ 13.3.0 sous Ubuntu 24.04 WSL, Raylib 5.5 épinglé par commit et Emscripten 3.1.74. Les presets native et web compilent. Fenêtre native 960×540 observée sous WSLg et ressource copiée contrôlée. Chromium a chargé le HTML, le WASM avec MIME `application/wasm` et le .data en HTTP dans une iframe sandboxée de recette. Le pixel du disque correspond à la couleur de la ressource empaquetée. [Capture Web](recette/dep-006/canvas-wasm.png).
 - **Recette manuelle** : suivre le [README du template](../templates/cpp-raylib/README.md). Vérifier que la fenêtre puis le Canvas Web affichent le disque cyan et « Ressource chargee ». Vérifier le WASM et le .data en HTTP 200 dans le navigateur.
 - **Limites et état** : recette sur WSL Ubuntu 24.04 et Chromium ; le catalogue officiel et la protection Access des bundles restent à valider dans leurs tickets respectifs. `accepted` le 1er décembre 2026 après confirmation du Product Owner que la recette a fonctionné.
+
+### DEP-001 — 1er décembre 2026
+
+- **Fichiers** : images de production, Compose, Nginx et initialisation du rôle PostgreSQL dans `infrastructure/production/`. Commandes d’administration compilées dans `apps/api/src/commands/`, contrôle de configuration et tests. Documentation de recette et de préparation du tunnel dans [PRODUCTION.md](deployment/PRODUCTION.md).
+- **Choix** : Nginx publie uniquement un port de boucle locale. PostgreSQL et l’API gardent leurs ports sur les réseaux Compose. L’API s’exécute en utilisateur non privilégié et avec un rôle PostgreSQL sans privilèges d’administration. Les migrations tournent dans un service ponctuel. La readiness compare le journal SQL aux migrations embarquées. Le volume des simulations est indépendant et monté en lecture seule dans l’API. Les secrets passent par un fichier d’environnement ignoré par Git. Le mode fixture HTTP est limité à la recette sur `127.0.0.1`.
+- **Recette production** : `docker compose config --quiet` puis `up --build --wait` réussis dans un projet isolé sur le port 58080, en parallèle du Compose de développement. DB, API et web sains, migration terminée avec code 0. Le chemin Nginx → API et le parcours Playwright avec deux comptes fictifs passent. Absence de ports publiés pour DB/API, utilisateur système 1000, rôle SQL non administrateur, inscription HTTP absente (404) et origine étrangère refusée (403) vérifiés.
+- **Persistance** : la readiness a échoué lorsque le journal des migrations a été temporairement renommé, pendant que la liveness HTTP répondait. Après remise en place et recréation de la pile avec `up --force-recreate --wait`, la note, les 100 XP et un marqueur sur le volume simulations ont été retrouvés. L’écriture du marqueur depuis l’API et sa lecture via Nginx sont restées impossibles. Le projet et les volumes jetables de production ont été retirés.
+- **Qualité** : installation verrouillée, lint, typecheck, 54 tests Vitest, build, `git diff --check` et vérification d’intégrité du prototype réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire. Recette de développement `pnpm test:e2e` réussie (6 tests PostgreSQL et 1 scénario Chromium).
+- **Limites et état** : `accepted` le 1er décembre 2026 après validation de la recette locale par le Product Owner. Le serveur personnel, la disponibilité réelle du port 18080 sur cet hôte, le catalogue officiel et Cloudflare ne sont pas vérifiés. Mise en ligne et activation du tunnel restent après sauvegarde, audit et autorisation. DEP-007 reste en attente.

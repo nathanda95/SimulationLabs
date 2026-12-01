@@ -248,3 +248,5 @@ Les cours officiels seront fournis séparément. Ne pas traiter les fixtures com
 La [roadmap](docs/ROADMAP.md) décrit les tickets de production et de compilation C++/WASM à valider avant leur implémentation. Voir la [cible de production](docs/deployment/PRODUCTION.md) et le [contrat des projets d’expérience](docs/experiences/BUILD_CONTRACT.md). Les commandes de développement ci-dessus restent applicables.
 
 Le [template C++20/Raylib](templates/cpp-raylib/README.md) documente la compilation Linux et WebAssembly depuis WSL. Pour vérifier le manifeste de démonstration, lancer `pnpm simulation:validate --demo`.
+
+Pour recetter la pile Nginx/API/PostgreSQL avec les images de production sur la boucle locale, suivre le [guide de production](docs/deployment/PRODUCTION.md#recette-locale-de-limage-de-production). Le Compose de développement garde ses commandes actuelles.

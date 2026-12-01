@@ -1,0 +1,99 @@
+name: simulation-labs-prod
+
+x-api: &api
+  image: simulation-labs-api:local
+  build:
+    context: ../..
+    dockerfile: infrastructure/production/api.Dockerfile
+  environment:
+    PGHOST: db
+    PGDATABASE: simulation_academy
+    PGUSER: simulation_academy
+    PGPASSWORD: '${SIMULATION_DB_PASSWORD:?Renseigner SIMULATION_DB_PASSWORD au runtime}'
+    AUTH_ORIGIN: '${AUTH_ORIGIN:-https://simulation-lab.nathanda95.fr}'
+    AUTH_COOKIE_SECURE: '${AUTH_COOKIE_SECURE:-true}'
+    CATALOG_MODE: '${CATALOG_MODE:-production}'
+    CATALOG_PATH: /workspace/catalog.json
+  networks: [database]
+
+services:
+  db:
+    image: postgres:17.9-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: simulation_academy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: '${SIMULATION_DB_ADMIN_PASSWORD:?Renseigner SIMULATION_DB_ADMIN_PASSWORD au runtime}'
+      SIMULATION_DB_PASSWORD: '${SIMULATION_DB_PASSWORD:?Renseigner SIMULATION_DB_PASSWORD au runtime}'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    networks: [database]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$SIMULATION_DB_PASSWORD" psql -h 127.0.0.1
+          -U simulation_academy -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 -Atqc 'SELECT 1'
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  migrate:
+    <<: *api
+    command: [node, apps/api/dist/commands/migrate.js]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    networks: [database, app]
+    volumes:
+      - type: bind
+        source: '${CATALOG_FILE:?Renseigner CATALOG_FILE}'
+        target: /workspace/catalog.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - simulations:/var/lib/simulation-labs/simulations:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, apps/api/dist/commands/check-ready.js]
+      interval: 5s
+      timeout: 9s
+      retries: 12
+
+  web:
+    image: simulation-labs-web:local
+    build:
+      context: ../..
+      dockerfile: infrastructure/production/web.Dockerfile
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${PROD_WEB_PORT:-18080}:8080'
+    networks: [app]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:8080/ && wget -q -O /dev/null http://127.0.0.1:8080/api/health
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+networks:
+  database:
+    internal: true
+  app:
+
+volumes:
+  postgres-data:
+  simulations:
