@@ -1,3 +1,5 @@
+import type { Catalog } from '@simulation-academy/content-schema';
+import { registerProgression } from '../progression/routes.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
@@ -29,6 +31,7 @@ export function registerAuth(
     db: NodePgDatabase;
     origin: string;
     secureCookies: boolean;
+    catalog?: Catalog;
   },
 ) {
   const { db, origin, secureCookies } = options;
@@ -68,7 +71,7 @@ export function registerAuth(
     return reply.code(401).send({ error: 'Authentification requise.' });
   }
 
-  function requireOrigin(request: FastifyRequest, reply: FastifyReply) {
+  async function requireOrigin(request: FastifyRequest, reply: FastifyReply) {
     if (request.headers.origin !== origin) {
       return reply.code(403).send({ error: 'Origine refusée.' });
     }
@@ -94,7 +97,7 @@ export function registerAuth(
       '/api/login',
       {
         bodyLimit: 4096,
-        preHandler: async (request, reply) => requireOrigin(request, reply),
+        preHandler: requireOrigin,
         config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
       },
       async (request, reply) => {
@@ -146,7 +149,7 @@ export function registerAuth(
     routes.post(
       '/api/logout',
       {
-        preHandler: async (request, reply) => requireOrigin(request, reply),
+        preHandler: requireOrigin,
       },
       async (request, reply) => {
         const tokenHash = tokenFrom(request);
@@ -155,6 +158,15 @@ export function registerAuth(
         return reply.clearCookie(cookieName, cookieOptions).code(204).send();
       },
     );
+
+    if (options.catalog)
+      registerProgression(
+        routes,
+        db,
+        options.catalog,
+        requireUser,
+        requireOrigin,
+      );
 
     routes.get(
       '/api/me',

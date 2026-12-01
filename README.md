@@ -108,6 +108,14 @@ Utiliser le port web pour les trois routes. `POST /api/login` prend un objet JSO
 
 En dehors de Compose, les routes d’authentification sont activées quand `PGDATABASE` est renseigné. Définir `AUTH_ORIGIN` pour l’origine exacte de l’application. Le cookie est sécurisé par défaut. Voir l’[ADR d’authentification locale](docs/adr/0003-auth-locale.md).
 
+## API de progression
+
+Compose charge le [catalogue fictif](content/campaign.json). Hors Compose, renseigner `CATALOG_MODE=fixture` pour activer la progression avec ce manifeste, ou fournir `CATALOG_MODE=production` et un `CATALOG_PATH` correspondant à un manifeste officiel valide.
+
+Avec un cookie de session valide, `GET /api/progress` renvoie le mode du catalogue, sa version et les états des nœuds. `POST /api/progress/<nodeId>/start` utilise le même en-tête `Origin` que le login. Il renvoie 409 si un prérequis manque et 404 si le nœud est inconnu. Relancer le POST sur un nœud commencé conserve son état et sa date de début.
+
+Pour la recette, lancer `docker compose exec api pnpm --filter @simulation-academy/api db:test` après application des migrations. Le sous-test « progression authentifiée » vérifie qu’un nouveau compte peut démarrer le premier nœud, que le second reste verrouillé avant validation, que le démarrage survit à la réouverture de l’API et qu’un autre compte conserve sa propre progression. Il vérifie aussi que le boss devient disponible même si la quête facultative n’est pas accomplie.
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.

@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Client, DatabaseError } from 'pg';
+import { Client, DatabaseError, Pool } from 'pg';
+import { loadCatalog } from '../src/progression/catalog.ts';
 import { createApp } from '../src/app.ts';
 import { createAccount } from '../src/auth/accounts.ts';
 import { migrateDatabase } from '../src/db/migrate.ts';
@@ -318,5 +319,122 @@ test('sessions persistantes, expiration, logout, CSRF et isolation', async () =>
   } finally {
     await app.close();
     await reopened.close();
+  }
+});
+
+test('progression authentifiée, verrouillage, démarrage idempotent et isolation après relecture', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-007';
+  const emailA = 'progress-a@example.invalid';
+  const emailB = 'progress-b@example.invalid';
+  const a = await createAccount(db, {
+    email: emailA,
+    displayName: 'Compte fictif progression A',
+    password,
+  });
+  const b = await createAccount(db, {
+    email: emailB,
+    displayName: 'Compte fictif progression B',
+    password,
+  });
+  const catalog = await loadCatalog('fixture');
+  const [first, second] = catalog.experiments;
+  const quest = catalog.quests[0];
+  const boss = catalog.bosses[0];
+  assert(first && second && quest && boss);
+  const pool = new Pool({ database });
+  const options = { db: drizzle(pool), origin, secureCookies: true, catalog };
+  const app = createApp(options);
+  const reopened = createApp(options);
+  try {
+    assert.equal((await app.inject('/api/progress')).statusCode, 401);
+    async function signIn(email: string) {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return String(result.headers['set-cookie']).split(';')[0]!;
+    }
+    const cookieA = await signIn(emailA);
+    const cookieB = await signIn(emailB);
+    async function states(instance: typeof app, cookie: string) {
+      const result = await instance.inject({
+        url: '/api/progress',
+        headers: { cookie },
+      });
+      assert.equal(result.statusCode, 200);
+      const body = result.json<{
+        catalogVersion: string;
+        catalogMode: string;
+        nodes: { nodeId: string; status: string }[];
+      }>();
+      assert.equal(body.catalogVersion, catalog.version);
+      assert.equal(body.catalogMode, catalog.mode);
+      return new Map(body.nodes.map(({ nodeId, status }) => [nodeId, status]));
+    }
+    function start(nodeId: string, requestOrigin = origin) {
+      return app.inject({
+        method: 'POST',
+        url: `/api/progress/${nodeId}/start`,
+        headers: { cookie: cookieA, origin: requestOrigin },
+      });
+    }
+    const initial = await states(app, cookieA);
+    assert.equal(initial.get(first.id), 'available');
+    assert.equal(initial.get(second.id), 'locked');
+    assert.equal((await start(second.id)).statusCode, 409);
+    assert.equal((await start('unknown-node')).statusCode, 404);
+    assert.equal((await start('invalid%20id')).statusCode, 400);
+    assert.equal(
+      (await start(first.id, 'https://other.example.invalid')).statusCode,
+      403,
+    );
+    assert.deepEqual(await userRepository(db, a.id).listProgress(), []);
+
+    const attempts = await Promise.all([start(first.id), start(first.id)]);
+    for (const response of attempts) {
+      assert.equal(response.statusCode, 200);
+      assert.deepEqual(response.json(), {
+        nodeId: first.id,
+        status: 'in_progress',
+      });
+    }
+    await app.close();
+    assert.equal(
+      (await states(reopened, cookieA)).get(first.id),
+      'in_progress',
+    );
+    assert.equal((await states(reopened, cookieB)).get(first.id), 'available');
+    assert.equal((await userRepository(db, a.id).listProgress()).length, 1);
+    assert.deepEqual(await userRepository(db, b.id).listProgress(), []);
+
+    // Simulate future validation persistence without exposing a validation route.
+    await db.insert(medals).values([
+      { userId: a.id, experimentId: first.id, tier: 'bronze' },
+      { userId: a.id, experimentId: second.id, tier: 'gold' },
+    ]);
+    const validated = await states(reopened, cookieA);
+    assert.equal(validated.get(first.id), 'completed');
+    assert.equal(validated.get(second.id), 'mastered');
+    assert.equal(validated.get(quest.id), 'available');
+    assert.equal(validated.get(boss.id), 'available');
+    assert.equal((await states(reopened, cookieB)).get(boss.id), 'locked');
+    assert.deepEqual(await userRepository(db, a.id).listRewardEvents(), []);
+    const completedStart = await reopened.inject({
+      method: 'POST',
+      url: `/api/progress/${first.id}/start`,
+      headers: { origin, cookie: cookieA },
+    });
+    assert.deepEqual(completedStart.json(), {
+      nodeId: first.id,
+      status: 'completed',
+    });
+  } finally {
+    await app.close();
+    await reopened.close();
+    await pool.end();
   }
 });

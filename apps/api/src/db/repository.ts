@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   medals,
@@ -11,6 +11,23 @@ import {
 
 export function userRepository(db: NodePgDatabase, userId: string) {
   return {
+    start: (nodeId: string) =>
+      db
+        .insert(progress)
+        .values({
+          userId,
+          nodeId,
+          status: 'in_progress',
+          startedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: [progress.userId, progress.nodeId],
+          set: {
+            status: 'in_progress',
+            startedAt: sql`coalesce(${progress.startedAt}, now())`,
+          },
+          setWhere: inArray(progress.status, ['locked', 'available']),
+        }),
     listProgress: () =>
       db.select().from(progress).where(eq(progress.userId, userId)),
     listMedals: () => db.select().from(medals).where(eq(medals.userId, userId)),

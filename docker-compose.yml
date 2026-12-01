@@ -23,6 +23,7 @@ services:
       dockerfile: infra/docker/api.Dockerfile
     environment:
       API_HOST: 0.0.0.0
+      CATALOG_MODE: fixture
       AUTH_ORIGIN: 'http://127.0.0.1:${WEB_PORT:-5173}'
       AUTH_COOKIE_SECURE: 'false'
       PGHOST: db

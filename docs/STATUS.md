@@ -12,7 +12,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-004 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-005 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-006 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-007 | pending | — |
+| SA-007 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-008 | pending | — |
 | SA-009 | pending | — |
 | SA-010 | pending | — |
@@ -107,4 +107,13 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` réussis dans un projet isolé. Les deux tests d’intégration couvrent les migrations, les identifiants invalides et valides, le refus anonyme, l’isolation de deux sessions, l’expiration, la révocation, la protection CSRF et la projection publique du profil.
 - **Recette HTTP** : création réelle d’un compte fictif avec `auth:create-account`, login et profil via le proxy Vite, redémarrage de l’API et de PostgreSQL, profil à nouveau accessible avec le même cookie, puis logout et rejet du cookie réutilisé. Le projet et le volume de recette ont été retirés. Voir « Compte local et session » dans le README.
 - **Limites** : parcours API et CLI. Le compteur de tentatives est local au processus Fastify. Le mode sans PostgreSQL conserve uniquement la route de santé.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-007 — 1er décembre 2026
+
+- **Fichiers** : moteur et tests dans `packages/domain/`, export du schéma d’ID dans `packages/content-schema/`, chargement du catalogue et routes sous `apps/api/src/progression/`, garde SA-006, dépôt utilisateur, tests PostgreSQL, Compose, lockfile et README.
+- **Décisions** : charger le manifeste validé au démarrage quand `CATALOG_MODE` est configuré. Compose active explicitement la fixture. Les états sont calculés à partir des prérequis, de la progression et des médailles. Un démarrage déjà enregistré est conservé. Deux requêtes concurrentes partagent une seule ligne par utilisateur et par nœud. Les routes utilisent l’identité de session et le POST vérifie l’origine.
+- **Vérifications** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (19 tests, dont 5 moteur de progression) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. Le catalogue a aussi été chargé depuis le code compilé. `git diff --check` et le contrôle d’intégrité du prototype passent.
+- **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi. Les trois tests PostgreSQL passent. Le parcours HTTP via Vite a confirmé 401 sans session, un premier nœud disponible, un second verrouillé avec 409 au démarrage, un premier démarrage répété avec le même état, puis la relecture après redémarrage de l’API. Le test d’intégration vérifie aussi l’isolation de deux comptes et le déblocage du boss avec une quête facultative non terminée. Le projet de recette et son volume ont été retirés. Voir « API de progression » dans le README.
+- **Limites** : surface API uniquement. Les validations de médailles sont simulées dans les tests PostgreSQL et la carte relève de SA-008.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

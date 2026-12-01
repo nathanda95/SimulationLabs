@@ -3,18 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "dev": "node --watch --conditions=development --experimental-strip-types src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit && tsc -p tests",
     "start": "node dist/server.js",
     "db:generate": "drizzle-kit generate",
-    "db:test": "node --experimental-strip-types --test tests/postgres.integration.ts",
+    "db:test": "node --conditions=development --experimental-strip-types --test tests/postgres.integration.ts",
     "auth:create-account": "node --experimental-strip-types scripts/create-account.ts",
     "db:migrate": "node --experimental-strip-types scripts/migrate.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",
     "@fastify/rate-limit": "11.3.0",
+    "@simulation-academy/content-schema": "workspace:*",
+    "@simulation-academy/domain": "workspace:*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
     "pg": "8.23.1",

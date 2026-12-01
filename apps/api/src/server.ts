@@ -1,12 +1,18 @@
+import { loadCatalog } from './progression/catalog.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { createApp } from './app.ts';
 
 const pool = process.env.PGDATABASE ? new Pool() : undefined;
+const catalog =
+  pool && process.env.CATALOG_MODE
+    ? await loadCatalog(process.env.CATALOG_MODE, process.env.CATALOG_PATH)
+    : undefined;
 const app = createApp(
   pool
     ? {
         db: drizzle(pool),
+        catalog,
         origin: process.env.AUTH_ORIGIN ?? 'http://127.0.0.1:5173',
         secureCookies: process.env.AUTH_COOKIE_SECURE !== 'false',
       }

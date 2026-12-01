@@ -1,1 +1,65 @@
-export {};
+import type { Catalog } from '@simulation-academy/content-schema';
+
+export type NodeStatus =
+  'locked' | 'available' | 'in_progress' | 'completed' | 'mastered';
+export type NodeProgress = { nodeId: string; status: NodeStatus };
+export type EarnedMedal = {
+  experimentId: string;
+  tier: 'bronze' | 'silver' | 'gold';
+};
+
+export function computeProgress(
+  catalog: Catalog,
+  progress: readonly NodeProgress[],
+  medals: readonly EarnedMedal[],
+): NodeProgress[] {
+  const started = new Set<string>();
+  const completed = new Set<string>();
+  const mastered = new Set<string>();
+
+  for (const { nodeId, status } of progress) {
+    if (status === 'in_progress') started.add(nodeId);
+    if (status === 'completed' || status === 'mastered') completed.add(nodeId);
+    if (status === 'mastered') mastered.add(nodeId);
+  }
+  for (const { experimentId, tier } of medals) {
+    if (tier === 'bronze' || tier === 'gold') completed.add(experimentId);
+    if (tier === 'gold') mastered.add(experimentId);
+  }
+  for (const boss of catalog.bosses) {
+    if (completed.has(boss.id)) completed.add(boss.worldId);
+  }
+
+  const unlockedWorlds = new Set(
+    catalog.worlds
+      .filter(
+        (world) =>
+          completed.has(world.id) ||
+          world.prerequisites.every((id) => completed.has(id)),
+      )
+      .map((world) => world.id),
+  );
+
+  const activities = [
+    ...catalog.experiments,
+    ...catalog.bosses,
+    ...catalog.quests,
+  ];
+  const states = (id: string, unlocked: boolean): NodeProgress => {
+    if (mastered.has(id)) return { nodeId: id, status: 'mastered' };
+    if (completed.has(id)) return { nodeId: id, status: 'completed' };
+    if (started.has(id)) return { nodeId: id, status: 'in_progress' };
+    return { nodeId: id, status: unlocked ? 'available' : 'locked' };
+  };
+
+  return [
+    ...catalog.worlds.map(({ id }) => states(id, unlockedWorlds.has(id))),
+    ...activities.map(({ id, worldId, prerequisites }) =>
+      states(
+        id,
+        unlockedWorlds.has(worldId) &&
+          prerequisites.every((dependency) => completed.has(dependency)),
+      ),
+    ),
+  ];
+}

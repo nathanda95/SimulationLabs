@@ -35,6 +35,12 @@ importers:
       '@fastify/rate-limit':
         specifier: 11.3.0
         version: 11.3.0
+      '@simulation-academy/content-schema':
+        specifier: workspace:*
+        version: link:../../packages/content-schema
+      '@simulation-academy/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
@@ -95,7 +101,11 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
-  packages/domain: {}
+  packages/domain:
+    dependencies:
+      '@simulation-academy/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
 
   packages/simulation-sdk: {}
 

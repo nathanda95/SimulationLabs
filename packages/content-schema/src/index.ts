@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-const id = z
+export const catalogIdSchema = z
   .string()
   .regex(
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
     'ID invalide (slug ASCII en minuscules).',
   );
+const id = catalogIdSchema;
 const text = z.string().trim().min(1);
 const prerequisites = z.array(id);
 const objectiveList = z.array(text).min(1);
