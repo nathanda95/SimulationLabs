@@ -9,7 +9,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-001 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-002 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-003 | accepted | Utilisateur, 30 novembre 2026 |
-| SA-004 | ready_for_review | — |
+| SA-004 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-005 | pending | — |
 | SA-006 | pending | — |
 | SA-007 | pending | — |
@@ -88,4 +88,4 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : formatage ciblé avec `pnpm exec prettier --write packages/content-schema content`, puis `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (14 tests réussis, dont 10 catalogue), `pnpm build`, `git diff --check` et contrôle d’intégrité du prototype réussis.
 - **Recette** : `pnpm exec vitest run packages/content-schema/tests/catalog.test.ts` a validé le parsing, les erreurs sur les IDs et références, la détection des cycles et les deux modes. En important le package compilé depuis Node, le manifeste a été accepté en mode fixture (1 monde, 2 expériences, 1 boss, 1 quête) et refusé en mode production (erreurs sur le mode et les trois totaux).
 - **Limites** : le contrat valide des données déjà chargées. Le catalogue officiel et le chargement dans l’API ou l’interface relèvent des tickets suivants.
-- **État** : `ready_for_review`. Validation utilisateur en attente.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a confirmé que tous les tests passent et a validé le ticket.
