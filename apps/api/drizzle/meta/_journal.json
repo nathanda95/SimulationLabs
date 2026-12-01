@@ -8,6 +8,13 @@
       "when": 1796086810888,
       "tag": "0000_initial_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796087612139,
+      "tag": "0001_local_auth",
+      "breakpoints": true
     }
   ]
 }

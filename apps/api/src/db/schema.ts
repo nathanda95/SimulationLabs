@@ -130,3 +130,16 @@ export const museumVersions = pgTable(
     unique('museum_versions_item_id_unique').on(table.itemId, table.id),
   ],
 );
+
+export const credentials = pgTable('credentials', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  passwordHash: text('password_hash').notNull(),
+});
+
+export const sessions = pgTable('sessions', {
+  tokenHash: text('token_hash').primaryKey(),
+  userId: owner(),
+  expiresAt: instant('expires_at').notNull(),
+});

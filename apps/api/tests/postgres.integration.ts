@@ -4,9 +4,13 @@ import { after, before, test } from 'node:test';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client, DatabaseError } from 'pg';
+import { createApp } from '../src/app.ts';
+import { createAccount } from '../src/auth/accounts.ts';
 import { migrateDatabase } from '../src/db/migrate.ts';
 import { userRepository } from '../src/db/repository.ts';
 import {
+  credentials,
+  sessions,
   medals,
   museumItems,
   museumVersions,
@@ -200,5 +204,119 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 1);
+  assert.equal(journal.rows[0].count, 2);
+});
+
+test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-006';
+  const emailA = 'auth-a@example.invalid';
+  const emailB = 'auth-b@example.invalid';
+  const a = await createAccount(db, {
+    email: emailA,
+    displayName: 'Compte fictif A',
+    password,
+  });
+  const b = await createAccount(db, {
+    email: emailB,
+    displayName: 'Compte fictif B',
+    password,
+  });
+  const settings = { db, origin, secureCookies: true };
+  const app = createApp(settings);
+  const reopened = createApp(settings);
+  try {
+    assert.equal((await app.inject('/api/me')).statusCode, 401);
+    const rejected = await app.inject({
+      method: 'POST',
+      url: '/api/login',
+      headers: { origin: 'https://other.example.invalid' },
+      payload: { email: emailA, password },
+    });
+    assert.equal(rejected.statusCode, 403);
+    const login = (email: string, value: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password: value },
+      });
+    const invalid = await login(emailA, 'incorrect');
+    const unknown = await login('missing@example.invalid', password);
+    assert.equal(invalid.statusCode, 401);
+    assert.equal(unknown.body, invalid.body);
+    assert.equal(invalid.headers['set-cookie'], undefined);
+    const signInA = await login(emailA.toUpperCase(), password);
+    const signInB = await login(emailB, password);
+    assert.equal(signInA.statusCode, 204);
+    assert.equal(signInB.statusCode, 204);
+    const header = signInA.headers['set-cookie'];
+    assert.equal(typeof header, 'string');
+    assert.match(String(header), /^__Host-sa_session=[\w-]{43};/);
+    for (const flag of [
+      'HttpOnly',
+      'Secure',
+      'SameSite=Lax',
+      'Path=/',
+      'Max-Age=604800',
+    ]) {
+      assert(String(header).includes(flag));
+    }
+    const cookieA = String(header).split(';')[0]!;
+    const cookieB = String(signInB.headers['set-cookie']).split(';')[0]!;
+
+    await app.close();
+    const me = (cookieValue: string) =>
+      reopened.inject({
+        url: `/api/me?userId=${b.id}`,
+        headers: { cookie: cookieValue },
+      });
+    const profileA = await me(cookieA);
+    assert.equal(profileA.statusCode, 200);
+    assert.equal(profileA.headers['cache-control'], 'no-store');
+    assert.deepEqual(profileA.json(), {
+      id: a.id,
+      email: emailA,
+      displayName: 'Compte fictif A',
+    });
+
+    const [credential] = await db
+      .select()
+      .from(credentials)
+      .where(eq(credentials.userId, a.id));
+    const [session] = await db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.userId, a.id));
+    assert.match(credential!.passwordHash, /^scrypt-v1:/);
+    assert(!credential!.passwordHash.includes(password));
+    assert.match(session!.tokenHash, /^[a-f0-9]{64}$/);
+    assert(!cookieA.includes(session!.tokenHash));
+
+    const csrf = await reopened.inject({
+      method: 'POST',
+      url: '/api/logout',
+      headers: { cookie: cookieA },
+    });
+    assert.equal(csrf.statusCode, 403);
+    assert.equal((await me(cookieA)).statusCode, 200);
+    const logout = await reopened.inject({
+      method: 'POST',
+      url: '/api/logout',
+      headers: { origin, cookie: cookieA },
+    });
+    assert.equal(logout.statusCode, 204);
+    assert.match(String(logout.headers['set-cookie']), /__Host-sa_session=;/);
+    assert.equal((await me(cookieA)).statusCode, 401);
+    assert.equal((await me(cookieB)).json().id, b.id);
+
+    await db
+      .update(sessions)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(sessions.userId, b.id));
+    assert.equal((await me(cookieB)).statusCode, 401);
+  } finally {
+    await app.close();
+    await reopened.close();
+  }
 });

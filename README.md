@@ -94,6 +94,20 @@ Le test crée une base temporaire, exécute deux migrations concurrentes sur cet
 
 En dehors de Compose, les commandes prennent les variables PostgreSQL usuelles `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` et, si nécessaire, `PGPASSWORD`. Pour générer une migration après un changement de schéma, utiliser `pnpm --filter @simulation-academy/api db:generate` et versionner le SQL et les métadonnées générées.
 
+## Compte local et session
+
+Après `docker compose up --build --wait` et `db:migrate`, créer un compte dans un terminal Bash. Saisir un mot de passe d’au moins 12 caractères lorsque le terminal le demande.
+
+```bash
+read -rsp 'Mot de passe du compte local : ' sa_password; printf '\n'
+printf '%s' "$sa_password" | docker compose exec -T api pnpm --filter @simulation-academy/api auth:create-account chercheur@example.invalid "Chercheur local"
+unset sa_password
+```
+
+Utiliser le port web pour les trois routes. `POST /api/login` prend un objet JSON avec `email` et `password` et répond 204 avec le cookie. `GET /api/me` répond 401 sans cookie et 200 avec un cookie valide. `POST /api/logout` répond 204 et invalide ce cookie côté serveur. Les deux POST exigent l’en-tête `Origin` du web, par exemple `http://127.0.0.1:5173`. La recette automatisée se lance avec `docker compose exec api pnpm --filter @simulation-academy/api db:test`.
+
+En dehors de Compose, les routes d’authentification sont activées quand `PGDATABASE` est renseigné. Définir `AUTH_ORIGIN` pour l’origine exacte de l’application. Le cookie est sécurisé par défaut. Voir l’[ADR d’authentification locale](docs/adr/0003-auth-locale.md).
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.

@@ -11,7 +11,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-003 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-004 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-005 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-006 | pending | — |
+| SA-006 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-007 | pending | — |
 | SA-008 | pending | — |
 | SA-009 | pending | — |
@@ -98,3 +98,13 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette PostgreSQL** : `docker compose config --quiet` et `docker compose up --build --wait` sur un projet isolé. `db:migrate` a créé le schéma sur un volume vide. `db:test` a validé sur PostgreSQL 17.9 deux migrations concurrentes sur une base temporaire vide, les contraintes d’unicité et de clés étrangères, l’isolation de deux utilisateurs et la protection des versions du musée. Après `docker compose restart db`, `db:migrate` a conservé le marqueur fictif et le journal comptait toujours une migration. Accueil et santé API directe/proxy HTTP 200. Le projet et son volume de recette ont été retirés. Voir la section « Tests PostgreSQL » du README pour les commandes.
 - **Limites** : l’isolation est assurée par les requêtes du dépôt à partir d’un identifiant utilisateur fourni par l’appelant serveur. L’authentification, les routes et l’attribution des récompenses seront traitées par leurs tickets.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a confirmé le bon fonctionnement de la recette.
+
+### SA-006 — 1er décembre 2026
+
+- **Fichiers** : module `apps/api/src/auth/`, création de compte en CLI, routes API, schéma et migration `0001_local_auth`, tests PostgreSQL, configuration Compose, lockfile, README et [ADR-0003](adr/0003-auth-locale.md).
+- **Décisions** : comptes provisionnés localement via l’entrée standard, mots de passe hachés avec scrypt, sessions opaques stockées par empreinte dans PostgreSQL. Échéance absolue de sept jours, révocation au logout, cookies HttpOnly/SameSite et Secure par défaut. Les POST vérifient l’origine et le login est limité par IP. Compose utilise HTTP sur la boucle locale.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (14 tests), `pnpm build` et `db:generate` (aucun delta) réussis dans une copie propre. Dans le workspace, Prettier signale aussi le fichier non suivi `.vscode/extensions.json`, conservé tel quel. `git diff --check` et le contrôle d’intégrité du prototype passent.
+- **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` réussis dans un projet isolé. Les deux tests d’intégration couvrent les migrations, les identifiants invalides et valides, le refus anonyme, l’isolation de deux sessions, l’expiration, la révocation, la protection CSRF et la projection publique du profil.
+- **Recette HTTP** : création réelle d’un compte fictif avec `auth:create-account`, login et profil via le proxy Vite, redémarrage de l’API et de PostgreSQL, profil à nouveau accessible avec le même cookie, puis logout et rejet du cookie réutilisé. Le projet et le volume de recette ont été retirés. Voir « Compte local et session » dans le README.
+- **Limites** : parcours API et CLI. Le compteur de tentatives est local au processus Fastify. Le mode sans PostgreSQL conserve uniquement la route de santé.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
