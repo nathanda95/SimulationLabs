@@ -1,0 +1,105 @@
+name: Simulations
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: ID du projet, ou all
+        default: all
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_jobs: ${{ steps.plan.outputs.has_jobs }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm --filter @simulation-academy/content-schema install --frozen-lockfile --ignore-scripts
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.project }}
+        run: |
+          args=(--head "$HEAD_SHA")
+          if [[ -n "$BEFORE" ]]; then args+=(--before "$BEFORE"); fi
+          if [[ "$EVENT" == pull_request ]]; then args+=(--pr); fi
+          if [[ "$EVENT" == workflow_dispatch ]]; then args+=(--project "$REQUESTED"); fi
+          if [[ -f content/catalog.production.json ]]; then args+=(--catalog content/catalog.production.json); fi
+          node --experimental-strip-types tooling/simulation/plan.mjs "${args[@]}"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_jobs == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.id }} / ${{ matrix.target }} (${{ matrix.status }})
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm --filter @simulation-academy/content-schema install --frozen-lockfile --ignore-scripts
+      - name: Installer les dépendances Linux
+        if: matrix.target == 'native'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-13 g++-13 ccache libgl1-mesa-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+      - name: Installer Emscripten 3.1.74
+        if: matrix.target == 'web'
+        run: |
+          git clone --depth 1 --branch 3.1.74 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 3.1.74
+          "$RUNNER_TEMP/emsdk/emsdk" activate 3.1.74
+      - name: Cache de compilation natif
+        if: matrix.target == 'native'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/simulation-ccache
+          key: simulation-${{ github.event_name }}-${{ runner.os }}-${{ runner.arch }}-gcc13-${{ matrix.id }}-${{ hashFiles('tooling/simulation/**', 'templates/**') }}-${{ github.sha }}
+          restore-keys: simulation-${{ github.event_name }}-${{ runner.os }}-${{ runner.arch }}-gcc13-${{ matrix.id }}-${{ hashFiles('tooling/simulation/**', 'templates/**') }}-
+      - name: Compiler et vérifier
+        env:
+          DIRECTORY: ${{ matrix.directory }}
+          TARGET: ${{ matrix.target }}
+          CCACHE_DIR: ${{ runner.temp }}/simulation-ccache
+          ARTIFACT: ${{ runner.temp }}/simulation-artifact
+        run: |
+          if [[ "$TARGET" == web ]]; then
+            source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          else
+            export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
+          fi
+          node --experimental-strip-types tooling/simulation/build.mjs --directory "$DIRECTORY" --target "$TARGET" --artifact "$ARTIFACT"
+      - name: Conserver le bundle Web temporaire
+        if: matrix.target == 'web'
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-${{ matrix.id }}-web
+          path: ${{ runner.temp }}/simulation-artifact/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7

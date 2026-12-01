@@ -23,7 +23,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-015 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | DEP-006 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-001 | accepted | Utilisateur, 1er décembre 2026 |
-| DEP-007 | pending | — |
+| DEP-007 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | DEP-008 | pending | — |
 | DEP-003 | pending | — |
 | DEP-005 | pending | — |
@@ -232,3 +232,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Persistance** : la readiness a échoué lorsque le journal des migrations a été temporairement renommé, pendant que la liveness HTTP répondait. Après remise en place et recréation de la pile avec `up --force-recreate --wait`, la note, les 100 XP et un marqueur sur le volume simulations ont été retrouvés. L’écriture du marqueur depuis l’API et sa lecture via Nginx sont restées impossibles. Le projet et les volumes jetables de production ont été retirés.
 - **Qualité** : installation verrouillée, lint, typecheck, 54 tests Vitest, build, `git diff --check` et vérification d’intégrité du prototype réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire. Recette de développement `pnpm test:e2e` réussie (6 tests PostgreSQL et 1 scénario Chromium).
 - **Limites et état** : `accepted` le 1er décembre 2026 après validation de la recette locale par le Product Owner. Le serveur personnel, la disponibilité réelle du port 18080 sur cet hôte, le catalogue officiel et Cloudflare ne sont pas vérifiés. Mise en ligne et activation du tunnel restent après sauvegarde, audit et autorisation. DEP-007 reste en attente.
+
+### DEP-007 — 1er décembre 2026
+
+- **Fichiers** : workflow `simulations.yml`, sélection indépendante du workflow plateforme, planificateur et commande de build dans `tooling/simulation/`, tests de différentiel et documentation [CI/CD](deployment/CI_CD.md).
+- **Choix** : diff Git sur la plage complète du push ou depuis la base de fusion d’une PR. Les renommages comptent comme suppression et ajout. Base indisponible : rebuild conservateur. Un job par cible activée, avec sélection par dossier et dépendances partagées déclarées, matrice vide explicite, dispatch par ID ou `all`. Draft testable, archived ignoré. Les projets sont validés avant planification et les builds ont une permission GitHub de lecture, sans secret de publication ni identifiant checkout persistant. Le workflow conserve les archives temporaires et n’annule pas les autres jobs après un échec.
+- **Recette** : quatre nouveaux tests Vitest, dont un dépôt Git temporaire avec plusieurs commits, renommage, suppression et comparaison PR. Compilation native et Web de la démo réussies via la commande utilisée dans le workflow. L’archive contient HTML, JavaScript, WASM v1 et .data avec l’asset imbriqué. Deux builds de recette lancés en parallèle ont donné un échec C++ intentionnel et un succès CTest sur l’autre projet. `plan.mjs --project demo-raylib` et `--project all` renvoient les deux cibles de la démo.
+- **Qualité** : installation verrouillée, lint, typecheck, 58 tests Vitest, build, `actionlint` sur les deux workflows, `git diff --check` et `pnpm test:e2e` (6 tests PostgreSQL, 1 scénario Chromium) réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire.
+- **Recette manuelle** : exécuter les commandes du [guide CI/CD](deployment/CI_CD.md#recette-dep-007), comparer la matrice et la liste du bundle, puis effectuer le premier dispatch GitHub Actions après push.
+- **Limites et état** : `accepted` après validation utilisateur. Builds vérifiés sous Ubuntu 24.04 WSL x86_64 et Emscripten 3.1.74. Exécution hébergée, cache et upload GitHub à confirmer après push. Publication durable réservée à DEP-008.
