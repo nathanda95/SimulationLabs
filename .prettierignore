@@ -3,3 +3,5 @@
 /.github/pull_request_template.md
 /AGENTS.md
 **/dist/
+
+/apps/api/drizzle/meta/

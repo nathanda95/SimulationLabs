@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "rootDir": "..", "noEmit": true },
-  "include": [".", "../scripts"]
+  "include": [".", "../scripts", "../drizzle.config.ts"]
 }

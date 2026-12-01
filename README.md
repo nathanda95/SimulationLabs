@@ -61,7 +61,7 @@ curl -i http://127.0.0.1:5173/api/health
 docker compose exec api pnpm --filter @simulation-academy/api db:migrate
 ```
 
-Les deux requêtes doivent renvoyer HTTP 200 et `{"status":"ok"}`. La commande `db:migrate` est le point d’entrée pour les migrations applicatives. Elle affiche actuellement « Aucune migration disponible. ».
+Les deux requêtes doivent renvoyer HTTP 200 et `{"status":"ok"}`. La commande `db:migrate` applique les migrations Drizzle en utilisant la connexion PostgreSQL configurée dans Compose. Elle peut être relancée sur le même volume.
 
 ### Recette de persistance
 
@@ -76,6 +76,23 @@ docker compose exec db psql -U simulation_academy -d simulation_academy -v ON_ER
 ```
 
 `docker compose down` arrête et retire les conteneurs. Le volume nommé `postgres-data` conserve les données. Garder le même mot de passe dans `.env` pour les démarrages suivants. PostgreSQL utilise cette valeur pour initialiser un volume vide.
+
+## Tests PostgreSQL
+
+Sur une instance de développement, construire les images après une modification du schéma, puis lancer la migration et le test d’intégration.
+
+```bash
+docker compose up --build --wait
+docker compose exec api pnpm --filter @simulation-academy/api db:migrate
+docker compose exec api pnpm --filter @simulation-academy/api db:test
+docker compose restart db
+docker compose up --wait
+docker compose exec api pnpm --filter @simulation-academy/api db:migrate
+```
+
+Le test crée une base temporaire, exécute deux migrations concurrentes sur cette base vide, vérifie les contraintes PostgreSQL et l’isolation des données de deux utilisateurs fictifs, puis supprime la base de test. Le compte utilisé pour cette recette doit disposer du droit de créer une base. Pour vérifier manuellement la conservation de données sur le volume après redémarrage, utiliser aussi la recette SQL ci-dessus.
+
+En dehors de Compose, les commandes prennent les variables PostgreSQL usuelles `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` et, si nécessaire, `PGPASSWORD`. Pour générer une migration après un changement de schéma, utiliser `pnpm --filter @simulation-academy/api db:generate` et versionner le SQL et les métadonnées générées.
 
 ## Catalogue Singularity
 

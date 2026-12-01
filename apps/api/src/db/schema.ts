@@ -1,0 +1,132 @@
+import {
+  foreignKey,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import type { PgTableExtraConfigValue } from 'drizzle-orm/pg-core';
+
+const instant = (name: string) => timestamp(name, { withTimezone: true });
+export const progressStatus = pgEnum('progress_status', [
+  'locked',
+  'available',
+  'in_progress',
+  'completed',
+  'mastered',
+]);
+export const medalTier = pgEnum('medal_tier', ['bronze', 'silver', 'gold']);
+export const museumVisibility = pgEnum('museum_visibility', [
+  'private',
+  'public',
+]);
+
+export const users = pgTable('users', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  email: text('email').notNull().unique(),
+  displayName: text('display_name').notNull(),
+  createdAt: instant('created_at').defaultNow().notNull(),
+});
+
+const owner = () =>
+  uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' });
+
+export const progress = pgTable(
+  'progress',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: owner(),
+    nodeId: text('node_id').notNull(),
+    status: progressStatus('status').notNull(),
+    startedAt: instant('started_at'),
+    completedAt: instant('completed_at'),
+  },
+  (table) => [
+    unique('progress_user_node_unique').on(table.userId, table.nodeId),
+  ],
+);
+
+export const medals = pgTable(
+  'medals',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: owner(),
+    experimentId: text('experiment_id').notNull(),
+    tier: medalTier('tier').notNull(),
+    awardedAt: instant('awarded_at').defaultNow().notNull(),
+  },
+  (table) => [
+    unique('medals_user_experiment_tier_unique').on(
+      table.userId,
+      table.experimentId,
+      table.tier,
+    ),
+  ],
+);
+
+export const rewardEvents = pgTable(
+  'reward_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: owner(),
+    rewardKey: text('reward_key').notNull(),
+    xpDelta: integer('xp_delta').notNull(),
+    sourceId: text('source_id').notNull(),
+    createdAt: instant('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    unique('reward_events_user_key_unique').on(table.userId, table.rewardKey),
+  ],
+);
+
+export const researchNotes = pgTable('research_notes', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: owner(),
+  experimentId: text('experiment_id'),
+  title: text('title').notNull(),
+  bodyMd: text('body_md').notNull(),
+  updatedAt: instant('updated_at').defaultNow().notNull(),
+});
+
+export const museumItems = pgTable(
+  'museum_items',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: owner(),
+    experimentId: text('experiment_id'),
+    title: text('title').notNull(),
+    visibility: museumVisibility('visibility').default('private').notNull(),
+    publishedVersionId: uuid('published_version_id'),
+  },
+  (table): PgTableExtraConfigValue[] => [
+    foreignKey({
+      name: 'museum_items_own_published_version_fk',
+      columns: [table.id, table.publishedVersionId],
+      foreignColumns: [museumVersions.itemId, museumVersions.id],
+    }),
+  ],
+);
+
+export const museumVersions = pgTable(
+  'museum_versions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => museumItems.id, { onDelete: 'cascade' }),
+    previewAsset: text('preview_asset'),
+    artifactRef: text('artifact_ref'),
+    metadataJson: jsonb('metadata_json')
+      .$type<Record<string, unknown>>()
+      .notNull(),
+  },
+  (table) => [
+    unique('museum_versions_item_id_unique').on(table.itemId, table.id),
+  ],
+);

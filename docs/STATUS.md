@@ -10,7 +10,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-002 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-003 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-004 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-005 | pending | — |
+| SA-005 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-006 | pending | — |
 | SA-007 | pending | — |
 | SA-008 | pending | — |
@@ -89,3 +89,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette** : `pnpm exec vitest run packages/content-schema/tests/catalog.test.ts` a validé le parsing, les erreurs sur les IDs et références, la détection des cycles et les deux modes. En important le package compilé depuis Node, le manifeste a été accepté en mode fixture (1 monde, 2 expériences, 1 boss, 1 quête) et refusé en mode production (erreurs sur le mode et les trois totaux).
 - **Limites** : le contrat valide des données déjà chargées. Le catalogue officiel et le chargement dans l’API ou l’interface relèvent des tickets suivants.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a confirmé que tous les tests passent et a validé le ticket.
+
+### SA-005 — 1er décembre 2026
+
+- **Fichiers** : schéma, migration et dépôt sous `apps/api/src/db/` et `apps/api/drizzle/`, configuration Drizzle Kit, script de migration, test PostgreSQL, configuration de connexion Compose, lockfile et README.
+- **Décisions** : sept tables avec UUID, clés étrangères et contraintes uniques. Les IDs de catalogue restent des slugs textuels issus de SA-004. Une pièce est privée par défaut et sa version publiée doit lui appartenir. Le dépôt filtre les lectures et la mise à jour des notes par propriétaire. Le journal Drizzle et un verrou consultatif PostgreSQL permettent de répéter la migration, y compris avec deux commandes concurrentes.
+- **Vérifications** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (14 tests), `pnpm build`, `git diff --check` et contrôle d’intégrité du prototype réussis. Une nouvelle exécution de `db:generate` n’a généré aucune migration supplémentaire. pnpm a signalé des scripts esbuild ignorés ; la génération et le build ont réussi.
+- **Recette PostgreSQL** : `docker compose config --quiet` et `docker compose up --build --wait` sur un projet isolé. `db:migrate` a créé le schéma sur un volume vide. `db:test` a validé sur PostgreSQL 17.9 deux migrations concurrentes sur une base temporaire vide, les contraintes d’unicité et de clés étrangères, l’isolation de deux utilisateurs et la protection des versions du musée. Après `docker compose restart db`, `db:migrate` a conservé le marqueur fictif et le journal comptait toujours une migration. Accueil et santé API directe/proxy HTTP 200. Le projet et son volume de recette ont été retirés. Voir la section « Tests PostgreSQL » du README pour les commandes.
+- **Limites** : l’isolation est assurée par les requêtes du dépôt à partir d’un identifiant utilisateur fourni par l’appelant serveur. L’authentification, les routes et l’attribution des récompenses seront traitées par leurs tickets.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a confirmé le bon fonctionnement de la recette.

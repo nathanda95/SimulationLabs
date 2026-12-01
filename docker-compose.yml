@@ -23,6 +23,10 @@ services:
       dockerfile: infra/docker/api.Dockerfile
     environment:
       API_HOST: 0.0.0.0
+      PGHOST: db
+      PGDATABASE: simulation_academy
+      PGUSER: simulation_academy
+      PGPASSWORD: '${POSTGRES_PASSWORD:?Renseigner POSTGRES_PASSWORD dans .env}'
     ports:
       - '127.0.0.1:${API_PORT:-3001}:3001'
     depends_on:
