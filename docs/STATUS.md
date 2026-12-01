@@ -25,7 +25,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-001 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-007 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | DEP-008 | accepted | Utilisateur, 1er décembre 2026. GHCR et Access restant à valider |
-| DEP-003 | pending | — |
+| DEP-003 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-005 | pending | — |
 | DEP-002 | pending | — |
 | DEP-004 | pending | — |
@@ -252,3 +252,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette manuelle** : suivre les commandes de [publication locale et recette navigateur](experiences/PUBLICATION.md#recette-sur-un-layout-oci-local). Confirmer deux entrées, conservation de latest sur erreur, retour historique et chargement de toutes les ressources.
 - **Limites et état** : `accepted` après validation utilisateur. Le premier job hébergé avec une expérience ready approuvée, la visibilité GHCR, l’origine dédiée HTTPS et Cloudflare Access restent à vérifier. Le téléchargement est manuel jusqu’à DEP-002 ; la rétention automatique attend le suivi de références du musée. DEP-003 reste en attente.
 - **Contre-recette locale** : à la demande du Product Owner, relancée sur un nouveau projet Compose (58280/58281). Deux publications et pulls OCI réussis, journal inchangé après rejet d’un SHA incompatible. Deux passages Chromium réussis avant et après retour à la première version, sans redémarrage. Les trois tests Python repassent. Le projet jetable et son volume PostgreSQL ont été retirés. GHCR et Access restent à vérifier.
+
+### DEP-003 — 1er décembre 2026
+
+- **Fichiers** : script opérateur `infrastructure/production/backup.py`, tests de l’archive et des références, et [runbook de sauvegarde et restauration](deployment/BACKUP_RESTORE.md).
+- **Choix** : sauvegarde à froid avant migration, export PostgreSQL custom, inventaire et checksums du registre et de tous les bundles, validation des références musée. Verrou commun avec l’installateur OCI. Chiffrement GnuPG AES-256, copie vérifiée par déchiffrement avant rotation et phrase secrète séparée. Restauration transactionnelle PostgreSQL sur base vierge et pose atomique du stockage. La source et la destination sont des projets distincts.
+- **Recette réelle** : progression Bronze, note et pièce privée créées avec Playwright sur la source. Une référence vers un bundle historique a été ajoutée comme fixture SQL, en attendant SA-024. Après restauration, le compte a retrouvé 100 XP, la note, la pièce et la même référence. Chromium a ouvert les deux versions dont l’historique. Restauration et démarrage en 16 secondes sur les données fictives, sans perte observée.
+- **Échecs contrôlés** : sauvegarde refusée pendant que l’application tourne, archive corrompue refusée avant la restauration, sauvegarde refusée si une version manque sans faire tourner la copie précédente. Deux créations avec rétention à une copie ont conservé la dernière archive vérifiée. Les projets et volumes PostgreSQL de recette ont été retirés. La destination hors projet a été simulée par un répertoire local distinct.
+- **Qualité** : installation verrouillée, lint, typecheck, 58 tests Vitest, build, 3 tests Python, 6 tests PostgreSQL et le scénario Playwright de développement réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire. `git diff --check` réussi.
+- **Limites et état** : `accepted` le 1er décembre 2026 après validation utilisateur. Destination externe réelle, cadence, RPO/RTO et durée de rétention à confirmer avant mise en service. L’automatisation pré-migration relève de DEP-002. DEP-005 reste en attente.
