@@ -9,7 +9,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-001 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-002 | accepted | Utilisateur, 30 novembre 2026 |
 | SA-003 | accepted | Utilisateur, 30 novembre 2026 |
-| SA-004 | pending | — |
+| SA-004 | in_progress | — |
 | SA-005 | pending | — |
 | SA-006 | pending | — |
 | SA-007 | pending | — |

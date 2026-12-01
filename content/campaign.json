@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "mode": "fixture",
+  "worlds": [
+    {
+      "id": "fixture-world",
+      "title": "Monde fictif",
+      "summary": "Monde de recette du catalogue.",
+      "prerequisites": []
+    }
+  ],
+  "experiments": [
+    {
+      "id": "fixture-experiment-a",
+      "worldId": "fixture-world",
+      "title": "Expérience fictive A",
+      "summary": "Nœud initial de la recette.",
+      "prerequisites": [],
+      "tiers": { "bronze": ["Confirmer l’état fictif A."] }
+    },
+    {
+      "id": "fixture-experiment-b",
+      "worldId": "fixture-world",
+      "title": "Expérience fictive B",
+      "summary": "Nœud dépendant de l’expérience fictive A.",
+      "prerequisites": ["fixture-experiment-a"],
+      "tiers": {
+        "bronze": ["Confirmer l’état fictif B."],
+        "silver": ["Confirmer l’état facultatif fictif."]
+      }
+    }
+  ],
+  "bosses": [
+    {
+      "id": "fixture-boss",
+      "worldId": "fixture-world",
+      "title": "Boss fictif",
+      "summary": "Nœud de recette après les deux expériences.",
+      "prerequisites": ["fixture-experiment-a", "fixture-experiment-b"],
+      "objectives": ["Confirmer la fin du parcours fictif."]
+    }
+  ],
+  "quests": [
+    {
+      "id": "fixture-quest",
+      "worldId": "fixture-world",
+      "title": "Quête fictive",
+      "summary": "Branche facultative de recette.",
+      "prerequisites": ["fixture-experiment-a"],
+      "objectives": ["Confirmer l’état facultatif de recette."]
+    }
+  ]
+}
