@@ -350,7 +350,8 @@ test('progression authentifiée, verrouillage, démarrage idempotent et isolatio
     assert.equal((await app.inject('/api/progress')).statusCode, 401);
     const campaign = await app.inject('/api/campaign');
     assert.equal(campaign.statusCode, 200);
-    assert.deepEqual(campaign.json(), catalog);
+    assert.equal(campaign.json().version, catalog.version);
+    assert.equal(campaign.json().experiments[0].workshop, undefined);
     async function signIn(email: string) {
       const result = await app.inject({
         method: 'POST',
@@ -363,6 +364,21 @@ test('progression authentifiée, verrouillage, démarrage idempotent et isolatio
     }
     const cookieA = await signIn(emailA);
     const cookieB = await signIn(emailB);
+    const workshop = (id: string, cookie?: string) =>
+      app.inject({
+        url: `/api/lab/${id}`,
+        headers: cookie ? { cookie } : {},
+      });
+    assert.equal((await workshop(first.id)).statusCode, 401);
+    assert.equal((await workshop('unknown-activity', cookieA)).statusCode, 404);
+    const openWorkshop = await workshop(first.id, cookieA);
+    assert.equal(openWorkshop.statusCode, 200);
+    assert.deepEqual(openWorkshop.json().content, first.workshop);
+    assert.deepEqual(openWorkshop.json().objectives, first.tiers.bronze);
+    const lockedWorkshop = await workshop(second.id, cookieB);
+    assert.equal(lockedWorkshop.statusCode, 409);
+    assert.deepEqual(lockedWorkshop.json(), { error: 'Prérequis incomplets.' });
+
     async function states(instance: typeof app, cookie: string) {
       const result = await instance.inject({
         url: '/api/progress',

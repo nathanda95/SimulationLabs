@@ -122,10 +122,21 @@ Démarrer Compose, appliquer les migrations et créer un compte avec la commande
 
 1. Sur ordinateur, la carte affiche un « Monde fictif » et le badge « Catalogue fictif ». Basculer sur « Liste » au clavier et ouvrir le même monde avec Entrée.
 2. Sélectionner « Expérience fictive B ». Le panneau indique « Verrouillé », montre « Expérience fictive A » dans les prérequis et désactive « Ouvrir l’atelier ».
-3. Sélectionner « Expérience fictive A » et activer « Ouvrir l’atelier ». L’URL se termine par `/lab/fixture-experiment-a` et la page affiche « Entrée de l’atelier ». Revenir au monde et vérifier l’état « En cours » après actualisation.
+3. Sélectionner « Expérience fictive A » et activer « Ouvrir l’atelier ». L’URL se termine par `/lab/fixture-experiment-a` et la page affiche les onglets de l’atelier. Revenir au monde et vérifier l’état « En cours » après actualisation.
 4. En largeur mobile, ouvrir la campagne et vérifier que la liste est proposée par défaut. Les vues carte et liste donnent accès aux mêmes destinations.
 
 Les composants de campagne se testent avec `pnpm exec vitest run apps/web/tests/campaign.test.tsx`.
+
+## Recette de l’atelier
+
+Démarrer Compose, appliquer les migrations et se connecter dans la [campagne](http://127.0.0.1:5173/campaign) avec un compte local. Ouvrir « Monde fictif », sélectionner « Expérience fictive A » et cliquer sur « Ouvrir l’atelier ».
+
+1. Vérifier les six onglets et le panneau « Objectifs ». Naviguer avec Tab puis Flèche droite ou gauche, ou avec Début et Fin lorsque l’onglet a le focus.
+2. Ouvrir « Simulation » et vérifier que l’URL contient `?tab=simulation`. Recharger la page pour retrouver cet onglet. Le bouton Précédent revient à l’onglet précédent dans la même visite.
+3. Dans « Carnet » ou « Mon code », vérifier le message de contenu vide. Dans le journal de mission, révéler les deux indices un par un et vérifier que les objectifs restent affichés.
+4. Sur un compte neuf, ouvrir directement `http://127.0.0.1:5173/lab/fixture-experiment-b`. Un message indique que les prérequis sont incomplets et les onglets restent masqués.
+
+Le panneau Simulation montre un aperçu statique. Les tests de composants se lancent avec `pnpm exec vitest run apps/web/tests/workshop.test.tsx`.
 
 ## Catalogue Singularity
 

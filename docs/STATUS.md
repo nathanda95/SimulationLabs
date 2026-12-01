@@ -14,7 +14,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-006 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-007 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-008 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-009 | pending | — |
+| SA-009 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-010 | pending | — |
 | SA-011 | pending | — |
 | SA-012 | pending | — |
@@ -126,4 +126,15 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (3 tests PostgreSQL). Dans Chromium à 1440×900 et 390×844, comparaison avec le prototype, vérification de la connexion, de la carte et de la liste au clavier, du prérequis affiché et du bouton désactivé pour B, de l’accès à l’atelier A et de l’état « En cours » après actualisation. Accès direct à l’atelier B refusé. Erreur réseau et réessai vérifiés. Axe-core n’a signalé aucune violation WCAG A/AA parmi les règles exécutées sur le détail monde aux deux tailles. Le projet de recette et son volume ont été retirés. Voir « Recette de la campagne » dans le README.
 - **Captures** : [carte ordinateur](recette/sa-008/campagne-1440.png), [détail monde](recette/sa-008/monde-1440.png), [liste mobile](recette/sa-008/monde-390.png), [prérequis sur mobile](recette/sa-008/prerequis-390.png).
 - **Limites** : la fixture ne comporte qu’un seul monde. L’URL d’atelier présente une entrée minimale pour tester la navigation. Son contenu relève de SA-009.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-009 — 1er décembre 2026
+
+- **Fichiers** : atelier et tests sous `apps/web/`, contrat de blocs dans `packages/content-schema/`, type partagé dans `packages/domain/`, manifeste fictif `content/campaign.json`, projection catalogue et route protégée dans l’API, README et captures.
+- **Décisions** : six onglets accessibles avec focus mobile et clavier, identifiant d’onglet dans `?tab=`, historique navigateur, objectifs hors des panneaux et révélation locale des indices. Les blocs fictifs ajoutés sont de type texte, question et observation. `GET /api/lab/:nodeId` applique la session et contrôle l’état du nœud. Les blocs et indices sont exclus de la réponse publique du catalogue.
+- **Qualité** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (26 tests dont 4 atelier) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (3 tests PostgreSQL). L’intégration vérifie l’accès 401 sans session, 409 pour un atelier verrouillé, 404 pour un nœud inconnu, la réponse d’un atelier accessible et l’absence de blocs dans le catalogue public.
+- **Navigateur** : Chromium 1440×900 et 390×844, comparé au prototype Atelier. Connexion et parcours campagne → atelier, six onglets, focus et flèches, actualisation et historique, indices successifs, objectifs visibles, état vide, erreur et réessai, accès direct verrouillé vérifiés. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Projet et volume de recette retirés. Voir « Recette de l’atelier » dans le README.
+- **Captures** : [atelier ordinateur](recette/sa-009/atelier-1440.png), [objectifs sur mobile](recette/sa-009/atelier-390.png), [aperçu mobile](recette/sa-009/simulation-390.png).
+- **Limites** : aperçu de simulation statique. Le carnet et l’onglet Mon code présentent l’état vide de la fixture. La révélation des indices se réinitialise au rechargement ; l’onglet se conserve dans l’URL.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

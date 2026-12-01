@@ -1,4 +1,7 @@
-import type { Catalog } from '@simulation-academy/content-schema';
+import type {
+  Catalog,
+  WorkshopContent,
+} from '@simulation-academy/content-schema';
 
 export type NodeStatus =
   'locked' | 'available' | 'in_progress' | 'completed' | 'mastered';
@@ -63,3 +66,9 @@ export function computeProgress(
     ),
   ];
 }
+
+export type WorkshopDetails = {
+  status: Exclude<NodeStatus, 'locked'>;
+  objectives: string[];
+  content?: WorkshopContent;
+};

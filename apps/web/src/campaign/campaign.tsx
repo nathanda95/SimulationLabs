@@ -1,3 +1,4 @@
+import { Workshop } from '../workshop/workshop';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
@@ -357,30 +358,22 @@ function LoadedCampaign({
 
   if (labId) {
     const activity = activities.find(({ id }) => id === labId);
-    const status = statuses.get(labId) ?? 'unknown';
+    if (!activity)
+      return (
+        <Card>
+          <h1>Activité introuvable</h1>
+          <a href="/campaign">Retour à la campagne</a>
+        </Card>
+      );
     return (
-      <>
-        <a href={activity ? `/campaign/${activity.worldId}` : '/campaign'}>
-          ← Retour à la campagne
-        </a>
-        <h1>{activity?.title ?? 'Activité introuvable'}</h1>
-        {activity && (
-          <Card tone="orbital">
-            <h2>
-              {status === 'locked' || status === 'unknown'
-                ? statusLabels[status]
-                : 'Entrée de l’atelier'}
-            </h2>
-            <p>
-              {status === 'locked'
-                ? 'Termine les prérequis pour ouvrir cet atelier.'
-                : status === 'unknown'
-                  ? 'Connecte-toi pour consulter cet atelier.'
-                  : 'Le contenu de cet atelier est en préparation.'}
-            </p>
-          </Card>
-        )}
-      </>
+      <Workshop
+        key={labId}
+        nodeId={labId}
+        title={activity.title}
+        back={`/campaign/${activity.worldId}`}
+        signedIn={Boolean(progress)}
+        onReauthenticate={onReload}
+      />
     );
   }
   if (worldId) {

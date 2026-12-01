@@ -13,6 +13,25 @@ const objectiveList = z.array(text).min(1);
 const entry = { id, title: text, summary: text, prerequisites };
 const activity = { ...entry, worldId: id };
 
+const block = z.strictObject({
+  kind: z.enum(['text', 'question', 'observation']),
+  title: text,
+  body: text,
+});
+const workshopSchema = z.strictObject({
+  tabs: z.strictObject({
+    mission: z.array(block).optional(),
+    cours: z.array(block).optional(),
+    simulation: z.array(block).optional(),
+    defis: z.array(block).optional(),
+    carnet: z.array(block).optional(),
+    code: z.array(block).optional(),
+  }),
+  hints: z.array(text).optional(),
+});
+
+export type WorkshopContent = z.infer<typeof workshopSchema>;
+
 const documentSchema = z.strictObject({
   schemaVersion: z.literal(1),
   version: z
@@ -24,6 +43,7 @@ const documentSchema = z.strictObject({
     .array(
       z.strictObject({
         ...activity,
+        workshop: workshopSchema.optional(),
         estimatedMinutes: z.number().int().positive().optional(),
         tiers: z.strictObject({
           bronze: objectiveList,

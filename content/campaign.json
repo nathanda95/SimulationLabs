@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -17,7 +17,55 @@
       "title": "Expérience fictive A",
       "summary": "Nœud initial de la recette.",
       "prerequisites": [],
-      "tiers": { "bronze": ["Confirmer l’état fictif A."] }
+      "tiers": {
+        "bronze": ["Confirmer l’état fictif A."]
+      },
+      "workshop": {
+        "tabs": {
+          "mission": [
+            {
+              "kind": "text",
+              "title": "Brief fictif",
+              "body": "Vérifie que le panneau de mission et les objectifs sont visibles."
+            },
+            {
+              "kind": "observation",
+              "title": "État de référence",
+              "body": "Le signal de recette A est affiché."
+            }
+          ],
+          "cours": [
+            {
+              "kind": "text",
+              "title": "Bloc de lecture fictif",
+              "body": "Ce texte vérifie le rendu de l’onglet Cours."
+            },
+            {
+              "kind": "question",
+              "title": "Question de recette",
+              "body": "Les objectifs sont-ils toujours visibles dans le panneau latéral ?"
+            }
+          ],
+          "simulation": [
+            {
+              "kind": "observation",
+              "title": "Signal de recette",
+              "body": "Le repère cyan identifie le signal fictif A."
+            }
+          ],
+          "defis": [
+            {
+              "kind": "question",
+              "title": "Défi fictif",
+              "body": "Peux-tu retrouver le signal de recette en passant d’un onglet à l’autre ?"
+            }
+          ]
+        },
+        "hints": [
+          "Repère le signal cyan dans l’onglet Simulation.",
+          "Vérifie le libellé de l’objectif dans le journal de mission."
+        ]
+      }
     },
     {
       "id": "fixture-experiment-b",
