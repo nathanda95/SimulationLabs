@@ -17,7 +17,7 @@ Préproduction : PDD rédigé, design et prototype validés par utilisateur. Fon
 | SA-009 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-010 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-011 | accepted | Utilisateur, 1er décembre 2026 |
-| SA-012 | pending | — |
+| SA-012 | accepted | Utilisateur, 1er décembre 2026 |
 | SA-013 | pending | — |
 | SA-014 | pending | — |
 | SA-015 | pending | — |
@@ -157,4 +157,14 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (4 tests). Le test Bronze confirme le refus d’une checklist incomplète ou dupliquée, d’un catalogue périmé, d’un nœud verrouillé et d’une mauvaise origine. Deux validations concurrentes ont renvoyé 100 et 0 XP. Une erreur d’écriture provoquée a laissé progression, médailles et registre intacts. Le second compte est resté isolé.
 - **Navigateur** : Chromium 1440×900 et 390×844, comparé à la récompense du prototype. Bouton désactivé après une seule case, activation clavier, +100 XP, fermeture par Échap et bouton Continuer avec retour du focus, persistance après actualisation et déblocage de B vérifiés. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées sur la récompense. Captures [ordinateur](recette/sa-011/bronze-1440.png) et [mobile](recette/sa-011/bronze-390.png). Projet et volume de recette retirés.
 - **Limites** : auto-validation guidée Bronze. Les cases en cours de saisie restent locales à la page. La recette manuelle du README utilise un compte neuf pour observer le premier gain.
+- **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.
+
+### SA-012 — 1er décembre 2026
+
+- **Fichiers** : routes carnet et dépôt PostgreSQL, types partagés, page `/journal` et onglet Carnet de l’atelier, formulaire de session réutilisé, tests API et composants, lockfile, README et captures.
+- **Décisions** : créer, lister, lire, modifier et supprimer les notes via le dépôt filtré par propriétaire. Les écritures vérifient la session et l’origine. Le lien à une expérience est facultatif et prérempli dans l’atelier. L’API conserve le Markdown comme texte. L’aperçu React filtre le HTML brut et les images et neutralise les URL non autorisées. Le brouillon reste en place si l’enregistrement échoue.
+- **Vérifications** : `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (35 tests dont 3 carnet) et `pnpm build` réussis dans une copie propre, sans le fichier local non suivi `.vscode/extensions.json`. `git diff --check` et contrôle d’intégrité du prototype réussis.
+- **Recette PostgreSQL** : `docker compose config --quiet`, `up --build --wait`, `db:migrate` et `db:test` en environnement isolé ont réussi (5 tests). Le test carnet vérifie le CRUD, la relecture après logout/login, le filtrage par expérience, le refus des écritures sans origine autorisée et l’isolation lecture/modification/suppression entre deux comptes.
+- **Navigateur** : Chromium 1440×900 et 390×844, comparé au carnet du prototype. Création d’une note liée dans l’atelier, aperçu Markdown sans balise HTML brute, sauvegarde et édition, relecture dans un nouveau contexte après connexion puis suppression. Axe-core n’a signalé aucune violation parmi les règles WCAG A/AA exécutées aux deux tailles. Captures [ordinateur](recette/sa-012/carnet-1440.png) et [mobile](recette/sa-012/carnet-390.png). Projet et volume de recette retirés.
+- **Limites** : sauvegarde explicite. Le brouillon est local à l’éditeur. Voir « Recette du carnet » dans le README.
 - **État** : `accepted` le 1er décembre 2026. L’utilisateur a validé le ticket.

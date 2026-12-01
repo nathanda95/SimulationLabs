@@ -1,4 +1,5 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import type { NoteDraft } from '@simulation-academy/domain';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { bronzeXp } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
@@ -12,6 +13,8 @@ import {
 } from './schema.ts';
 
 export function userRepository(db: NodePgDatabase, userId: string) {
+  const ownNote = (id: string) =>
+    and(eq(researchNotes.userId, userId), eq(researchNotes.id, id));
   return {
     start: (nodeId: string) =>
       db
@@ -91,20 +94,45 @@ export function userRepository(db: NodePgDatabase, userId: string) {
     listMedals: () => db.select().from(medals).where(eq(medals.userId, userId)),
     listRewardEvents: () =>
       db.select().from(rewardEvents).where(eq(rewardEvents.userId, userId)),
-    getNote: async (id: string) => {
-      const [note] = await db
+    listNotes: (experimentId?: string) =>
+      db
         .select()
         .from(researchNotes)
-        .where(and(eq(researchNotes.userId, userId), eq(researchNotes.id, id)));
+        .where(
+          and(
+            eq(researchNotes.userId, userId),
+            experimentId === undefined
+              ? undefined
+              : eq(researchNotes.experimentId, experimentId),
+          ),
+        )
+        .orderBy(desc(researchNotes.updatedAt), desc(researchNotes.id)),
+    createNote: async (draft: NoteDraft) => {
+      const [note] = await db
+        .insert(researchNotes)
+        .values({ ...draft, userId })
+        .returning();
+      return note!;
+    },
+    getNote: async (id: string) => {
+      const [note] = await db.select().from(researchNotes).where(ownNote(id));
       return note;
     },
-    updateNote: async (id: string, bodyMd: string) => {
+    updateNote: async (id: string, changes: string | Partial<NoteDraft>) => {
+      const patch = typeof changes === 'string' ? { bodyMd: changes } : changes;
       const [note] = await db
         .update(researchNotes)
-        .set({ bodyMd, updatedAt: new Date() })
-        .where(and(eq(researchNotes.userId, userId), eq(researchNotes.id, id)))
+        .set({ ...patch, updatedAt: new Date() })
+        .where(ownNote(id))
         .returning();
       return note;
+    },
+    deleteNote: async (id: string) => {
+      const [deleted] = await db
+        .delete(researchNotes)
+        .where(ownNote(id))
+        .returning({ id: researchNotes.id });
+      return Boolean(deleted);
     },
     getMuseumItem: async (id: string) => {
       const [item] = await db

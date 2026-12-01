@@ -1,3 +1,4 @@
+import { JournalPanel } from '../journal/journal';
 import { BronzeChecklist } from './bronze-checklist';
 import { OrbitSimulation } from './orbit-simulation';
 import { useEffect, useId, useState } from 'react';
@@ -211,7 +212,9 @@ function WorkshopContent({
                     details.content?.demo === 'orbit-preview' && (
                       <OrbitSimulation />
                     )}
-                  {blocks.length === 0 ? (
+                  {id === 'carnet' && details.bronze ? (
+                    active === id && <JournalPanel experimentId={nodeId} />
+                  ) : blocks.length === 0 ? (
                     <p>Aucun bloc disponible dans cet onglet.</p>
                   ) : (
                     blocks.map((block, index) => (

@@ -612,3 +612,171 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     await pool.end();
   }
 });
+
+test('carnet CRUD, reconnexion, protection CSRF et isolation des notes par propriétaire', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-012';
+  const emailA = 'notes-a@example.invalid';
+  const emailB = 'notes-b@example.invalid';
+  await createAccount(db, {
+    email: emailA,
+    displayName: 'Compte fictif notes A',
+    password,
+  });
+  await createAccount(db, {
+    email: emailB,
+    displayName: 'Compte fictif notes B',
+    password,
+  });
+  const catalog = await loadCatalog('fixture');
+  const first = catalog.experiments[0]!;
+  const pool = new Pool({ database });
+  const app = createApp({
+    db: drizzle(pool),
+    origin,
+    secureCookies: true,
+    catalog,
+  });
+  try {
+    async function signIn(email: string) {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return String(result.headers['set-cookie']).split(';')[0]!;
+    }
+    const a = await signIn(emailA);
+    const b = await signIn(emailB);
+    assert.equal((await app.inject('/api/notes')).statusCode, 401);
+    const draft = {
+      title: 'Observation fictive',
+      bodyMd: '**Repère cyan**\n\n<mark>HTML brut de recette</mark>',
+      experimentId: first.id,
+    };
+    const create = (payload: unknown, from = origin) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/notes',
+        headers: {
+          origin: from,
+          cookie: a,
+          'content-type': 'application/json',
+        },
+        payload: JSON.stringify(payload),
+      });
+    assert.equal(
+      (await create(draft, 'https://other.example.invalid')).statusCode,
+      403,
+    );
+    assert.equal(
+      (await create({ ...draft, userId: 'imposé' })).statusCode,
+      400,
+    );
+    assert.equal(
+      (await create({ ...draft, experimentId: 'unknown-experiment' }))
+        .statusCode,
+      422,
+    );
+    const created = await create(draft);
+    assert.equal(created.statusCode, 201);
+    const note = created.json();
+    const path = `/api/notes/${note.id}`;
+    assert.equal(created.headers.location, path);
+    assert.equal(created.headers['cache-control'], 'no-store');
+    assert.equal(note.userId, undefined);
+    assert.equal(note.bodyMd, draft.bodyMd);
+
+    const list = (cookie: string, query = '') =>
+      app.inject({ url: '/api/notes' + query, headers: { cookie } });
+    assert.equal((await list(a, `?experimentId=${first.id}`)).json().length, 1);
+    assert.deepEqual(
+      (await list(a, '?experimentId=unknown-experiment')).json(),
+      [],
+    );
+    assert.deepEqual((await list(b)).json(), []);
+    assert.equal(
+      (await app.inject({ url: path, headers: { cookie: b } })).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'PATCH',
+          url: path,
+          headers: { cookie: b, origin },
+          payload: { title: 'Titre fictif étranger' },
+        })
+      ).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: path,
+          headers: { cookie: b, origin },
+        })
+      ).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: path,
+          headers: { cookie: a },
+        })
+      ).statusCode,
+      403,
+    );
+    const edited = await app.inject({
+      method: 'PATCH',
+      url: path,
+      headers: { cookie: a, origin },
+      payload: { title: 'Observation fictive modifiée' },
+    });
+    assert.equal(edited.statusCode, 200);
+    assert.equal(edited.json().bodyMd, draft.bodyMd);
+    assert.equal(edited.json().experimentId, first.id);
+
+    assert.equal(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/logout',
+          headers: { cookie: a, origin },
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal((await list(a)).statusCode, 401);
+    const again = await signIn(emailA);
+    const persisted = await app.inject({
+      url: path,
+      headers: { cookie: again },
+    });
+    assert.equal(persisted.statusCode, 200);
+    assert.deepEqual(persisted.json(), edited.json());
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: path,
+          headers: { cookie: again, origin },
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal(
+      (await app.inject({ url: path, headers: { cookie: again } })).statusCode,
+      404,
+    );
+    assert.deepEqual((await list(again)).json(), []);
+  } finally {
+    await app.close();
+    await pool.end();
+  }
+});

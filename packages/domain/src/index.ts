@@ -81,3 +81,11 @@ export type WorkshopDetails = {
   content?: WorkshopContent;
   bronze?: { earned: boolean; totalXp: number; catalogVersion: string };
 };
+
+export type NoteDraft = {
+  title: string;
+  bodyMd: string;
+  experimentId: string | null;
+};
+
+export type ResearchNote = NoteDraft & { id: string; updatedAt: string };

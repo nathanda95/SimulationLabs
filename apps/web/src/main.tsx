@@ -1,3 +1,4 @@
+import { JournalPage } from './journal/journal';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './theme.css';
@@ -41,6 +42,8 @@ const labRoute = /^\/lab\/([a-z0-9-]+)$/.exec(path);
 const page =
   path === '/ui' ? (
     <Catalog />
+  ) : path === '/journal' ? (
+    <JournalPage />
   ) : path === '/campaign' || worldRoute || labRoute ? (
     <CampaignPage worldId={worldRoute?.[1]} labId={labRoute?.[1]} />
   ) : (

@@ -1,3 +1,4 @@
+import { registerNotes } from '../notes/routes.ts';
 import type { Catalog } from '@simulation-academy/content-schema';
 import { registerProgression } from '../progression/routes.ts';
 import { createHash, randomBytes } from 'node:crypto';
@@ -159,6 +160,7 @@ export function registerAuth(
       },
     );
 
+    registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
     if (options.catalog)
       registerProgression(
         routes,

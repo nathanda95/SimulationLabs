@@ -159,6 +159,16 @@ Sur un compte local neuf, ouvrir [l’Expérience fictive A](http://127.0.0.1:51
 
 `docker compose exec api pnpm --filter @simulation-academy/api db:test` couvre également le refus serveur d’une checklist incomplète, les requêtes concurrentes, le retour arrière en cas d’erreur d’écriture et l’isolation de deux comptes.
 
+## Recette du carnet
+
+Après démarrage de Compose et exécution de `db:migrate`, connecter un compte local dans [le carnet](http://127.0.0.1:5173/journal). L’onglet « Carnet » de l’atelier propose le même éditeur avec le lien à l’expérience déjà renseigné.
+
+1. Créer une note titrée « Observation fictive » avec `**Signal observé**` dans le corps. Avant la sauvegarde, vérifier « Brouillon non enregistré » et le texte en gras dans l’aperçu. Après « Enregistrer », la note apparaît dans la liste et l’état passe à « Enregistré ».
+2. Modifier le titre et enregistrer à nouveau. Dans une fenêtre privée, se reconnecter avec le même compte et ouvrir la note. Le titre modifié et le corps doivent être présents.
+3. Ajouter le texte de recette `<mark>HTML brut</mark>` et observer l’aperçu. Il ne rend pas de balise HTML brute. Le Markdown original reste modifiable dans le champ.
+4. Supprimer la note avec le bouton de confirmation. Elle disparaît de la liste.
+5. Pour vérifier l’isolation serveur et le CRUD, exécuter `docker compose exec api pnpm --filter @simulation-academy/api db:test`. Les requêtes d’un autre compte vers l’ID d’une note reçoivent 404.
+
 ## Catalogue Singularity
 
 Lancer `pnpm dev` et ouvrir [le catalogue](http://127.0.0.1:5173/ui). Il est aussi accessible depuis l’accueil et dans l’environnement Compose, via le port web configuré.
