@@ -1,0 +1,20 @@
+# Exemple pour un tunnel géré localement ; ne pas activer sans recette et autorisation.
+tunnel: TUNNEL_UUID
+credentials-file: /etc/cloudflared/TUNNEL_UUID.json
+
+ingress:
+  - hostname: simulation-lab.nathanda95.fr
+    service: http://127.0.0.1:18080
+    originRequest:
+      access:
+        required: true
+        teamName: ACCESS_TEAM_NAME
+        audTag: [PLATFORM_ACCESS_AUD]
+  - hostname: simulations.nathanda95.fr
+    service: http://127.0.0.1:18081
+    originRequest:
+      access:
+        required: true
+        teamName: ACCESS_TEAM_NAME
+        audTag: [SIMULATIONS_ACCESS_AUD]
+  - service: http_status:404

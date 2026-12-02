@@ -12,7 +12,7 @@ Cible à valider via DEP-001, DEP-005 et DEP-002. Le dépôt officiel est `natha
 | Données | Volume DB et stockage persistant des simulations distincts ; sauvegardes hors serveur |
 | Secrets | Sur l’hôte à accès restreint ou dans les paramètres sécurisés GitHub ; injection au runtime ; aucune valeur dans images ou journaux |
 
-Le connecteur cloudflared sur l’hôte atteint uniquement les listeners de boucle locale prévus. La cible plateforme est `https://simulation-lab.nathanda95.fr`. L’origine dédiée aux bundles reste à confirmer. Access protège chaque hôte et chaque chemin, avec validation du jeton par le tunnel ou l’origine. Aucun port entrant supplémentaire sur la box ; déploiement sans SSH entrant ni runner sur le serveur. [Configuration Tunnel](https://developers.cloudflare.com/tunnel/get-started/) · [Validation Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/application-token/).
+Le connecteur cloudflared sur l’hôte atteint uniquement les listeners de boucle locale prévus. La cible plateforme est `https://simulation-lab.nathanda95.fr`. L’origine dédiée aux bundles est `https://simulations.nathanda95.fr`. Access protège chaque hôte et chaque chemin, avec validation du jeton par le tunnel ou l’origine. Aucun port entrant supplémentaire sur la box ; déploiement sans SSH entrant ni runner sur le serveur. [Configuration Tunnel](https://developers.cloudflare.com/tunnel/get-started/) · [Validation Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/application-token/).
 
 ## Première installation et contrôles
 
@@ -65,4 +65,6 @@ Pour préparer le futur tunnel, réserver le service d’origine `http://127.0.0
 
 ## Origine dédiée des simulations
 
-Le port local `18081` de Nginx est distinct de la plateforme. Renseigner `SIMULATION_ASSET_ORIGIN` pour activer le registre et les URLs de lancement. En HTTPS, choisir un nom d’hôte différent de celui de la plateforme. Le tunnel futur cible ce port via une seconde application Access réservée au propriétaire. L’accès direct exige aussi une capacité temporaire donnée par l’API de la plateforme. Pour la recette locale, les ports de boucle locale 18080/18081 suffisent. Voir [publication et recette](../experiences/PUBLICATION.md).
+Le port local `18081` de Nginx est distinct de la plateforme. Renseigner `SIMULATION_ASSET_ORIGIN` pour activer le registre et les URLs de lancement. En production, utiliser `SIMULATION_ASSET_ORIGIN=https://simulations.nathanda95.fr`. Le tunnel futur cible ce port via une seconde application Access réservée au propriétaire. L’accès direct exige aussi une capacité temporaire donnée par l’API de la plateforme. Pour la recette locale, les ports de boucle locale 18080/18081 suffisent. Voir [publication et recette](../experiences/PUBLICATION.md).
+
+Les protections et la matrice de recette de l’identité propriétaire sont décrites dans [la recette de sécurité](SECURITY.md).

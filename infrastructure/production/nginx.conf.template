@@ -5,12 +5,24 @@ upstream academy_api {
     server api:3001 resolve;
 }
 
+map $http_cookie $academy_cookie {
+    default "";
+    "~(?:^|;[ ]*)(?<academy_session>(?:__Host-)?sa_session=[A-Za-z0-9_-]{43})(?:;|$)" $academy_session;
+}
+
+log_format academy_privacy '$request_method $status $body_bytes_sent';
+
 server {
     listen 8080;
     server_name _;
     server_tokens off;
     root /usr/share/nginx/html;
+    access_log /var/log/nginx/access.log academy_privacy;
     add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Frame-Options DENY always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src ${SIMULATION_FRAME_ORIGIN}" always;
 
     location /bundles/ { return 404; }
 
@@ -18,10 +30,13 @@ server {
         proxy_pass http://academy_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_set_header Cookie $academy_cookie;
         proxy_set_header X-Forwarded-For "";
         proxy_set_header X-Forwarded-Proto "";
         proxy_set_header X-Forwarded-Host "";
         proxy_set_header Forwarded "";
+        proxy_set_header Cf-Access-Jwt-Assertion "";
+        proxy_set_header Cf-Access-Authenticated-User-Email "";
         proxy_cache off;
     }
 

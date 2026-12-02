@@ -48,6 +48,7 @@ services:
 
   api:
     <<: *api
+    security_opt: [no-new-privileges:true]
     restart: unless-stopped
     networks: [database, app]
     volumes:
@@ -78,6 +79,8 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/production/web.Dockerfile
+    environment:
+      SIMULATION_FRAME_ORIGIN: "${SIMULATION_ASSET_ORIGIN:-'none'}"
     restart: unless-stopped
     ports:
       - '127.0.0.1:${PROD_WEB_PORT:-18080}:8080'

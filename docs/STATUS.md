@@ -26,7 +26,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-007 | accepted | Utilisateur, 1er décembre 2026. Première exécution GitHub Actions à vérifier |
 | DEP-008 | accepted | Utilisateur, 1er décembre 2026. GHCR et Access restant à valider |
 | DEP-003 | accepted | Utilisateur, 1er décembre 2026 |
-| DEP-005 | pending | — |
+| DEP-005 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-002 | pending | — |
 | DEP-004 | pending | — |
 | SA-016 | pending | — |
@@ -261,3 +261,27 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Échecs contrôlés** : sauvegarde refusée pendant que l’application tourne, archive corrompue refusée avant la restauration, sauvegarde refusée si une version manque sans faire tourner la copie précédente. Deux créations avec rétention à une copie ont conservé la dernière archive vérifiée. Les projets et volumes PostgreSQL de recette ont été retirés. La destination hors projet a été simulée par un répertoire local distinct.
 - **Qualité** : installation verrouillée, lint, typecheck, 58 tests Vitest, build, 3 tests Python, 6 tests PostgreSQL et le scénario Playwright de développement réussis. Formatage réussi avec le fichier local non suivi `.vscode/extensions.json` exclu par règle temporaire. `git diff --check` réussi.
 - **Limites et état** : `accepted` le 1er décembre 2026 après validation utilisateur. Destination externe réelle, cadence, RPO/RTO et durée de rétention à confirmer avant mise en service. L’automatisation pré-migration relève de DEP-002. DEP-005 reste en attente.
+
+### Origines de production — 1er décembre 2026
+
+- Le Product Owner valide `https://simulation-lab.nathanda95.fr` pour la plateforme (boucle locale `18080`) et `https://simulations.nathanda95.fr` pour les simulations (boucle locale `18081`). Vérification Cloudflare Access et disponibilité des ports sur le serveur à effectuer à la recette.
+
+### DEP-005 — 1er décembre 2026
+
+- **Préconditions** : DEP-001, DEP-007, DEP-008 et DEP-003 acceptés. Le Product Owner confirme que les ports 18080 et 18081 sont libres sur Ubuntu. Les origines HTTPS de plateforme et simulations sont consignées ci-dessus.
+- **Fichiers** : template Cloudflare Tunnel et contrôles Nginx dans `infrastructure/production/`, sélecteur d’origine iframe et en-têtes CSP, renforcement des workflows avec actions épinglées au SHA et job GHCR réservé au dépôt officiel sur main, contrôle Chromium dans `tooling/simulation/smoke.mjs`, [matrice de recette](deployment/SECURITY.md).
+- **Local** : pile Compose isolée saine. Ports Nginx en boucle locale, PostgreSQL et API sans port hôte, réseau DB interne, routes protégées sans session (401), absence d’inscription publique et d’API sur l’origine de bundles (404), CSP plateforme limitée à l’origine d’assets, deux versions ouvertes en iframe. Chromium confirme que l’iframe ne lit ni le DOM parent ni l’API ; accès aux bundles avec jeton invalide refusé. Test par sentinelle fictive réussi sur journaux et métadonnées des images. Le proxy transmet uniquement le cookie de session Academy à l’API et masque le JWT Access.
+- **Cloudflare hors ligne** : `cloudflared` 2026.11.0 valide la configuration d’exemple et retrouve les deux origines locales ou le 404 par défaut. Aucun DNS, tunnel ni règle Access modifiés.
+- **Qualité** : installation verrouillée, formatage avec exclusion du fichier local non suivi `.vscode/extensions.json`, lint, typecheck, 58 tests Vitest, build, 6 tests Python, actionlint, `nginx -t`, 6 tests PostgreSQL et 1 scénario Playwright de développement réussis. Parcours plateforme Playwright et contrôle d’iframe réussi aussi sur la pile de production locale. Prototype inchangé.
+- **État** : `blocked` pour la preuve externe. Confirmer le fournisseur d’identité du propriétaire et la recette Access autorisée sur les deux origines, puis vérifier les droits et un pull GHCR réels. Le contrôle de configuration local ne démontre ni l’authentification Access effective ni l’ACL du registre. DEP-002 reste en attente.
+
+- **Décision du 2 décembre 2026** : Cloudflare Access avec code à usage unique par e-mail. Seule l’adresse du propriétaire est autorisée pour la première recette. La recette Access réelle et la vérification GHCR restent à effectuer.
+
+- **Préparation Access** : le propriétaire confirme que les deux applications Access sont prêtes. Le rattachement au tunnel et les tests réels autorisé/refusé restent à effectuer.
+- **Tunnel existant** : le propriétaire a validé sur Ubuntu la copie `/etc/cloudflared/config.simulationlabs.yml` avec `ingress validate` (`OK`). Les règles résolvent la plateforme vers la boucle locale 18080 et les simulations vers 18081. La recette Access en conditions réelles reste à effectuer.
+- **Recette externe sans session** : après confirmation par le propriétaire de la création des CNAME, les deux hôtes répondent en HTTPS et redirigent en 302 vers Cloudflare Access pour une requête sans session. Même résultat pour `/api/me` et un chemin de bundle de recette. L’ouverture après authentification et le refus d’une identité hors liste restent à consigner séparément.
+- **Recette Access confirmée par le propriétaire** : le 2 décembre 2026, parcours autorisé et refus d’une identité hors liste testés sur les deux domaines. Le ticket reste bloqué sur la vérification réelle du registre GHCR (visibilité privée et accès serveur en lecture seule). La recette des pages témoins ne constitue pas un déploiement de la plateforme.
+- **Recette GHCR** : le workflow isolé `recette/dep005-ghcr` (commit `5f5c075`, exécution `46776516326`) a publié un fichier fictif. Le test anonyme depuis Ubuntu a réussi à lire le manifeste, confirmé par HTTP 200 avec un jeton anonyme GHCR. Ce package ne valide pas la confidentialité. La visibilité dans GitHub doit être examinée avant une nouvelle publication et le pull privé avec `read:packages` reste à faire.
+- **Recette GHCR réussie le 2 décembre 2026** : publication par le propriétaire d’un nouveau package OCI fictif sans rattachement initial au dépôt, `ghcr.io/nathanda95/simulationlabs-dep005-prive:recette`. Depuis Ubuntu, ORAS sans identifiant a reçu `unauthorized: authentication required`. Le propriétaire a ensuite confirmé le téléchargement avec un jeton `read:packages` et la lecture du fichier de recette. DEP-005 passe à `ready_for_review`. Le package public du premier essai reste distinct et ne contient qu’une donnée fictive.
+
+- **Validation** : DEP-005 accepté par le Product Owner le 2 décembre 2026.

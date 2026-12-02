@@ -78,6 +78,23 @@ try {
       () =>
         window.Module?.ctx && document.querySelector('canvas').width === 960,
     );
+    const isolated = await frame.evaluate(async (platform) => {
+      let parentBlocked = false;
+      try {
+        void window.parent.document;
+      } catch {
+        parentBlocked = true;
+      }
+      const apiBlocked = await window.fetch(platform + '/api/me').then(
+        () => false,
+        () => true,
+      );
+      return parentBlocked && apiBlocked;
+    }, app);
+    assert(
+      isolated,
+      'La simulation doit rester isolée du DOM et de l’API de la plateforme.',
+    );
   }
   process.stdout.write(
     'Deux versions, WASM et ressources, iframe isolée et refus des accès non autorisés vérifiés.\n',

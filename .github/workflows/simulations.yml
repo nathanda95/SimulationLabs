@@ -22,13 +22,13 @@ jobs:
       has_jobs: ${{ steps.plan.outputs.has_jobs }}
       can_publish: ${{ steps.plan.outputs.can_publish }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
       - run: pnpm --filter @simulation-academy/content-schema install --frozen-lockfile --ignore-scripts
@@ -57,12 +57,12 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: ${{ matrix.id }} / ${{ matrix.target }} (${{ matrix.status }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v6
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .nvmrc
       - run: pnpm --filter @simulation-academy/content-schema install --frozen-lockfile --ignore-scripts
@@ -79,7 +79,7 @@ jobs:
           "$RUNNER_TEMP/emsdk/emsdk" activate 3.1.74
       - name: Cache de compilation natif
         if: matrix.target == 'native'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/simulation-ccache
           key: simulation-${{ github.event_name }}-${{ runner.os }}-${{ runner.arch }}-gcc13-${{ matrix.id }}-${{ hashFiles('tooling/simulation/**', 'templates/**') }}-${{ github.sha }}
@@ -99,7 +99,7 @@ jobs:
           node --experimental-strip-types tooling/simulation/build.mjs --directory "$DIRECTORY" --target "$TARGET" --artifact "$ARTIFACT"
       - name: Conserver le bundle Web temporaire
         if: matrix.target == 'web'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: simulation-${{ matrix.id }}-web
           path: ${{ runner.temp }}/simulation-artifact/*.tar.gz
@@ -112,7 +112,7 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/simulation-native/success"
       - name: Conserver le résultat natif
         if: matrix.target == 'native'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: simulation-${{ matrix.id }}-native
           path: ${{ runner.temp }}/simulation-native/success
@@ -121,7 +121,7 @@ jobs:
 
   publish:
     needs: [plan, build]
-    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.can_publish == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.can_publish == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nathanda95/SimulationLabs'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -131,13 +131,13 @@ jobs:
       group: simulation-oci-${{ github.sha }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: oras-project/setup-oras@v1
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1
         with:
           version: 1.3.0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: simulation-*
           path: ${{ runner.temp }}/simulation-builds
@@ -177,3 +177,6 @@ jobs:
               failures |= result.returncode != 0
           raise SystemExit(int(failures))
           PY
+      - name: Fermer la session GHCR
+        if: always()
+        run: oras logout ghcr.io
