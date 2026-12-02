@@ -1,0 +1,11 @@
+[Unit]
+Description=Diagnostic local SimulationLabs
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/simulation-labs/repository
+EnvironmentFile=/etc/simulation-labs/deploy.env
+UMask=0077
+ExecStart=/usr/bin/python3 infrastructure/production/monitor.py --project ${COMPOSE_PROJECT} --state-dir ${DEPLOY_STATE_DIR} --storage ${SIMULATION_STORAGE} --backup-destination ${BACKUP_DESTINATION} --docker-storage ${DOCKER_STORAGE} --disk-percent ${MONITOR_DISK_PERCENT} --max-backup-hours ${MONITOR_MAX_BACKUP_HOURS} --max-check-minutes ${MONITOR_MAX_CHECK_MINUTES}

@@ -14,13 +14,18 @@ export function assertProductionConfig(env: NodeJS.ProcessEnv) {
     origin.protocol === 'http:' &&
     origin.hostname === '127.0.0.1' &&
     AUTH_COOKIE_SECURE === 'false';
+  const approvedCatalog =
+    CATALOG_MODE === 'production' ||
+    (CATALOG_MODE === 'fixture' &&
+      env.ALLOW_FIXTURE_ON_HTTPS === 'true' &&
+      origin.origin === 'https://simulation-lab.nathanda95.fr');
   if (
     !localFixture &&
-    (CATALOG_MODE !== 'production' ||
+    (!approvedCatalog ||
       origin.protocol !== 'https:' ||
       AUTH_COOKIE_SECURE === 'false')
   )
     throw new Error(
-      'La production exige le catalogue officiel et une session HTTPS sécurisée.',
+      'La production exige un catalogue autorisé et une session HTTPS sécurisée.',
     );
 }

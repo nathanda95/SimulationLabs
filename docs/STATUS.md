@@ -28,7 +28,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-003 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-005 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-002 | accepted | Utilisateur, 2 décembre 2026 |
-| DEP-004 | pending | — |
+| DEP-004 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-016 | pending | — |
 | SA-017 | pending | — |
 | SA-018 | pending | — |
@@ -299,3 +299,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette systemd réelle confirmée** : un service transitoire sur Ubuntu a récupéré `run-25` et les deux images par digest avec `read:packages`. Après correction des modes du catalogue et du script PostgreSQL dans la copie de recette, les trois services étaient sains, migrations terminées, état `active` et API `{"status":"ok"}`. Exécution en 19,345 s et nettoyage réussi. La configuration Docker était temporaire et protégée, puis retirée par le script. DEP-002 passe à `ready_for_review`. Le flux simulations reste testé localement en attendant un projet ready et aucune exposition de la vraie plateforme ni timer permanent n’a été activé.
 
 - **Validation** : DEP-002 accepté par le Product Owner le 2 décembre 2026. La mise en service suit DEP-004.
+
+### DEP-004 — 2 décembre 2026
+
+- **Fichiers** : diagnostic local, historique borné de déploiement, rotation Compose, unités systemd, tests Python et [runbook de supervision](deployment/MONITORING.md).
+- **Recette réelle** : les quatre conteneurs de recette déclarent le pilote local, 10 Mio et trois segments. Diagnostic sans sentinelle confidentielle, état actif, grande occupation simulée et contrôle manqué détectés. Après redémarrage de PostgreSQL, API et web, la pile est revenue saine et `/api/health` a répondu. Unités validées avec `systemd-analyze verify` sur Ubuntu et échéance de cinq minutes confirmée. Avertissement de vérification propre à une unité Node Exporter existante. Aucun reboot de l’hôte partagé ni installation des unités.
+- **Décision de mise en service** : première production avec le catalogue fictif, derrière Access. Dérogation avec `ALLOW_FIXTURE_ON_HTTPS=true` limitée à l’origine HTTPS approuvée. Recette sur pile isolée avec cette configuration : authentification de bonne origine, cookie `__Host-` Secure et HttpOnly, mauvais Origin refusé et mode fixture au QG confirmés. Aucun changement de routage Cloudflare.
+- **Qualité** : installation verrouillée, formatage avec exclusion du fichier local non suivi `.vscode/extensions.json`, lint, typecheck, 59 tests Vitest, build, 15 tests Python, actionlint, 6 tests PostgreSQL, 1 scénario Playwright et `git diff --check` réussis. Prototype intact.
+- **État** : `ready_for_review`. DEP-002 accepté et poussé dans `36a3aec`. DEP-004 et la configuration HTTPS du catalogue fictif restent locaux. Première mise en ligne à effectuer après revue et publication de la release, configuration de l’accès GHCR durable, de la destination externe de sauvegarde et des services sur Ubuntu.
+- **Validation** : DEP-004 accepté par le Product Owner le 2 décembre 2026. Le répertoire d’installation retenu est `/home/tewenathan/simulationLabs`. Le propriétaire confirme disposer du jeton GHCR de lecture durable.

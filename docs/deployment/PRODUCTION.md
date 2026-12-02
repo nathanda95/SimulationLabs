@@ -68,3 +68,17 @@ Pour préparer le futur tunnel, réserver le service d’origine `http://127.0.0
 Le port local `18081` de Nginx est distinct de la plateforme. Renseigner `SIMULATION_ASSET_ORIGIN` pour activer le registre et les URLs de lancement. En production, utiliser `SIMULATION_ASSET_ORIGIN=https://simulations.nathanda95.fr`. Le tunnel futur cible ce port via une seconde application Access réservée au propriétaire. L’accès direct exige aussi une capacité temporaire donnée par l’API de la plateforme. Pour la recette locale, les ports de boucle locale 18080/18081 suffisent. Voir [publication et recette](../experiences/PUBLICATION.md).
 
 Les protections et la matrice de recette de l’identité propriétaire sont décrites dans [la recette de sécurité](SECURITY.md).
+
+## Première mise en ligne avec le catalogue fictif
+
+Décision du Product Owner du 2 décembre 2026. La première version en ligne utilisera le catalogue fictif derrière Cloudflare Access, sur `simulation-lab.nathanda95.fr`. L’application le signale comme fictif. La session Academy reste sécurisée et les deux hôtes restent réservés au propriétaire pendant la recette de mise en service.
+
+```dotenv
+AUTH_ORIGIN=https://simulation-lab.nathanda95.fr
+AUTH_COOKIE_SECURE=true
+CATALOG_MODE=fixture
+ALLOW_FIXTURE_ON_HTTPS=true
+SIMULATION_ASSET_ORIGIN=https://simulations.nathanda95.fr
+```
+
+Renseigner `CATALOG_FILE` avec le chemin absolu lisible du manifeste versionné `content/campaign.json`. Le catalogue officiel reste requis par défaut. Lors de sa livraison, basculer `CATALOG_MODE=production`, remettre `ALLOW_FIXTURE_ON_HTTPS=false` et appliquer la procédure de migration de catalogue adaptée. Suivre la [supervision](MONITORING.md) et le [déploiement](CI_CD.md) pour le service et ses timers.

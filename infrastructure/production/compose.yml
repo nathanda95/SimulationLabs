@@ -1,6 +1,13 @@
 name: simulation-labs-prod
 
+x-logs: &logs
+  driver: local
+  options:
+    max-size: '10m'
+    max-file: '3'
+
 x-api: &api
+  logging: *logs
   image: simulation-labs-api:local
   build:
     context: ../..
@@ -13,11 +20,13 @@ x-api: &api
     AUTH_ORIGIN: '${AUTH_ORIGIN:-https://simulation-lab.nathanda95.fr}'
     AUTH_COOKIE_SECURE: '${AUTH_COOKIE_SECURE:-true}'
     CATALOG_MODE: '${CATALOG_MODE:-production}'
+    ALLOW_FIXTURE_ON_HTTPS: '${ALLOW_FIXTURE_ON_HTTPS:-false}'
     CATALOG_PATH: /workspace/catalog.json
   networks: [database]
 
 services:
   db:
+    logging: *logs
     image: postgres:17.9-bookworm
     restart: unless-stopped
     environment:
@@ -75,6 +84,7 @@ services:
       retries: 12
 
   web:
+    logging: *logs
     image: simulation-labs-web:local
     build:
       context: ../..

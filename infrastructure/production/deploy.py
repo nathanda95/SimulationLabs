@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 from backup import require, run, sql
 
@@ -179,27 +180,54 @@ def main():
     path = args.state_dir / f"{args.channel}.json"
     with (args.state_dir / f"{args.channel}.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        state = json.loads(path.read_text()) if path.exists() else {}
-        if args.channel == "platform":
-            if state.get("phase") in ("recovery_required", "rolled_back", "prepare_failed"):
-                require(args.retry, "Déploiement arrêté ; examiner le journal avant --retry.")
-                state["phase"] = "migrating" if state["phase"] == "recovery_required" else "prepared"
-                state_write(path, state)
-            pending = state.get("candidate")
-            if pending:
-                deploy_platform(args, path, state, pending)
-            current = (state.get("active") or {}).get("sequence", 0)
-            for release in fetch_releases(args.channel, current):
-                deploy_platform(args, path, state, release)
-        else:
-            failed = False
-            for release in fetch_releases(args.channel, 0, state.get("processed", [])):
-                try:
-                    install_simulations(args, release, state, path)
-                except subprocess.SubprocessError:
-                    failed = True
-                    print(f"Release simulation {release['sequence']} en échec.", flush=True)
-            require(not failed, "Au moins une release simulation sera retentée.")
+        try:
+            apply_channel(args, path)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+            record_check(args, "failed")
+            raise
+        record_check(args, "ok")
+
+
+def record_check(args, status):
+    payload = {"timestamp": time.time(), "status": status}
+    state_write(args.state_dir / f"{args.channel}-check.json", payload)
+    # Whitelist fields, and bound the history without reading environment/configuration.
+    path = args.state_dir / f"{args.channel}-history.json"
+    previous = json.loads(path.read_text()) if path.exists() else []
+    state = args.state_dir / f"{args.channel}.json"
+    value = json.loads(state.read_text()) if state.exists() else {}
+    active = value.get("active") or {}
+    candidate = value.get("candidate") or {}
+    sequence = max(value.get("processed", []), default=None) if args.channel == "simulations" else active.get("sequence")
+    fields = {"sequence": sequence, "candidate": candidate.get("sequence"),
+              "phase": value.get("phase"), "status": status}
+    if not previous or any(fields[key] != previous[-1].get(key) for key in fields):
+        event = {**payload, **fields}
+        state_write(path, [*previous[-199:], event])
+
+
+def apply_channel(args, path):
+    state = json.loads(path.read_text()) if path.exists() else {}
+    if args.channel == "platform":
+        if state.get("phase") in ("recovery_required", "rolled_back", "prepare_failed"):
+            require(args.retry, "Déploiement arrêté ; examiner le journal avant --retry.")
+            state["phase"] = "migrating" if state["phase"] == "recovery_required" else "prepared"
+            state_write(path, state)
+        pending = state.get("candidate")
+        if pending:
+            deploy_platform(args, path, state, pending)
+        current = (state.get("active") or {}).get("sequence", 0)
+        for release in fetch_releases(args.channel, current):
+            deploy_platform(args, path, state, release)
+    else:
+        failed = False
+        for release in fetch_releases(args.channel, 0, state.get("processed", [])):
+            try:
+                install_simulations(args, release, state, path)
+            except subprocess.SubprocessError:
+                failed = True
+                print(f"Release simulation {release['sequence']} en échec.", flush=True)
+        require(not failed, "Au moins une release simulation sera retentée.")
 
 
 if __name__ == "__main__":

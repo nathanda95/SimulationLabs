@@ -31,6 +31,29 @@ describe('Configuration de production', () => {
     ).toThrow();
   });
 
+  it('autorise la fixture HTTPS explicitement sur le domaine validé', () => {
+    const preview = {
+      ...production,
+      AUTH_ORIGIN: 'https://simulation-lab.nathanda95.fr',
+      AUTH_COOKIE_SECURE: 'true',
+      CATALOG_MODE: 'fixture',
+      ALLOW_FIXTURE_ON_HTTPS: 'true',
+    };
+    expect(() => assertProductionConfig(preview)).not.toThrow();
+    expect(() =>
+      assertProductionConfig({ ...preview, AUTH_COOKIE_SECURE: 'false' }),
+    ).toThrow();
+    expect(() =>
+      assertProductionConfig({
+        ...preview,
+        AUTH_ORIGIN: production.AUTH_ORIGIN,
+      }),
+    ).toThrow();
+    expect(() =>
+      assertProductionConfig({ ...preview, ALLOW_FIXTURE_ON_HTTPS: 'false' }),
+    ).toThrow();
+  });
+
   it('refuse le mode de recette sur un hôte externe', () => {
     expect(() =>
       assertProductionConfig({
