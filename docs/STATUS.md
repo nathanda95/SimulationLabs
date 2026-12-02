@@ -27,7 +27,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-008 | accepted | Utilisateur, 1er décembre 2026. GHCR et Access restant à valider |
 | DEP-003 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-005 | accepted | Utilisateur, 2 décembre 2026 |
-| DEP-002 | pending | — |
+| DEP-002 | blocked | Recette locale réussie ; packages GHCR privés et première livraison de bout en bout à vérifier |
 | DEP-004 | pending | — |
 | SA-016 | pending | — |
 | SA-017 | pending | — |
@@ -285,3 +285,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette GHCR réussie le 2 décembre 2026** : publication par le propriétaire d’un nouveau package OCI fictif sans rattachement initial au dépôt, `ghcr.io/nathanda95/simulationlabs-dep005-prive:recette`. Depuis Ubuntu, ORAS sans identifiant a reçu `unauthorized: authentication required`. Le propriétaire a ensuite confirmé le téléchargement avec un jeton `read:packages` et la lecture du fichier de recette. DEP-005 passe à `ready_for_review`. Le package public du premier essai reste distinct et ne contient qu’une donnée fictive.
 
 - **Validation** : DEP-005 accepté par le Product Owner le 2 décembre 2026.
+
+### DEP-002 — 2 décembre 2026
+
+- **Fichiers** : jobs de publication plateforme et simulations, protections GHCR, script opérateur de récupération, tests Python, unités systemd et [runbook CI/CD](deployment/CI_CD.md).
+- **Choix** : un descripteur OCI versionné par exécution réussie référence la paire API/Web par digest et l’empreinte des migrations. Les simulations gardent un flux indépendant avec état par projet. Le serveur lit les deux flux en sortie, sous verrous distincts. La plateforme sauvegarde une base existante avant migration, journalise le candidat et ne le promeut qu’après readiness. En cas d’échec, le retour arrière automatique est limité au cas où la migration n’a pas débuté ou lorsque les empreintes des migrations sont identiques.
+- **Recette réelle locale** : instance Compose jetable, démarrage sain, sauvegarde chiffrée, image API volontairement non saine et retour à la paire précédente sans changer le schéma. L’échange GHCR de cette recette est remplacé par des images disponibles localement. Les tests Python couvrent validation strictement par digest, verrou concurrent, publication simulation retardée, journal de reprise, rollback compatible et refus de rollback avec un schéma différent. Le projet et son volume de recette ont été retirés.
+- **Vérifications** : installation verrouillée, formatage avec exclusion du fichier local non suivi `.vscode/extensions.json`, lint, typecheck, 58 tests Vitest, build, 12 tests Python, actionlint, 6 tests PostgreSQL et 1 scénario Playwright réussis. Les deux unités vérifiées avec `systemd-analyze verify` sur Ubuntu sans les installer ni les activer. Le vérificateur a signalé un avertissement propre à une unité `node_exporter` existante. Prototype intact.
+- **État** : `blocked` sur la recette de bout en bout réelle. Amorcer les quatre packages GHCR privés avec un marqueur fictif et accorder au dépôt le droit Actions Write, puis vérifier un premier workflow hébergé et sa récupération avec un jeton serveur `read:packages`. Le catalogue officiel, la destination de sauvegarde et l’autorisation explicite de mise en service réelle restent à fournir. Aucun push DEP-002, aucune installation des timers. DEP-004 reste en attente.
+- **Amorçage GHCR confirmé** : les quatre marqueurs `bootstrap` ont été publiés. Le propriétaire a vérifié la visibilité Private et accordé au dépôt le rôle Actions Write sur les quatre packages. La vérification anonyme renvoie HTTP 401 sur les quatre. La première publication hébergée de DEP-002 reste à déclencher.

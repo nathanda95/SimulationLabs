@@ -45,3 +45,47 @@ tar -tzf "$artifacts/demo-raylib-web.tar.gz"
 Attendre les deux cibles dans la matrice et les fichiers HTML, JS, WASM et .data dans l’archive. Pour vérifier le diff d’une branche, passer `--before <SHA-de-base> --head <SHA-de-tête>` au planificateur, avec `--pr` pour comparer à la base de fusion. Vérifier qu’un asset modifié ne sélectionne que son projet, qu’un fichier partagé cible ses consommateurs et qu’une modification React seule laisse la matrice vide.
 
 Après l’arrivée du workflow sur GitHub, utiliser **Actions → Simulations → Run workflow** avec `demo-raylib`, puis `all`. Sur une branche de recette, vérifier également qu’un build invalide est signalé sans annuler les autres. Le bundle Web est un artefact temporaire de CI ; sa publication durable relève de DEP-008.
+
+## Mise en place de DEP-002
+
+La CI publie les images API et Web, par SHA Git, uniquement sur `main` après qualité et Playwright réussis. Une release OCI `run-N` référence les deux digests ensemble et l’empreinte du journal SQL embarqué. Le workflow Simulations publie ses propres releases OCI avec les bundles qui ont réussi. Un build simulation seul ne lance pas la publication plateforme. Deux flux séparés permettent au serveur de traiter ces mises à jour indépendamment.
+
+### Amorçage GHCR privé
+
+Préparer les packages avant le premier workflow de publication. À partir d’un terminal autorisé avec ORAS 1.3.0, publier un petit marqueur fictif `bootstrap` par package, comme lors de la recette DEP-005. Utiliser un jeton classique temporaire `write:packages` limité à cette opération et le révoquer après. N’ajouter aucune annotation qui rattacherait le package à un dépôt pendant cette première création.
+
+```bash
+printf '%s\n' 'Marqueur fictif de recette' > bootstrap.txt
+for name in api web platform-releases simulations-releases; do
+  oras push "ghcr.io/nathanda95/simulationlabs-$name:bootstrap" \
+    --artifact-type application/vnd.simulationlabs.bootstrap.v1 bootstrap.txt:text/plain
+done
+```
+
+Vérifier **Private** pour les quatre packages. Dans les paramètres de chaque package, donner au dépôt `nathanda95/SimulationLabs` le rôle **Write** sous **Manage Actions access**. Ajouter le même marqueur au package de chaque simulation ready avant sa première publication. La CI exige un marqueur lisible avec le jeton du job et un refus d’obtenir un jeton anonyme pour le package. Ce contrôle évite de publier dans un package public, y compris si le dépôt source est public. [Droits GHCR](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
+
+### Préparer le serveur
+
+- Installer ORAS 1.3.0 dans le PATH du service. Vérifier que les images publiées correspondent à l’architecture Ubuntu. Les runners actuels produisent des images Linux amd64.
+- Sous le compte qui exécutera le service, authentifier Docker et ORAS avec le même jeton classique dédié `read:packages`, passé sur stdin. Le compte doit avoir accès aux packages privés. Conserver les fichiers d’identifiants hors du dépôt, accessibles à ce seul compte. Révoquer et remplacer le jeton avant expiration. [Authentification GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry#authenticating-to-the-container-registry).
+- Préparer la configuration Compose de production et le catalogue officiel. Le script s’exécute depuis une copie opérateur dans `/opt/simulation-labs/repository`. Installer les unités de `infrastructure/production/` et créer `/etc/simulation-labs/deploy.env` avec les chemins `COMPOSE_PROJECT`, `COMPOSE_ENV_FILE`, `SIMULATION_STORAGE`, `DEPLOY_STATE_DIR`, `BACKUP_DESTINATION` et `BACKUP_KEY_FILE`. Dédier le répertoire d’état à ce seul projet. Vérifier la destination externe avant le démarrage.
+- Les unités fournies utilisent le compte systemd root. Configurer l’authentification sous ce compte ou adapter l’unité à un exploitant dédié disposant des droits Docker et fichiers nécessaires. Éviter d’enregistrer le jeton dans le fichier d’environnement de l’unité.
+
+### Recette manuelle avant activation du timer
+
+Lancer les tests Python et valider les fichiers GitHub Actions. Sur un projet isolé, exécuter manuellement le service plateforme, puis le service simulations. Contrôler que `platform.json` indique `active`, que les conteneurs utilisent la paire de digests attendue et que `simulations.json` avance indépendamment. Recetter un échec santé avant la mise en service.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s infrastructure/production -p '*_test.py'
+sudo systemctl start simulationlabs-deploy@platform.service
+sudo systemctl start simulationlabs-deploy@simulations.service
+```
+
+Une base déjà migrée sans état de déploiement exige une reprise opérateur avec `--backup-existing`. Une interruption en phase normale reprend le candidat avant de consulter des releases plus récentes. En cas d’échec, consulter l’état avant toute intervention. `rolled_back` signifie que la paire précédente a redémarré. `recovery_required` exige une décision humaine si le schéma diffère. Garder la pile arrêtée, examiner l’archive et recetter la restauration sur une base isolée. `--retry` autorise la reprise du candidat journalisé après diagnostic. Il ne valide pas une restauration.
+
+Activer les timers seulement après validation du déploiement isolé et accord explicite de mise en service. Les services interrogent GHCR en sortie et ne publient aucun port entrant.
+
+```bash
+sudo systemctl enable --now simulationlabs-deploy@platform.timer
+sudo systemctl enable --now simulationlabs-deploy@simulations.timer
+```

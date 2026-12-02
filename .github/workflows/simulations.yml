@@ -157,24 +157,55 @@ jobs:
           sha = os.environ["GITHUB_SHA"]
           root = Path(os.environ["RUNNER_TEMP"]) / "simulation-builds"
           failures = False
+          bundles = []
+          feed = f'ghcr.io/nathanda95/simulationlabs-simulations-releases:run-{os.environ["GITHUB_RUN_NUMBER"]}'
+          if subprocess.run(["oras", "resolve", feed], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL).returncode == 0:
+              raise SystemExit(0)
+          subprocess.run(["python3", "infrastructure/production/private-registry.py",
+                          "simulationlabs-simulations-releases"], check=True)
           for job in rows:
               if (job["target"], job["status"]) != ("web", "ready"):
                   continue
               project = job["id"]
-              if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project):
+              if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", project) or
+                      project in {"api", "web", "platform-releases", "simulations-releases"}):
                   raise SystemExit("ID invalide")
               archive = root / f"simulation-{project}-web" / f"{project}-web.tar.gz"
               marker = root / f"simulation-{project}-native" / "success"
               native = any(row["id"] == project and row["target"] == "native" for row in rows)
               if not archive.is_file() or (native and (not marker.is_file() or marker.read_text().strip() != sha)):
                   continue
+              validation = subprocess.run(["python3", "infrastructure/production/private-registry.py",
+                                           f"simulationlabs-{project}"], check=False)
+              if validation.returncode:
+                  failures = True
+                  continue
               result = subprocess.run([
                   "python3", "tooling/simulation/oci.py", "publish",
                   "--project", str(Path(job["directory"]) / "simulation.json"),
                   "--bundle", str(archive), "--commit", sha,
                   "--ref", f"ghcr.io/nathanda95/simulationlabs-{project}:{sha}",
-              ], check=False)
-              failures |= result.returncode != 0
+              ], check=False, capture_output=True, text=True)
+              if result.returncode:
+                  print(result.stderr, end="")
+                  failures = True
+                  continue
+              digest = result.stdout.strip()
+              if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
+                  failures = True
+                  continue
+              bundles.append({"id": project, "ref": f"ghcr.io/nathanda95/simulationlabs-{project}@{digest}"})
+          if bundles:
+              from tempfile import TemporaryDirectory
+              with TemporaryDirectory() as output:
+                  Path(output, "release.json").write_text(json.dumps({
+                      "schemaVersion": 1, "channel": "simulations", "commit": sha,
+                      "sequence": int(os.environ["GITHUB_RUN_NUMBER"]), "bundles": bundles,
+                  }))
+                  subprocess.run(["oras", "push", feed, "--artifact-type",
+                                  "application/vnd.simulationlabs.release.v1",
+                                  "release.json:application/json"], cwd=output, check=True)
           raise SystemExit(int(failures))
           PY
       - name: Fermer la session GHCR

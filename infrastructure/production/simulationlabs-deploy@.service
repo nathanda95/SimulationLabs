@@ -1,0 +1,12 @@
+[Unit]
+Description=Récupération sortante SimulationLabs (%i)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/simulation-labs/repository
+EnvironmentFile=/etc/simulation-labs/deploy.env
+UMask=0077
+ExecStart=/usr/bin/python3 infrastructure/production/deploy.py %i --project ${COMPOSE_PROJECT} --env-file ${COMPOSE_ENV_FILE} --storage ${SIMULATION_STORAGE} --state-dir ${DEPLOY_STATE_DIR} --backup-destination ${BACKUP_DESTINATION} --key-file ${BACKUP_KEY_FILE}
