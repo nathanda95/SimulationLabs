@@ -1,0 +1,29 @@
+.trophies {
+  width: min(100%, 80rem);
+  margin-inline: auto;
+}
+.trophies h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.trophy-tabs,
+.trophy-grid {
+  gap: var(--sa-space-3);
+}
+.trophy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: var(--sa-space-4);
+}
+.trophy-tabs a {
+  padding: var(--sa-space-2) var(--sa-space-3);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-md);
+}
+.trophy-tabs a[aria-current='page'] {
+  border-color: var(--sa-primary);
+}
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin-block: var(--sa-space-3) var(--sa-space-5);
+}

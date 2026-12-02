@@ -32,7 +32,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-016 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-017 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-018 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-019 | pending | — |
+| SA-019 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-020 | pending | — |
 | SA-021 | pending | — |
 | SA-022 | pending | — |
@@ -337,3 +337,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : formatage, lint, typecheck, 60 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. PostgreSQL vérifie le refus avant prérequis, le plafond partagé sous concurrence (0/20/40 XP), les doublons et la persistance. Chromium vérifie la liste, la validation en atelier et la reprise après rechargement. Capture `quets-secondaires.png` dans les résultats Playwright.
 - **État** : `ready_for_review`, en attente de validation avant SA-019.
 - **Validation** : SA-018 accepté par le Product Owner après recette locale.
+
+### SA-019 — 2 décembre 2026
+
+- **Périmètre** : salle privée des trophées accessible depuis le QG, avec les vues `/achievements`, `/skills` et `/medals`. Les médailles sont regroupées par monde et expérience et affichent leur date d’obtention ou les conditions restant à satisfaire, ainsi que les critères du palier.
+- **Implémentation** : le contrat Zod du catalogue référence les événements de validation et, si nécessaire, une activité précise. Les succès et compétences sont calculés à partir de la première preuve du registre existant, ce qui inclut les validations historiques. `GET /api/trophies` est authentifié, privé, sans cache et utilise une transaction en lecture seule. La consultation n’attribue aucun XP. Aucune migration SQL. Les intitulés et règles de recette restent fictifs.
+- **Recette** : ouvrir la salle des trophées avec un compte neuf, vérifier l’état vide des succès et les conditions du Bronze et de l’Argent. Après le Bronze de A, contrôler le premier succès et la date du Bronze. Après l’Argent de A, vérifier la compétence d’approfondissement. Recharger les vues et contrôler le total du QG. Comparer avec un second compte local neuf.
+- **Vérifications** : formatage, lint, typecheck, 61 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. Les preuves dupliquées et hors périmètre, la date réelle des médailles, le refus anonyme, l’isolation des comptes et la stabilité du registre après consultation ont été vérifiés. Capture `salle-des-trophees.png` dans les résultats Playwright.
+- **État** : `ready_for_review`, en attente de validation.
+- **Validation** : SA-019 accepté par le Product Owner après recette locale.

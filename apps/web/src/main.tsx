@@ -1,3 +1,4 @@
+import { TrophiesPage } from './trophies/trophies';
 import { DashboardPage } from './dashboard/dashboard';
 import { MuseumPage } from './museum/museum';
 import { JournalPage } from './journal/journal';
@@ -54,6 +55,16 @@ const page =
     <JournalPage />
   ) : path === '/museum' || itemRoute ? (
     <MuseumPage itemId={itemRoute?.[1]} />
+  ) : path === '/achievements' || path === '/medals' || path === '/skills' ? (
+    <TrophiesPage
+      view={
+        path === '/medals'
+          ? 'medals'
+          : path === '/skills'
+            ? 'skills'
+            : 'achievements'
+      }
+    />
   ) : path === '/quests' ? (
     <CampaignPage quests />
   ) : path === '/campaign' || worldRoute || labRoute ? (

@@ -65,6 +65,8 @@ test('une structure synthétique aux totaux attendus passe en mode production', 
       experiments,
       bosses,
       quests: [],
+      achievements: [],
+      skills: [],
     }).success,
   ).toBe(true);
 });

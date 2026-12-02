@@ -36,6 +36,17 @@ export type WorkshopContent = z.infer<typeof workshopSchema>;
 export const medalTierSchema = z.enum(['bronze', 'silver', 'gold']);
 export type MedalTier = z.infer<typeof medalTierSchema>;
 
+const trophyRule = z.strictObject({
+  event: z.enum(['bronze', 'silver', 'gold', 'boss', 'quest']),
+  nodeId: id.optional(),
+});
+const trophyEntry = z.strictObject({
+  id,
+  title: text,
+  description: text,
+  rule: trophyRule,
+});
+
 const documentSchema = z.strictObject({
   schemaVersion: z.literal(1),
   version: z
@@ -68,6 +79,8 @@ const documentSchema = z.strictObject({
       }),
     )
     .min(1),
+  achievements: z.array(trophyEntry).optional(),
+  skills: z.array(trophyEntry).optional(),
   questXpCap: z.number().int().min(0).max(100000).optional(),
   quests: z.array(
     z.strictObject({
@@ -132,6 +145,25 @@ export function createCatalogSchema(mode: CatalogMode) {
         if (ids.has(node.id))
           issue([kind, index, 'id'], `ID dupliqué : ${node.id}.`);
         ids.set(node.id, kind);
+      });
+    }
+
+    for (const kind of ['achievements', 'skills'] as const) {
+      const seen = new Set<string>();
+      catalog[kind]?.forEach(({ id, rule }, index) => {
+        if (seen.has(id)) issue([kind, index, 'id'], `ID dupliqué : ${id}.`);
+        seen.add(id);
+        const collection =
+          rule.event === 'boss'
+            ? 'bosses'
+            : rule.event === 'quest'
+              ? 'quests'
+              : 'experiments';
+        if (rule.nodeId && ids.get(rule.nodeId) !== collection)
+          issue(
+            [kind, index, 'rule', 'nodeId'],
+            'Activité incompatible avec la preuve.',
+          );
       });
     }
 

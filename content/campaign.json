@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -137,5 +137,43 @@
       "objectives": ["Confirmer le second marqueur facultatif."]
     }
   ],
-  "questXpCap": 60
+  "questXpCap": 60,
+  "achievements": [
+    {
+      "id": "fixture-first-bronze",
+      "title": "Premier Bronze fictif",
+      "description": "Obtenir une médaille Bronze.",
+      "rule": {
+        "event": "bronze"
+      }
+    },
+    {
+      "id": "fixture-first-boss",
+      "title": "Première synthèse fictive",
+      "description": "Valider un boss.",
+      "rule": {
+        "event": "boss"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "fixture-synthesis",
+      "title": "Synthèse de recette",
+      "description": "Valider le boss fictif du premier monde.",
+      "rule": {
+        "event": "boss",
+        "nodeId": "fixture-boss"
+      }
+    },
+    {
+      "id": "fixture-detail",
+      "title": "Approfondissement de recette",
+      "description": "Obtenir l’Argent de l’expérience fictive A.",
+      "rule": {
+        "event": "silver",
+        "nodeId": "fixture-experiment-a"
+      }
+    }
+  ]
 }

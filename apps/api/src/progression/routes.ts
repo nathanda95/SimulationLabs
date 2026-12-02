@@ -1,3 +1,4 @@
+import { registerTrophies } from './trophies.ts';
 import { registerDashboard } from '../dashboard/routes.ts';
 import {
   catalogIdSchema,
@@ -284,6 +285,7 @@ export function registerProgression(
   }
 
   registerDashboard(app, db, catalog, requireUser);
+  registerTrophies(app, db, catalog, requireUser);
 
   app.get('/api/progress', { preHandler: requireUser }, async (request) => ({
     catalogVersion: catalog.version,

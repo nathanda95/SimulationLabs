@@ -139,3 +139,50 @@ export type DashboardSummary = {
     | null;
   recentPieces: MuseumPiece[];
 };
+
+export type TrophyEntry = {
+  id: string;
+  title: string;
+  description: string;
+  awardedAt: string | null;
+};
+
+export type TrophyMedal = {
+  tier: MedalTier;
+  criteria: string[];
+  awardedAt: string | null;
+  requirements: string[];
+};
+
+export type TrophyCollection = {
+  fixture: boolean;
+  achievements: TrophyEntry[];
+  skills: TrophyEntry[];
+  worlds: {
+    id: string;
+    title: string;
+    experiments: { id: string; title: string; medals: TrophyMedal[] }[];
+  }[];
+};
+
+export function projectTrophyEntries(
+  definitions: NonNullable<Catalog['achievements']>,
+  events: readonly { rewardKey: string; sourceId: string; createdAt: Date }[],
+): TrophyEntry[] {
+  return definitions.map(({ id, title, description, rule }) => {
+    const prefix =
+      rule.event === 'boss' || rule.event === 'quest'
+        ? rule.event
+        : `medal:${rule.event}`;
+    let first: Date | undefined;
+    for (const event of events) {
+      if (
+        event.rewardKey !== `${prefix}:${event.sourceId}` ||
+        (rule.nodeId && event.sourceId !== rule.nodeId)
+      )
+        continue;
+      if (!first || event.createdAt < first) first = event.createdAt;
+    }
+    return { id, title, description, awardedAt: first?.toISOString() ?? null };
+  });
+}

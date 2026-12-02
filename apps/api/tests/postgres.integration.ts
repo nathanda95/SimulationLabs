@@ -703,6 +703,40 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     assert.equal(await readBossProgress(otherQuest!.id), 'completed');
     assert.equal((await completeQuest(quest!.id)).json().xpGained, 0);
 
+    const trophies = (cookie: string) =>
+      app.inject({ url: '/api/trophies', headers: { cookie } });
+    assert.equal((await trophies('')).statusCode, 401);
+    const ledger = await ownerA.listRewardEvents();
+    const response = await trophies(cookieA);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.headers['cache-control'], 'private, no-store');
+    const collection = response.json();
+    assert.equal(
+      collection.achievements.filter(
+        (item: { awardedAt: string | null }) => item.awardedAt,
+      ).length,
+      1,
+    );
+    assert(collection.skills[1].awardedAt);
+    assert.equal(collection.skills[0].awardedAt, null);
+    assert.equal(
+      collection.worlds[0].experiments[0].medals[0].awardedAt,
+      (await ownerA.listMedals())
+        .find((medal) => medal.tier === 'bronze')!
+        .awardedAt.toISOString(),
+    );
+    assert(
+      collection.worlds[1].experiments[0].medals[0].requirements.length > 0,
+    );
+    const otherCollection = (await trophies(cookieB)).json();
+    assert(otherCollection.achievements[1].awardedAt);
+    assert(otherCollection.skills[0].awardedAt);
+    assert.equal(
+      otherCollection.worlds[0].experiments[0].medals[1].awardedAt,
+      null,
+    );
+    assert.deepEqual((await trophies(cookieA)).json(), collection);
+    assert.deepEqual(await ownerA.listRewardEvents(), ledger);
     assert.equal(await ownerA.totalXp(), 180);
   } finally {
     await app.close();

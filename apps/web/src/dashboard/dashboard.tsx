@@ -163,6 +163,9 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
             </p>
           )}
           <a href="/journal">Ouvrir le carnet →</a>
+          <p>
+            <a href="/achievements">Ouvrir la salle des trophées →</a>
+          </p>
         </Card>
         <Card>
           <h2>Quête facultative</h2>

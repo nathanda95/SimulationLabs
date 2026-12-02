@@ -139,6 +139,15 @@ test('boucle du compte A et isolation du compte B', async ({
     expect((await b.request.get('/api/notes')).ok()).toBe(true);
     expect(await (await b.request.get('/api/notes')).json()).toEqual([]);
     expect((await b.request.get(`/api/notes/${note.id}`)).status()).toBe(404);
+    await b.goto('/achievements');
+    await expect(
+      b.getByText('Aucun succès débloqué pour le moment.'),
+    ).toBeVisible();
+    await b.getByRole('link', { name: 'Médailles' }).click();
+    await expect(
+      b.getByText('Obtenir la médaille Bronze.').first(),
+    ).toBeVisible();
+    await expect(b.locator('time')).toHaveCount(0);
     await b.goto(detail);
     await expect(b.getByText('Pièce introuvable.')).toBeVisible();
   } finally {
@@ -233,6 +242,23 @@ test('boucle du compte A et isolation du compte B', async ({
       path: testInfo.outputPath('quets-secondaires.png'),
       fullPage: true,
     });
+    await a.goto('/achievements');
+    await expect(a.getByText('Débloqué', { exact: true })).toHaveCount(2);
+    await a.getByRole('link', { name: 'Compétences' }).click();
+    await expect(a.getByText('Attestée', { exact: true })).toHaveCount(2);
+    await a.getByRole('link', { name: 'Médailles' }).click();
+    await expect(a.locator('time')).toHaveCount(4);
+    await a.reload();
+    await expect(a.locator('time')).toHaveCount(4);
+    await expect(
+      a.getByText('À obtenir', { exact: true }).first(),
+    ).toBeVisible();
+    await a.screenshot({
+      path: testInfo.outputPath('salle-des-trophees.png'),
+      fullPage: true,
+    });
+    await a.goto('/dashboard');
+    await expect(a.getByText('570 XP', { exact: true })).toBeVisible();
   } finally {
     await restored.close();
   }
