@@ -29,7 +29,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-005 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-002 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-004 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-016 | pending | — |
+| SA-016 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-017 | pending | — |
 | SA-018 | pending | — |
 | SA-019 | pending | — |
@@ -310,3 +310,11 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Validation** : DEP-004 accepté par le Product Owner le 2 décembre 2026. Le répertoire d’installation retenu est `/home/tewenathan/simulationLabs`. Le propriétaire confirme disposer du jeton GHCR de lecture durable.
 - **Publication et préparation** : DEP-004 poussé sur main dans `5a1b4c0`. La CI hébergée `46799172271` a publié `run-27`, et les trois packages de plateforme refusent toujours l’accès anonyme. Dépôt cloné sur Ubuntu dans `/home/tewenathan/simulationLabs/repository`. Écriture et fsync vérifiés sur le volume distinct `/mnt/donnees`, retenu pour les sauvegardes chiffrées. Le script de préparation a été vérifié syntaxiquement ; l’installation système, le compte propriétaire, le démarrage et les timers restent à faire.
 - **Mise en service confirmée le 2 décembre 2026** : la release `run-27` sert le QG HTTPS derrière Access avec le catalogue fictif. Le propriétaire confirme la première sauvegarde chiffrée et l’activation des timers. Vérification SSH en lecture seule : API `{"status":"ok"}`, contrôle de supervision réussi et trois timers programmés (plateforme, simulations et supervision).
+
+### SA-016 — 2 décembre 2026
+
+- **Périmètre** : critères par palier et validation Bronze → Argent → Or dans l’atelier. L’ordre porte sur les paliers définis par l’expérience. Bronze déverrouille le parcours et Or marque la maîtrise. Les gains sont configurables dans `medalXp`, avec 100/50/30 XP par défaut selon le PDD.
+- **Implémentation** : contrats dans `packages/content-schema` et `packages/domain`, validation et registre transactionnels dans `apps/api`, critères et états dans l’atelier React, données de recette dans `content/campaign.json`. Les clés Bronze historiques sont conservées et aucune migration SQL n’est requise. Les critères ajoutés sont fictifs.
+- **Recette locale** : démarrer avec Docker Compose, appliquer `db:migrate` et utiliser un compte local neuf. Ouvrir l’expérience fictive A, vérifier qu’Argent et Or sont désactivés, valider Bronze et vérifier que B est disponible. Revenir à A, valider Argent puis Or, et recharger. Les trois médailles restent acquises et le cumul affiche 180 XP. `pnpm test:e2e` exécute aussi la vérification des doublons et de la reprise.
+- **Vérifications** : `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (59 tests), `pnpm build`, `pnpm test:e2e` (6 tests PostgreSQL et 1 scénario Chromium), `git diff --check`. Le premier essai Chromium a rencontré un sélecteur ambigu ; le scénario complet a réussi avec un libellé exact. La capture `atelier-medailles.png` est disponible dans les résultats Playwright.
+- **Validation** : SA-016 accepté par le Product Owner le 2 décembre 2026 après sa recette locale. Le compendium des médailles est ajouté au périmètre de SA-019.

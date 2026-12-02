@@ -1,5 +1,6 @@
 import type {
   Catalog,
+  MedalTier,
   WorkshopContent,
 } from '@simulation-academy/content-schema';
 
@@ -8,7 +9,7 @@ export type NodeStatus =
 export type NodeProgress = { nodeId: string; status: NodeStatus };
 export type EarnedMedal = {
   experimentId: string;
-  tier: 'bronze' | 'silver' | 'gold';
+  tier: MedalTier;
 };
 
 export function computeProgress(
@@ -67,7 +68,18 @@ export function computeProgress(
   ];
 }
 
-export const bronzeXp = 100;
+export const medalOrder = ['bronze', 'silver', 'gold'] as const;
+export const medalXp = { bronze: 100, silver: 50, gold: 30 } satisfies Record<
+  MedalTier,
+  number
+>;
+export const bronzeXp = medalXp.bronze;
+
+export type WorkshopMedal = {
+  tier: MedalTier;
+  criteria: string[];
+  earned: boolean;
+};
 
 export type BronzeClaim = {
   status: 'completed' | 'mastered';
@@ -79,6 +91,7 @@ export type WorkshopDetails = {
   status: Exclude<NodeStatus, 'locked'>;
   objectives: string[];
   content?: WorkshopContent;
+  medals?: WorkshopMedal[];
   bronze?: { earned: boolean; totalXp: number; catalogVersion: string };
 };
 

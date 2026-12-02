@@ -2,20 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
 import { Button, Medal, RewardDialog } from '@simulation-academy/ui';
 
-export function BronzeChecklist({
+const labels = { bronze: 'Bronze', silver: 'Argent', gold: 'Or' };
+
+export function MedalChecklist({
   nodeId,
+  tier,
+  locked,
   objectives,
   state,
   onClaim,
 }: {
   nodeId: string;
+  tier: NonNullable<WorkshopDetails['medals']>[number]['tier'];
+  locked: boolean;
   objectives: readonly string[];
   state: NonNullable<WorkshopDetails['bronze']>;
-  onClaim: (status: BronzeClaim['status']) => void;
+  onClaim: (result: BronzeClaim) => void;
 }) {
+  const label = labels[tier];
   const [checked, setChecked] = useState<number[]>([]);
   const [earned, setEarned] = useState(state.earned);
-  const [total, setTotal] = useState(state.totalXp);
   const [reward, setReward] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -30,12 +36,12 @@ export function BronzeChecklist({
   }, [reward]);
 
   async function claim() {
-    if (!complete || earned || busy) return;
+    if (!complete || earned || busy || locked) return;
     setBusy(true);
     setError('');
     try {
       const response = await fetch(
-        `/api/experiments/${nodeId}/medals/bronze/claim`,
+        `/api/experiments/${nodeId}/medals/${tier}/claim`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -54,14 +60,15 @@ export function BronzeChecklist({
           'La validation est indisponible. Recharge l’atelier pour vérifier le catalogue et les prérequis.',
         );
       if (response.status === 422)
-        throw new Error('Confirme tous les critères Bronze avant de valider.');
+        throw new Error(
+          'Confirme tous les critères du palier avant de valider.',
+        );
       if (!response.ok)
         throw new Error('La validation a échoué. Réessaie dans un instant.');
       const result: BronzeClaim = await response.json();
       setEarned(true);
-      setTotal(result.totalXp);
       setReward(result.xpGained);
-      onClaim(result.status);
+      onClaim(result);
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : 'La validation a échoué.',
@@ -73,9 +80,9 @@ export function BronzeChecklist({
 
   return (
     <div className="bronze-checklist">
-      <fieldset disabled={earned || busy}>
+      <fieldset disabled={earned || busy || locked}>
         <legend>
-          <Medal tier="bronze" />
+          <Medal tier={tier} />
         </legend>
         {objectives.map((objective, index) => (
           <label key={index}>
@@ -97,28 +104,33 @@ export function BronzeChecklist({
       </fieldset>
       {earned ? (
         <p ref={resultRef} tabIndex={-1} role="status">
-          Bronze obtenu
+          {label} obtenu
         </p>
       ) : (
         <>
-          <p>Confirme chaque critère pour valider ta réalisation.</p>
+          <p>
+            {locked
+              ? 'Valide d’abord les paliers précédents.'
+              : 'Confirme chaque critère pour valider ta réalisation.'}
+          </p>
           <Button
             variant="primary"
             disabled={!complete || busy}
             onClick={() => void claim()}
           >
-            {busy ? 'Validation…' : 'Valider le Bronze'}
+            {busy
+              ? 'Validation…'
+              : tier === 'bronze'
+                ? 'Valider le Bronze'
+                : `Valider le palier ${label}`}
           </Button>
         </>
       )}
-      <p className="workshop-xp" aria-label="Total XP">
-        {total} XP cumulés
-      </p>
       {error && <p role="alert">{error}</p>}
       <RewardDialog
         dialogRef={dialogRef}
-        tier="bronze"
-        title="Médaille Bronze obtenue"
+        tier={tier}
+        title={`Médaille ${label} obtenue`}
         xp={reward}
         onClose={() => resultRef.current?.focus()}
       />

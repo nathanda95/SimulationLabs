@@ -1,6 +1,6 @@
 import type { NoteDraft } from '@simulation-academy/domain';
 import { and, count, desc, eq, inArray, sql } from 'drizzle-orm';
-import { bronzeXp } from '@simulation-academy/domain';
+import type { MedalTier } from '@simulation-academy/content-schema';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   medals,
@@ -48,11 +48,12 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .where(eq(rewardEvents.userId, userId));
       return row!.total;
     },
-    recordBronze: async (experimentId: string) => {
+    recordMedal: async (experimentId: string, tier: MedalTier, xp: number) => {
+      const status = tier === 'gold' ? 'mastered' : 'completed';
       const now = new Date();
       const [medal] = await db
         .insert(medals)
-        .values({ userId, experimentId, tier: 'bronze' })
+        .values({ userId, experimentId, tier })
         .onConflictDoNothing({
           target: [medals.userId, medals.experimentId, medals.tier],
         })
@@ -62,14 +63,14 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .values({
           userId,
           nodeId: experimentId,
-          status: 'completed',
+          status,
           startedAt: now,
           completedAt: now,
         })
         .onConflictDoUpdate({
           target: [progress.userId, progress.nodeId],
           set: {
-            status: sql`case when ${progress.status} = 'mastered' then ${progress.status} else 'completed'::progress_status end`,
+            status: sql`case when ${progress.status} = 'mastered' then ${progress.status} else ${status}::progress_status end`,
             startedAt: sql`coalesce(${progress.startedAt}, now())`,
             completedAt: sql`coalesce(${progress.completedAt}, now())`,
           },
@@ -79,8 +80,8 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .insert(rewardEvents)
         .values({
           userId,
-          rewardKey: `medal:bronze:${experimentId}`,
-          xpDelta: bronzeXp,
+          rewardKey: `medal:${tier}:${experimentId}`,
+          xpDelta: xp,
           sourceId: experimentId,
         })
         .onConflictDoNothing({

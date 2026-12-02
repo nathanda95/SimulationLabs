@@ -158,6 +158,33 @@ test('boucle du compte A et isolation du compte B', async ({
     await expect(
       a.getByRole('heading', { name: 'Orbite fictive E2E' }),
     ).toBeVisible();
+    await a.goto('/lab/fixture-experiment-a');
+    await expect(a.getByText('Bronze obtenu', { exact: true })).toBeVisible();
+    const silver = a.getByRole('button', { name: 'Valider le palier Argent' });
+    const gold = a.getByRole('button', { name: 'Valider le palier Or' });
+    const goldCriterion = a.getByRole('checkbox', {
+      name: /marqueur fictif Or/,
+    });
+    await expect(goldCriterion).toBeDisabled();
+    await a.getByRole('checkbox', { name: /marqueur fictif Argent/ }).check();
+    await silver.click();
+    await expect(a.getByRole('dialog')).toContainText('+50 XP');
+    await a.keyboard.press('Escape');
+    await goldCriterion.check();
+    await gold.click();
+    await expect(a.getByRole('dialog')).toContainText('+30 XP');
+    await a.keyboard.press('Escape');
+    await a.reload();
+    for (const tier of ['Bronze', 'Argent', 'Or']) {
+      await expect(
+        a.getByText(`${tier} obtenu`, { exact: true }),
+      ).toBeVisible();
+    }
+    await expect(a.getByText('180 XP cumulés')).toBeVisible();
+    await a.screenshot({
+      path: testInfo.outputPath('atelier-medailles.png'),
+      fullPage: true,
+    });
   } finally {
     await restored.close();
   }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -21,7 +21,9 @@
         "bronze": [
           "Confirmer l’état fictif A.",
           "Confirmer la présence du repère cyan."
-        ]
+        ],
+        "silver": ["Confirmer le marqueur fictif Argent."],
+        "gold": ["Confirmer le marqueur fictif Or."]
       },
       "workshop": {
         "demo": "orbit-preview",

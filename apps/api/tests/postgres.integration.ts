@@ -509,10 +509,11 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
       nodeId = first.id,
       payload = full,
       requestOrigin = origin,
+      tier = 'bronze',
     ) =>
       app.inject({
         method: 'POST',
-        url: `/api/experiments/${nodeId}/medals/bronze/claim`,
+        url: `/api/experiments/${nodeId}/medals/${tier}/claim`,
         headers: { origin: requestOrigin, cookie },
         payload,
       });
@@ -607,6 +608,33 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
       totalXp: 100,
       catalogVersion: catalog.version,
     });
+    const claimTier = (tier: string) =>
+      claim(cookieA, first.id, checklist([0]), origin, tier);
+    assert.equal((await claimTier('gold')).statusCode, 409);
+    for (const [tier, xp] of [
+      ['silver', 50],
+      ['gold', 30],
+    ] as const) {
+      const responses = await Promise.all([claimTier(tier), claimTier(tier)]);
+      assert(responses.every((response) => response.statusCode === 200));
+      assert.deepEqual(
+        responses
+          .map((response) => response.json().xpGained)
+          .sort((a, b) => a - b),
+        [0, xp],
+      );
+    }
+    assert.equal((await claim(cookieA)).json().status, 'mastered');
+    const resumed = await app.inject({
+      url: `/api/lab/${first.id}`,
+      headers: { cookie: cookieA },
+    });
+    assert.equal(resumed.json().status, 'mastered');
+    assert.deepEqual(
+      resumed.json().medals.map(({ earned }: { earned: boolean }) => earned),
+      [true, true, true],
+    );
+    assert.equal(await ownerA.totalXp(), 180);
   } finally {
     await app.close();
     await pool.end();

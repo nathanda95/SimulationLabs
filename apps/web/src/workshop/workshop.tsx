@@ -1,5 +1,5 @@
 import { JournalPanel } from '../journal/journal';
-import { BronzeChecklist } from './bronze-checklist';
+import { MedalChecklist } from './medal-checklist';
 import { OrbitSimulation } from './orbit-simulation';
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -249,10 +249,9 @@ function WorkshopContent({
             <div className="sa-eyebrow">Journal de mission</div>
             <h2 id={`${prefix}-objectives`}>Objectifs</h2>
             {details.bronze ? (
-              <BronzeChecklist
+              <WorkshopMedals
                 nodeId={nodeId}
-                objectives={details.objectives}
-                state={details.bronze}
+                details={details}
                 onClaim={setStatus}
               />
             ) : (
@@ -285,6 +284,53 @@ function WorkshopContent({
           </Card>
         </aside>
       </div>
+    </>
+  );
+}
+
+function WorkshopMedals({
+  nodeId,
+  details,
+  onClaim,
+}: {
+  nodeId: string;
+  details: WorkshopDetails;
+  onClaim: (status: 'completed' | 'mastered') => void;
+}) {
+  const bronze = details.bronze!;
+  const medals = details.medals ?? [
+    {
+      tier: 'bronze' as const,
+      criteria: details.objectives,
+      earned: bronze.earned,
+    },
+  ];
+  const [earned, setEarned] = useState(() =>
+    medals.filter((medal) => medal.earned).map((medal) => medal.tier),
+  );
+  const [total, setTotal] = useState(bronze.totalXp);
+  return (
+    <>
+      {medals.map(({ tier, criteria }, index) => (
+        <MedalChecklist
+          key={tier}
+          nodeId={nodeId}
+          tier={tier}
+          objectives={criteria}
+          state={{ ...bronze, earned: earned.includes(tier) }}
+          locked={medals
+            .slice(0, index)
+            .some((medal) => !earned.includes(medal.tier))}
+          onClaim={(result) => {
+            setEarned((previous) => [...previous, tier]);
+            setTotal(result.totalXp);
+            onClaim(result.status);
+          }}
+        />
+      ))}
+      <p className="workshop-xp" aria-label="Total XP">
+        {total} XP cumulés
+      </p>
     </>
   );
 }

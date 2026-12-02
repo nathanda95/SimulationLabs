@@ -1,7 +1,14 @@
 import { registerDashboard } from '../dashboard/routes.ts';
-import { catalogIdSchema } from '@simulation-academy/content-schema';
+import {
+  catalogIdSchema,
+  medalTierSchema,
+} from '@simulation-academy/content-schema';
 import type { Catalog } from '@simulation-academy/content-schema';
-import { computeProgress } from '@simulation-academy/domain';
+import {
+  computeProgress,
+  medalOrder,
+  medalXp,
+} from '@simulation-academy/domain';
 import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
@@ -9,6 +16,7 @@ import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
 
 const paramsSchema = z.object({ nodeId: catalogIdSchema });
+const medalParams = paramsSchema.extend({ tier: medalTierSchema });
 const checklistSchema = z.strictObject({
   catalogVersion: z.string(),
   checkedCriteria: z.array(z.number().int().nonnegative()),
@@ -79,6 +87,21 @@ export function registerProgression(
             content: 'workshop' in activity ? activity.workshop : undefined,
           };
           if ('tiers' in activity) {
+            details.medals = medalOrder.flatMap((tier) => {
+              const criteria = activity.tiers[tier];
+              return criteria
+                ? [
+                    {
+                      tier,
+                      criteria,
+                      earned: medals.some(
+                        (medal) =>
+                          medal.experimentId === nodeId && medal.tier === tier,
+                      ),
+                    },
+                  ]
+                : [];
+            });
             details.bronze = {
               earned: medals.some(
                 (medal) =>
@@ -96,13 +119,13 @@ export function registerProgression(
   );
 
   app.post(
-    '/api/experiments/:nodeId/medals/bronze/claim',
+    '/api/experiments/:nodeId/medals/:tier/claim',
     {
       preHandler: [requireUser, requireOrigin],
       bodyLimit: 4096,
     },
     async (request, reply) => {
-      const params = paramsSchema.safeParse(request.params);
+      const params = medalParams.safeParse(request.params);
       const checklist = checklistSchema.safeParse(request.body);
       if (!params.success || !checklist.success)
         return reply
@@ -117,15 +140,18 @@ export function registerProgression(
         return reply
           .code(409)
           .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
+      const { tier } = params.data;
+      const criteria = experiment.tiers[tier];
+      if (!criteria)
+        return reply.code(404).send({ error: 'Palier indisponible.' });
       const checked = new Set(checklist.data.checkedCriteria);
       if (
-        checklist.data.checkedCriteria.length !==
-          experiment.tiers.bronze.length ||
-        !experiment.tiers.bronze.every((_, index) => checked.has(index))
+        checklist.data.checkedCriteria.length !== criteria.length ||
+        !criteria.every((_, index) => checked.has(index))
       ) {
-        return reply
-          .code(422)
-          .send({ error: 'Tous les critères Bronze doivent être confirmés.' });
+        return reply.code(422).send({
+          error: 'Tous les critères du palier doivent être confirmés.',
+        });
       }
 
       const result = await db.transaction(
@@ -133,15 +159,35 @@ export function registerProgression(
           const repository = userRepository(tx, request.sessionUser!.id);
           // Serializes claims for this account, including claims on different experiments.
           await repository.lockOwner();
+          const medals = await repository.listMedals();
           const node = computeProgress(
             catalog,
             await repository.listProgress(),
-            await repository.listMedals(),
+            medals,
           ).find(({ nodeId }) => nodeId === experiment.id)!;
-          if (node.status === 'locked') return null;
-          const xpGained = await repository.recordBronze(experiment.id);
+          const ownsTier = (required: typeof tier) =>
+            medals.some(
+              (medal) =>
+                medal.experimentId === experiment.id && medal.tier === required,
+            );
+          const prerequisites = medalOrder
+            .slice(0, medalOrder.indexOf(tier))
+            .filter((required) => experiment.tiers[required]);
+          if (
+            node.status === 'locked' ||
+            (!ownsTier(tier) && !prerequisites.every(ownsTier))
+          )
+            return null;
+          const xpGained = await repository.recordMedal(
+            experiment.id,
+            tier,
+            experiment.medalXp?.[tier] ?? medalXp[tier],
+          );
           const claim: BronzeClaim = {
-            status: node.status === 'mastered' ? 'mastered' : 'completed',
+            status:
+              tier === 'gold' || node.status === 'mastered'
+                ? 'mastered'
+                : 'completed',
             xpGained,
             totalXp: await repository.totalXp(),
           };

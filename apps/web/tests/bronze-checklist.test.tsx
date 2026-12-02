@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
-import { BronzeChecklist } from '../src/workshop/bronze-checklist';
+import { MedalChecklist } from '../src/workshop/medal-checklist';
 
 const showModalDescriptor = Object.getOwnPropertyDescriptor(
   HTMLDialogElement.prototype,
@@ -46,8 +46,10 @@ test('la checklist exige tous les critères et affiche le gain confirmé', async
   const onClaim = vi.fn();
   vi.stubGlobal('fetch', claim);
   render(
-    <BronzeChecklist
+    <MedalChecklist
       nodeId="fixture-a"
+      tier="bronze"
+      locked={false}
       objectives={objectives}
       state={state}
       onClaim={onClaim}
@@ -71,8 +73,11 @@ test('la checklist exige tous les critères et affiche le gain confirmé', async
     checkedCriteria: [0, 1],
   });
   expect(await screen.findByText('+100 XP')).toBeTruthy();
-  expect(screen.getByText('100 XP cumulés')).toBeTruthy();
-  expect(onClaim).toHaveBeenCalledWith('completed');
+  expect(onClaim).toHaveBeenCalledWith({
+    status: 'completed',
+    totalXp: 100,
+    xpGained: 100,
+  });
 });
 
 test('une erreur conserve les cases et une confirmation à zéro XP ne déclenche aucun bonus', async () => {
@@ -84,8 +89,10 @@ test('une erreur conserve les cases et une confirmation à zéro XP ne déclench
     .mockResolvedValueOnce(new Response(null, { status: 500 }));
   vi.stubGlobal('fetch', claim);
   render(
-    <BronzeChecklist
+    <MedalChecklist
       nodeId="fixture-a"
+      tier="bronze"
+      locked={false}
       objectives={objectives.slice(0, 1)}
       state={state}
       onClaim={() => undefined}

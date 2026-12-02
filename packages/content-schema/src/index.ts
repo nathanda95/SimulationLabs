@@ -33,6 +33,9 @@ const workshopSchema = z.strictObject({
 
 export type WorkshopContent = z.infer<typeof workshopSchema>;
 
+export const medalTierSchema = z.enum(['bronze', 'silver', 'gold']);
+export type MedalTier = z.infer<typeof medalTierSchema>;
+
 const documentSchema = z.strictObject({
   schemaVersion: z.literal(1),
   version: z
@@ -46,6 +49,9 @@ const documentSchema = z.strictObject({
         ...activity,
         workshop: workshopSchema.optional(),
         estimatedMinutes: z.number().int().positive().optional(),
+        medalXp: z
+          .partialRecord(medalTierSchema, z.number().int().min(0).max(100000))
+          .optional(),
         tiers: z.strictObject({
           bronze: objectiveList,
           silver: objectiveList.optional(),
