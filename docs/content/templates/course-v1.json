@@ -1,0 +1,15 @@
+{
+  "tabs": {
+    "cours": [
+      {
+        "kind": "text",
+        "title": "Section fictive",
+        "body": "Emplacement de rédaction."
+      }
+    ]
+  },
+  "hints": [
+    "Premier indice fictif.",
+    "Deuxième indice fictif."
+  ]
+}

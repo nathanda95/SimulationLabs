@@ -10,6 +10,12 @@ export const statusLabels = {
   unknown: 'Session requise',
 } as const;
 
+export type CampaignCatalog = Catalog & {
+  publication?: Record<
+    string,
+    'announced' | 'draft' | 'published' | 'archived'
+  >;
+};
 export type DisplayStatus = NodeStatus | 'unknown';
 export type ProgressResponse = {
   catalogMode: Catalog['mode'];
@@ -47,6 +53,7 @@ export type MapNode = {
   number: string;
   kind: ActivityKind | 'world';
   prerequisites: readonly string[];
+  publicationLabel?: string;
 };
 
 export function positionNodes(nodes: readonly MapNode[]) {

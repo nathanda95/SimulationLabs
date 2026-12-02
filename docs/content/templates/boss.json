@@ -1,0 +1,12 @@
+{
+  "id": "fixture-guide-boss",
+  "title": "Boss fictif de documentation",
+  "summary": "Exemple fictif de structure.",
+  "prerequisites": [
+    "fixture-guide-experiment"
+  ],
+  "worldId": "fixture-guide-world",
+  "objectives": [
+    "Critère de synthèse fictif."
+  ]
+}

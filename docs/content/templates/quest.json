@@ -1,0 +1,13 @@
+{
+  "id": "fixture-guide-quest",
+  "title": "Quête fictive de documentation",
+  "summary": "Exemple fictif de structure.",
+  "prerequisites": [
+    "fixture-guide-experiment"
+  ],
+  "worldId": "fixture-guide-world",
+  "objectives": [
+    "Critère facultatif fictif."
+  ],
+  "xp": 40
+}

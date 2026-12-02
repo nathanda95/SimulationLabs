@@ -26,7 +26,7 @@ export function affectsPlatform(paths) {
     paths === null ||
     paths.some(
       (path) =>
-        !/^(?:experiences\/|templates\/|tooling\/simulation\/|docs\/|\.github\/workflows\/simulations\.yml$)/.test(
+        !/^(?:content\/pedagogical\/|tooling\/content\/|\.github\/workflows\/content\.yml$|experiences\/|templates\/|tooling\/simulation\/|docs\/|\.github\/workflows\/simulations\.yml$)/.test(
           path,
         ),
     )
@@ -36,10 +36,12 @@ export function affectsPlatform(paths) {
 export function affectsSimulations(paths) {
   return (
     paths === null ||
-    paths.some((path) =>
-      /^(?:experiences\/|templates\/|tooling\/simulation\/|packages\/content-schema\/|content\/|\.github\/workflows\/simulations\.yml$|\.nvmrc$|package\.json$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
-        path,
-      ),
+    paths.some(
+      (path) =>
+        !path.startsWith('content/pedagogical/') &&
+        /^(?:experiences\/|templates\/|tooling\/simulation\/|packages\/content-schema\/|content\/|\.github\/workflows\/simulations\.yml$|\.nvmrc$|package\.json$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
+          path,
+        ),
     )
   );
 }

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "mode": "fixture",
+  "worlds": [
+    {
+      "id": "fixture-guide-world",
+      "title": "Monde fictif de documentation",
+      "summary": "Exemple fictif de structure.",
+      "prerequisites": []
+    }
+  ],
+  "experiments": [
+    {
+      "id": "fixture-guide-experiment",
+      "title": "Expérience fictive de documentation",
+      "summary": "Exemple fictif de structure.",
+      "prerequisites": [],
+      "worldId": "fixture-guide-world",
+      "estimatedMinutes": 20,
+      "tiers": {
+        "bronze": [
+          "Critère Bronze fictif."
+        ],
+        "silver": [
+          "Critère Argent fictif."
+        ],
+        "gold": [
+          "Critère Or fictif."
+        ]
+      },
+      "medalXp": {
+        "bronze": 100,
+        "silver": 50,
+        "gold": 30
+      },
+      "workshop": {
+        "tabs": {
+          "cours": [
+            {
+              "kind": "text",
+              "title": "Section fictive",
+              "body": "Emplacement de rédaction."
+            }
+          ]
+        },
+        "hints": [
+          "Premier indice fictif.",
+          "Deuxième indice fictif."
+        ]
+      }
+    }
+  ],
+  "bosses": [
+    {
+      "id": "fixture-guide-boss",
+      "title": "Boss fictif de documentation",
+      "summary": "Exemple fictif de structure.",
+      "prerequisites": [
+        "fixture-guide-experiment"
+      ],
+      "worldId": "fixture-guide-world",
+      "objectives": [
+        "Critère de synthèse fictif."
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "fixture-guide-quest",
+      "title": "Quête fictive de documentation",
+      "summary": "Exemple fictif de structure.",
+      "prerequisites": [
+        "fixture-guide-experiment"
+      ],
+      "worldId": "fixture-guide-world",
+      "objectives": [
+        "Critère facultatif fictif."
+      ],
+      "xp": 40
+    }
+  ],
+  "achievements": [
+    {
+      "id": "fixture-guide-achievement",
+      "title": "Succès fictif",
+      "description": "Preuve fictive de recette.",
+      "rule": {
+        "event": "bronze",
+        "nodeId": "fixture-guide-experiment"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "fixture-guide-skill",
+      "title": "Compétence fictive",
+      "description": "Preuve fictive de synthèse.",
+      "rule": {
+        "event": "boss",
+        "nodeId": "fixture-guide-boss"
+      }
+    }
+  ],
+  "questXpCap": 40
+}

@@ -24,6 +24,8 @@ services:
     environment:
       API_HOST: 0.0.0.0
       CATALOG_MODE: fixture
+      CATALOG_PATH: '${CATALOG_PATH:-}'
+      EDITORIAL_ROOT: '${EDITORIAL_ROOT:-}'
       AUTH_ORIGIN: 'http://127.0.0.1:${WEB_PORT:-5173}'
       AUTH_COOKIE_SECURE: 'false'
       PGHOST: db

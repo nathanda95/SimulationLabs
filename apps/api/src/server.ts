@@ -1,3 +1,4 @@
+import { loadEditorial } from './content/editorial.ts';
 import { loadCatalog } from './progression/catalog.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
@@ -9,13 +10,20 @@ if (process.env.NODE_ENV === 'production') assertProductionConfig(process.env);
 const pool = process.env.PGDATABASE ? new Pool() : undefined;
 const catalog =
   pool && process.env.CATALOG_MODE
-    ? await loadCatalog(process.env.CATALOG_MODE, process.env.CATALOG_PATH)
+    ? await loadCatalog(
+        process.env.CATALOG_MODE,
+        process.env.CATALOG_PATH || undefined,
+      )
     : undefined;
 const app = createApp(
   pool
     ? {
         db: drizzle(pool),
         catalog,
+        editorial:
+          catalog && process.env.EDITORIAL_ROOT
+            ? await loadEditorial(catalog, process.env.EDITORIAL_ROOT)
+            : undefined,
         simulations:
           process.env.SIMULATION_ASSET_ORIGIN &&
           process.env.SIMULATION_STORAGE_ROOT

@@ -102,7 +102,7 @@
 }
 @media (max-width: 62rem) {
   .workshop-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .workshop-sidebar {
     position: static;

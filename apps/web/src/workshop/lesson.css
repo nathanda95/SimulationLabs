@@ -1,0 +1,56 @@
+@import 'highlight.js/styles/github-dark.css';
+
+.lesson {
+  max-width: 74ch;
+  min-width: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.lesson section {
+  margin-block: var(--sa-space-5);
+}
+.lesson h3,
+.lesson h4,
+.lesson h5,
+.lesson h6 {
+  scroll-margin-block-start: var(--sa-space-6);
+}
+.lesson-toc,
+.lesson-callout {
+  border-inline-start: 2px solid var(--sa-primary);
+  padding-inline-start: var(--sa-space-4);
+  margin-block: var(--sa-space-4);
+}
+.lesson-toc li[data-nested='true'] {
+  margin-inline-start: var(--sa-space-3);
+}
+.lesson pre,
+.lesson-scroll,
+.lesson .katex-display {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.lesson pre {
+  background: var(--sa-raised);
+  padding: var(--sa-space-3);
+}
+.lesson table {
+  border-collapse: collapse;
+}
+.lesson th,
+.lesson td {
+  border: 1px solid var(--sa-border);
+  padding: var(--sa-space-2);
+}
+.lesson-figure {
+  display: block;
+  margin-block: var(--sa-space-3);
+}
+.lesson-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.lesson-code button {
+  margin-inline-end: var(--sa-space-2);
+}

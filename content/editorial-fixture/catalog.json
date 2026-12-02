@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "version": "0.8.0",
+  "mode": "fixture",
+  "worlds": [
+    {
+      "id": "fixture-world",
+      "title": "Monde fictif",
+      "summary": "Monde de recette du catalogue.",
+      "prerequisites": []
+    },
+    {
+      "id": "fixture-world-next",
+      "title": "Monde fictif suivant",
+      "summary": "Monde de recette après la synthèse.",
+      "prerequisites": ["fixture-boss"]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "fixture-experiment-a",
+      "worldId": "fixture-world",
+      "title": "Expérience fictive A",
+      "summary": "Nœud initial de la recette.",
+      "prerequisites": [],
+      "tiers": {
+        "bronze": [
+          "Confirmer l’état fictif A.",
+          "Confirmer la présence du repère cyan."
+        ],
+        "silver": ["Confirmer le marqueur fictif Argent."],
+        "gold": ["Confirmer le marqueur fictif Or."]
+      },
+      "workshop": {
+        "demo": "orbit-preview",
+        "tabs": {
+          "mission": [
+            {
+              "kind": "text",
+              "title": "Brief fictif",
+              "body": "Vérifie que le panneau de mission et les objectifs sont visibles."
+            },
+            {
+              "kind": "observation",
+              "title": "État de référence",
+              "body": "Le signal de recette A est affiché."
+            }
+          ],
+          "cours": [
+            {
+              "kind": "text",
+              "title": "Bloc de lecture fictif",
+              "body": "Ce texte vérifie le rendu de l’onglet Cours."
+            },
+            {
+              "kind": "question",
+              "title": "Question de recette",
+              "body": "Les objectifs sont-ils toujours visibles dans le panneau latéral ?"
+            }
+          ],
+          "simulation": [
+            {
+              "kind": "observation",
+              "title": "Signal de recette",
+              "body": "Le repère cyan identifie le signal fictif A."
+            }
+          ],
+          "defis": [
+            {
+              "kind": "question",
+              "title": "Défi fictif",
+              "body": "Peux-tu retrouver le signal de recette en passant d’un onglet à l’autre ?"
+            }
+          ]
+        },
+        "hints": [
+          "Repère le signal cyan dans l’onglet Simulation.",
+          "Vérifie le libellé de l’objectif dans le journal de mission."
+        ]
+      }
+    },
+    {
+      "id": "fixture-experiment-b",
+      "worldId": "fixture-world",
+      "title": "Expérience fictive B",
+      "summary": "Nœud dépendant de l’expérience fictive A.",
+      "prerequisites": ["fixture-experiment-a"],
+      "tiers": {
+        "bronze": ["Confirmer l’état fictif B."],
+        "silver": ["Confirmer l’état facultatif fictif."]
+      }
+    },
+    {
+      "id": "fixture-experiment-next",
+      "worldId": "fixture-world-next",
+      "title": "Expérience fictive suivante",
+      "summary": "Nœud de recette intermonde.",
+      "prerequisites": [],
+      "tiers": {
+        "bronze": ["Confirmer l’état fictif suivant."]
+      }
+    },
+    {
+      "id": "fixture-editorial-announced",
+      "worldId": "fixture-world",
+      "title": "Cours fictif annoncé",
+      "summary": "Recette de publication.",
+      "prerequisites": [],
+      "tiers": {
+        "bronze": ["Critère fictif."]
+      }
+    }
+  ],
+  "bosses": [
+    {
+      "id": "fixture-boss",
+      "worldId": "fixture-world",
+      "title": "Boss fictif",
+      "summary": "Nœud de recette après les deux expériences.",
+      "prerequisites": ["fixture-experiment-a", "fixture-experiment-b"],
+      "objectives": ["Confirmer la fin du parcours fictif."]
+    },
+    {
+      "id": "fixture-boss-next",
+      "worldId": "fixture-world-next",
+      "title": "Boss fictif suivant",
+      "summary": "Synthèse de recette du second monde.",
+      "prerequisites": ["fixture-experiment-next"],
+      "objectives": ["Confirmer le marqueur fictif suivant."]
+    }
+  ],
+  "quests": [
+    {
+      "id": "fixture-quest",
+      "worldId": "fixture-world",
+      "title": "Quête fictive",
+      "summary": "Branche facultative de recette.",
+      "prerequisites": ["fixture-experiment-a"],
+      "objectives": ["Confirmer l’état facultatif de recette."]
+    },
+    {
+      "id": "fixture-quest-b",
+      "worldId": "fixture-world",
+      "title": "Quête fictive B",
+      "summary": "Branche facultative pour tester le plafond.",
+      "prerequisites": ["fixture-experiment-a"],
+      "objectives": ["Confirmer le second marqueur facultatif."]
+    }
+  ],
+  "questXpCap": 60,
+  "achievements": [
+    {
+      "id": "fixture-first-bronze",
+      "title": "Premier Bronze fictif",
+      "description": "Obtenir une médaille Bronze.",
+      "rule": {
+        "event": "bronze"
+      }
+    },
+    {
+      "id": "fixture-first-boss",
+      "title": "Première synthèse fictive",
+      "description": "Valider un boss.",
+      "rule": {
+        "event": "boss"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "fixture-synthesis",
+      "title": "Synthèse de recette",
+      "description": "Valider le boss fictif du premier monde.",
+      "rule": {
+        "event": "boss",
+        "nodeId": "fixture-boss"
+      }
+    },
+    {
+      "id": "fixture-detail",
+      "title": "Approfondissement de recette",
+      "description": "Obtenir l’Argent de l’expérience fictive A.",
+      "rule": {
+        "event": "silver",
+        "nodeId": "fixture-experiment-a"
+      }
+    }
+  ]
+}

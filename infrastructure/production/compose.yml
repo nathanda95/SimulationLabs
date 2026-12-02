@@ -21,7 +21,8 @@ x-api: &api
     AUTH_COOKIE_SECURE: '${AUTH_COOKIE_SECURE:-true}'
     CATALOG_MODE: '${CATALOG_MODE:-production}'
     ALLOW_FIXTURE_ON_HTTPS: '${ALLOW_FIXTURE_ON_HTTPS:-false}'
-    CATALOG_PATH: /workspace/catalog.json
+    CATALOG_PATH: '${CONTENT_CATALOG_PATH:-/workspace/catalog.json}'
+    EDITORIAL_ROOT: '${EDITORIAL_ROOT:-}'
   networks: [database]
 
 services:
@@ -67,6 +68,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - '${EDITORIAL_STORAGE:-editorial}:/var/lib/simulation-labs/content:ro'
       - '${SIMULATION_STORAGE:-simulations}:/var/lib/simulation-labs/simulations:ro'
     environment:
       <<: *api-environment
@@ -115,3 +117,4 @@ networks:
 volumes:
   postgres-data:
   simulations:
+  editorial:

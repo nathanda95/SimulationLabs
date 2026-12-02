@@ -89,3 +89,11 @@ Activer les timers seulement après validation du déploiement isolé et accord 
 sudo systemctl enable --now simulationlabs-deploy@platform.timer
 sudo systemctl enable --now simulationlabs-deploy@simulations.timer
 ```
+
+## Canal éditorial SA-020-A2
+
+Le workflow [Contenu pédagogique](../../.github/workflows/content.yml) valide la fixture et, dès sa remise, `content/pedagogical/` en mode production. Il contrôle les métadonnées et ressources avec le même chargeur que l’API et vérifie les associations aux manifestes de projets. Une modification limitée à ce dossier ne déclenche ni une construction plateforme ni une construction des simulations.
+
+Sur un push autorisé de `main`, la chaîne assemble une archive déterministe et publie un artefact OCI par SHA dans `ghcr.io/nathanda95/simulationlabs-content-releases`. Le package doit être initialisé en privé avec le tag de bootstrap et autoriser GitHub Actions avant la première publication. La visibilité est vérifiée avant publication. Les textes en cours de rédaction restent hors Git public. Le workflow ne publie pas la fixture.
+
+La consommation serveur est sortante, **sur digest approuvé**. Elle utilise l’image API active et le même verrou que la promotion plateforme. Un catalogue incompatible est refusé avec les binaires actifs ; livrer d’abord une release plateforme compatible. Voir [activation éditoriale](PRODUCTION.md#activation-du-canal-éditorial).

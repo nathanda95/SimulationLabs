@@ -33,7 +33,11 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-017 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-018 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-019 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-020 | pending | — |
+| SA-020 | pending | Intégration du catalogue officiel à venir |
+| SA-020-A | ready_for_review | Contrat, audit, transition et gabarits vérifiés |
+| SA-020-A2 | ready_for_review | Recette locale réussie, canal hébergé à vérifier après autorisation |
+| SA-020-B | pending | Rédaction par le Product Owner avec un assistant dédié |
+| SA-020-C | pending | Intégration après livraison du catalogue officiel |
 | SA-021 | pending | — |
 | SA-022 | pending | — |
 | SA-023 | pending | — |
@@ -346,3 +350,16 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : formatage, lint, typecheck, 61 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. Les preuves dupliquées et hors périmètre, la date réelle des médailles, le refus anonyme, l’isolation des comptes et la stabilité du registre après consultation ont été vérifiés. Capture `salle-des-trophees.png` dans les résultats Playwright.
 - **État** : `ready_for_review`, en attente de validation.
 - **Validation** : SA-019 accepté par le Product Owner après recette locale.
+
+### SA-020-A — 2 décembre 2026
+
+- **Livraison** : contrat actuel et format éditorial proposé, guide de rédaction, capacités, plan de migration et gabarits fictifs dans `docs/content/`. Le ticket parent sépare désormais l’analyse (A), la rédaction par le Product Owner (B) et l’intégration (C).
+- **Vérifications** : formatage, lint, typecheck, 61 tests Vitest, build, `pnpm simulation:validate --demo` et `git diff --check` réussis. Vérification avec le schéma réel : le catalogue documentaire est accepté en mode fixture, rejeté en production et ses fragments correspondent au document assemblé.
+- **État** : SA-020-A prêt pour revue. SA-020 reste ouvert. La recette d’import de données et de migration appartient à SA-020-C après livraison du catalogue officiel. Aucun changement de code, de données ou de déploiement.
+
+### SA-020-A2 — 2 décembre 2026
+
+- **Livraison** : contrat éditorial Zod et schémas JSON d’aide à la rédaction, chargeur et contrôles d’accès Fastify, rendu Markdown scientifique dans l’atelier, fixture isolée, workflow éditorial OCI et installateur serveur avec retour arrière. Documentation et gabarits dans `docs/content/`.
+- **Recette locale** : `EDITORIAL_RECETTE=1 CATALOG_PATH=/workspace/content/editorial-fixture/catalog.json EDITORIAL_ROOT=/workspace/content/editorial-fixture pnpm test:e2e editorial.e2e.ts`. Chromium vérifie sommaire, tableau, deux formules, image, coloration C++, copie, largeur de 390 px, états éditoriaux et protection des routes directes. Captures bureau et mobile dans `test-results/`. Le scénario historique `pnpm test:e2e campaign-loop.e2e.ts` réussit avec la fixture historique.
+- **Qualité** : formatage, lint, typecheck, 64 tests Vitest, build, 6 tests PostgreSQL par recette Docker, 2 scénarios Chromium distincts, 14 tests Python de production, manifeste Raylib, assemblage/extraction/revalidation locale de l’archive et `git diff --check` réussis. L’installateur est vérifié localement avec un candidat simulé indisponible et rétablissement du pointeur précédent.
+- **Limites** : GitHub Actions et GHCR hébergés, package privé, activation initiale et santé sur Ubuntu à vérifier au basculement autorisé. La récupération sortante est déclenchée par digest approuvé. Le lancement WASM dans l’atelier reste SA-026. Le catalogue et les données de production restent en place. SA-020-A2 en revue avant SA-020-B.

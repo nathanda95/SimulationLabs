@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import type { EditorialContent } from '../content/editorial.ts';
 import { registerTrophies } from './trophies.ts';
 import { registerDashboard } from '../dashboard/routes.ts';
 import {
@@ -29,7 +31,39 @@ export function registerProgression(
   catalog: Catalog,
   requireUser: preHandlerAsyncHookHandler,
   requireOrigin: preHandlerAsyncHookHandler,
+  editorial?: EditorialContent,
 ) {
+  const unpublished = (id: string) => {
+    const status = editorial?.get(id)?.status;
+    return status !== undefined && status !== 'published';
+  };
+
+  app.get(
+    '/api/lab/:nodeId/illustrations/:assetId',
+    { preHandler: requireUser },
+    async (request, reply) => {
+      const params = paramsSchema
+        .extend({ assetId: catalogIdSchema })
+        .safeParse(request.params);
+      if (!params.success || unpublished(params.data.nodeId))
+        return reply.code(404).send();
+      const entry = editorial?.get(params.data.nodeId);
+      const asset = entry?.assets.get(params.data.assetId);
+      if (
+        !asset ||
+        (await readProgress(request.sessionUser!.id)).find(
+          ({ nodeId }) => nodeId === params.data.nodeId,
+        )?.status === 'locked'
+      )
+        return reply.code(404).send();
+      return reply
+        .type(asset.mime)
+        .header('X-Content-Type-Options', 'nosniff')
+        .header('Cache-Control', 'private, no-store')
+        .send(await readFile(asset.file));
+    },
+  );
+
   async function readProgress(userId: string) {
     return db.transaction(
       async (tx) => {
@@ -53,16 +87,22 @@ export function registerProgression(
   app.get('/api/campaign', async () => ({
     ...catalog,
     experiments: publicExperiments,
+    publication: Object.fromEntries(
+      Array.from(editorial ?? [], ([id, entry]) => [id, entry.status]),
+    ),
   }));
 
   app.get(
     '/api/lab/:nodeId',
     { preHandler: requireUser },
     async (request, reply) => {
+      reply.header('Cache-Control', 'private, no-store');
       const params = paramsSchema.safeParse(request.params);
       if (!params.success)
         return reply.code(400).send({ error: 'Identifiant invalide.' });
       const { nodeId } = params.data;
+      if (unpublished(nodeId))
+        return reply.code(409).send({ error: 'Cours indisponible.' });
       const activity = [
         ...catalog.experiments,
         ...catalog.bosses,
@@ -83,6 +123,7 @@ export function registerProgression(
             return reply.code(409).send({ error: 'Prérequis incomplets.' });
           const details: WorkshopDetails = {
             status: node.status,
+            lesson: editorial?.get(nodeId)?.lesson,
             objectives:
               'tiers' in activity ? activity.tiers.bronze : activity.objectives,
             content: 'workshop' in activity ? activity.workshop : undefined,
@@ -147,6 +188,8 @@ export function registerProgression(
         return reply
           .code(409)
           .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
+      if (unpublished(experiment.id))
+        return reply.code(409).send({ error: 'Cours indisponible.' });
       const { tier } = params.data;
       const criteria = experiment.tiers[tier];
       if (!criteria)
@@ -304,6 +347,8 @@ export function registerProgression(
       if (!params.success)
         return reply.code(400).send({ error: 'Identifiant invalide.' });
       const { nodeId } = params.data;
+      if (unpublished(nodeId))
+        return reply.code(409).send({ error: 'Cours indisponible.' });
       const userId = request.sessionUser!.id;
       const node = (await readProgress(userId)).find(
         (candidate) => candidate.nodeId === nodeId,

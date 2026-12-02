@@ -1,0 +1,9 @@
+{
+  "id": "fixture-guide-skill",
+  "title": "Compétence fictive",
+  "description": "Preuve fictive de synthèse.",
+  "rule": {
+    "event": "boss",
+    "nodeId": "fixture-guide-boss"
+  }
+}

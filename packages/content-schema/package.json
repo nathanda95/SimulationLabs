@@ -12,6 +12,11 @@
       "types": "./src/simulation.ts",
       "development": "./src/simulation.ts",
       "default": "./dist/simulation.js"
+    },
+    "./editorial": {
+      "types": "./src/editorial.ts",
+      "development": "./src/editorial.ts",
+      "default": "./dist/editorial.js"
     }
   },
   "scripts": {

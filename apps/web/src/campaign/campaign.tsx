@@ -7,6 +7,7 @@ import { CampaignGraph } from './graph';
 import { catalogActivities, requirementMet, statusLabels } from './model';
 import type {
   Activity,
+  CampaignCatalog,
   DisplayStatus,
   MapNode,
   ProgressResponse,
@@ -21,7 +22,7 @@ const nav = [
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
 ];
-type Data = { catalog: Catalog; progress: ProgressResponse | null };
+type Data = { catalog: CampaignCatalog; progress: ProgressResponse | null };
 type LoadState = { data: Data } | { error: string } | null;
 const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 
@@ -38,7 +39,7 @@ async function loadCampaign(signal: AbortSignal): Promise<Data> {
       'Campagne indisponible. Vérifie que le serveur est démarré.',
     );
   }
-  const catalog: Catalog = await catalogResponse.json();
+  const catalog: CampaignCatalog = await catalogResponse.json();
   const progress: ProgressResponse | null = progressResponse.ok
     ? await progressResponse.json()
     : null;
@@ -85,12 +86,14 @@ function WorldDetail({
   activities,
   statuses,
   labels,
+  publication,
   onReload,
 }: {
   world: Catalog['worlds'][number];
   activities: Activity[];
   statuses: ReadonlyMap<string, DisplayStatus>;
   labels: ReadonlyMap<string, string>;
+  publication: NonNullable<CampaignCatalog['publication']>;
   onReload: () => void;
 }) {
   const [selectedId, setSelectedId] = useState(
@@ -104,6 +107,12 @@ function WorldDetail({
   const status = selected
     ? (statuses.get(selected.id) ?? 'unknown')
     : 'unknown';
+  const publicationLabel = (id: string) =>
+    publication[id] === 'archived'
+      ? 'Archivée'
+      : publication[id] && publication[id] !== 'published'
+        ? 'À venir'
+        : undefined;
   const worldStatus = statuses.get(world.id);
   const nodes: MapNode[] = activities.map(
     ({ id, title, kind, prerequisites }, index) => ({
@@ -112,6 +121,7 @@ function WorldDetail({
       kind,
       prerequisites,
       number: ordinal(index),
+      publicationLabel: publicationLabel(id),
       status: statuses.get(id) ?? 'unknown',
     }),
   );
@@ -181,7 +191,8 @@ function WorldDetail({
               <h2 id="campaign-selection">{selected.title}</h2>
               <p>{selected.summary}</p>
               <p data-status={status} className="campaign-inspector-state">
-                <span aria-hidden="true">●</span> {statusLabels[status]}
+                <span aria-hidden="true">●</span>{' '}
+                {publicationLabel(selected.id) ?? statusLabels[status]}
               </p>
               <h3>Prérequis</h3>
               <PrerequisiteList
@@ -206,7 +217,12 @@ function WorldDetail({
               )}
               <Button
                 variant="primary"
-                disabled={busy || status === 'locked' || status === 'unknown'}
+                disabled={
+                  busy ||
+                  status === 'locked' ||
+                  status === 'unknown' ||
+                  Boolean(publicationLabel(selected.id))
+                }
                 onClick={() => void openActivity(selected.id)}
               >
                 {busy ? 'Ouverture…' : 'Ouvrir l’atelier'}
@@ -402,6 +418,7 @@ function LoadedCampaign({
         )}
         statuses={statuses}
         labels={labels}
+        publication={catalog.publication ?? {}}
         onReload={onReload}
       />
     );

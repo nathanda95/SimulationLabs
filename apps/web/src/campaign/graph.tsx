@@ -11,7 +11,7 @@ function NodeLabel({ node }: { node: MapNode }) {
         {node.kind === 'boss' ? '⬡' : node.kind === 'quest' ? '✧' : node.number}
       </span>
       <span className="campaign-node-title">{node.title}</span>
-      <small>{statusLabels[node.status]}</small>
+      <small>{node.publicationLabel ?? statusLabels[node.status]}</small>
     </>
   );
 }

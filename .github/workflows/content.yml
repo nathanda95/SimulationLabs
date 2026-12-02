@@ -1,0 +1,65 @@
+name: Contenu pédagogique
+on:
+  push:
+    paths:
+      [
+        'content/pedagogical/**',
+        '.github/workflows/content.yml',
+        'packages/content-schema/**',
+        'apps/api/src/content/**',
+      ]
+  pull_request:
+    paths:
+      [
+        'content/pedagogical/**',
+        '.github/workflows/content.yml',
+        'packages/content-schema/**',
+        'apps/api/src/content/**',
+      ]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Valider les fichiers éditoriaux
+        run: |
+          node --conditions=development --experimental-strip-types apps/api/src/commands/check-editorial.ts content/editorial-fixture fixture
+          if test -d content/pedagogical; then
+            node --conditions=development --experimental-strip-types apps/api/src/commands/check-editorial.ts content/pedagogical production
+            pnpm simulation:validate --catalog content/pedagogical/catalog.json
+          fi
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nathanda95/SimulationLabs'
+        with:
+          version: 1.3.0
+      - name: Publier le contenu officiel privé
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nathanda95/SimulationLabs'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -d content/pedagogical || exit 0
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          python3 infrastructure/production/private-registry.py simulationlabs-content-releases
+          tar --sort=name --mtime=@0 --owner=0 --group=0 -C content/pedagogical -cf - . | gzip -n > "$RUNNER_TEMP/content.tar.gz"
+          cd "$RUNNER_TEMP"
+          ref="ghcr.io/nathanda95/simulationlabs-content-releases:$GITHUB_SHA"
+          if ! oras resolve "$ref"; then
+            oras push "$ref" --artifact-type application/vnd.simulationlabs.content.v1 content.tar.gz:application/gzip
+          fi
+          oras resolve "$ref"

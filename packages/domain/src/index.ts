@@ -1,3 +1,4 @@
+import type { EditorialLesson } from '@simulation-academy/content-schema/editorial';
 import type {
   Catalog,
   MedalTier,
@@ -91,6 +92,7 @@ export type WorkshopDetails = {
   status: Exclude<NodeStatus, 'locked'>;
   objectives: string[];
   content?: WorkshopContent;
+  lesson?: EditorialLesson;
   medals?: WorkshopMedal[];
   boss?: { catalogVersion: string };
   quest?: { catalogVersion: string };

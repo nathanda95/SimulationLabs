@@ -1,0 +1,13 @@
+{
+  "experienceId": "fixture-editorial-announced",
+  "difficulty": "introductory",
+  "publication": {
+    "status": "announced"
+  },
+  "learningObjectives": [],
+  "steps": [],
+  "optionalChallenges": [],
+  "skillIds": [],
+  "resources": [],
+  "simulations": []
+}

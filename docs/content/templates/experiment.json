@@ -1,0 +1,39 @@
+{
+  "id": "fixture-guide-experiment",
+  "title": "Expérience fictive de documentation",
+  "summary": "Exemple fictif de structure.",
+  "prerequisites": [],
+  "worldId": "fixture-guide-world",
+  "estimatedMinutes": 20,
+  "tiers": {
+    "bronze": [
+      "Critère Bronze fictif."
+    ],
+    "silver": [
+      "Critère Argent fictif."
+    ],
+    "gold": [
+      "Critère Or fictif."
+    ]
+  },
+  "medalXp": {
+    "bronze": 100,
+    "silver": 50,
+    "gold": 30
+  },
+  "workshop": {
+    "tabs": {
+      "cours": [
+        {
+          "kind": "text",
+          "title": "Section fictive",
+          "body": "Emplacement de rédaction."
+        }
+      ]
+    },
+    "hints": [
+      "Premier indice fictif.",
+      "Deuxième indice fictif."
+    ]
+  }
+}

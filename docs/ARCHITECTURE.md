@@ -105,3 +105,9 @@ Les actions sensibles ont des contrôles d'appartenance (`user_id`) et des sché
 ## Stratégie de livraison
 
 Les tickets DEP apportent composition de production, compilation, stockage, protections et exploitation. Les tickets SA apportent les usages de l’atelier, du musée et de GitHub. Les contrats HTTP et le modèle de données qui suivent le MVP restent indicatifs dans les sections métier ci-dessus. Voir [l’ordre de réalisation](ROADMAP.md) et [les conditions de mise en ligne](ACCEPTANCE.md).
+
+## Canal éditorial des cours
+
+Le catalogue structurel v1 reste autonome. Le serveur lit les métadonnées, Markdown et références d’assets à partir d’une racine éditoriale optionnelle. L’API présente les états sans exposer les brouillons et contrôle lecture, démarrage et validation. L’atelier charge le rendu Markdown à la demande. Les preuves, les médailles et les récompenses restent dans le registre métier.
+
+Les artefacts éditoriaux sont promus séparément des images et des bundles WASM. Le même validateur précontrôle les contenus avec le binaire actuellement en production. Voir le [contrat](content/CONTENT_CONTRACT.md) et le [canal CI/CD](deployment/CI_CD.md#canal-éditorial-sa-020-a2).

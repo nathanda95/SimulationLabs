@@ -139,3 +139,9 @@ describe('Matrice de compilation', () => {
     }
   });
 });
+
+it('un cours officiel ne reconstruit ni la plateforme ni les simulations', () => {
+  const editorialChange = ['content/pedagogical/experiences/demo/course.md'];
+  expect(affectsPlatform(editorialChange)).toBe(false);
+  expect(affectsSimulations(editorialChange)).toBe(false);
+});

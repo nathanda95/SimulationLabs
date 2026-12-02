@@ -17,7 +17,7 @@ DIGEST = r"sha256:[a-f0-9]{64}"
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 SHA = r"[a-f0-9]{40}"
 FILES = Path(__file__).resolve().parent
-RESERVED = {"api", "web", "platform-releases", "simulations-releases"}
+RESERVED = {"api", "web", "platform-releases", "simulations-releases", "content-releases"}
 
 
 def capture(*command):

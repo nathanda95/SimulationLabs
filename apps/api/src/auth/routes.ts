@@ -1,3 +1,4 @@
+import type { EditorialContent } from '../content/editorial.ts';
 import { registerSimulations } from '../simulations/routes.ts';
 import { registerMuseum } from '../museum/routes.ts';
 import { registerNotes } from '../notes/routes.ts';
@@ -35,6 +36,7 @@ export function registerAuth(
     origin: string;
     secureCookies: boolean;
     catalog?: Catalog;
+    editorial?: EditorialContent;
     simulations?: { root: string; assetsOrigin: string };
   },
 ) {
@@ -177,6 +179,7 @@ export function registerAuth(
         options.catalog,
         requireUser,
         requireOrigin,
+        options.editorial,
       );
 
     routes.get(

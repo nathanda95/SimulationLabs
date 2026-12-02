@@ -44,7 +44,11 @@ jobs:
           if [[ -n "$BEFORE" ]]; then args+=(--before "$BEFORE"); fi
           if [[ "$EVENT" == pull_request ]]; then args+=(--pr); fi
           if [[ "$EVENT" == workflow_dispatch ]]; then args+=(--project "$REQUESTED"); fi
-          if [[ -f content/catalog.production.json ]]; then args+=(--catalog content/catalog.production.json); fi
+          if [[ -f content/pedagogical/catalog.json ]]; then
+            args+=(--catalog content/pedagogical/catalog.json)
+          elif [[ -f content/catalog.production.json ]]; then
+            args+=(--catalog content/catalog.production.json)
+          fi
           node --experimental-strip-types tooling/simulation/plan.mjs "${args[@]}"
 
   build:

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { JournalPanel } from '../journal/journal';
 import { MedalChecklist } from './medal-checklist';
 import { OrbitSimulation } from './orbit-simulation';
@@ -7,6 +8,10 @@ import type { WorkshopDetails } from '@simulation-academy/domain';
 import { Badge, Button, Card } from '@simulation-academy/ui';
 import { statusLabels } from '../campaign/model';
 import './workshop.css';
+
+const Lesson = lazy(async () => ({
+  default: (await import('./lesson')).Lesson,
+}));
 
 const tabs = [
   { id: 'mission', label: 'Mission' },
@@ -59,7 +64,11 @@ export function Workshop({
         setState({ error: 'Ta session a expiré.', retry: false });
       } else if (response.status === 409) {
         setState({
-          error: 'Termine les prérequis pour ouvrir cet atelier.',
+          error:
+            (await response.json().catch(() => ({}))).error ===
+            'Cours indisponible.'
+              ? 'Cet atelier est fermé à la consultation.'
+              : 'Termine les prérequis pour ouvrir cet atelier.',
           retry: false,
         });
       } else if (!response.ok) {
@@ -219,7 +228,15 @@ function WorkshopContent({
                     details.content?.demo === 'orbit-preview' && (
                       <OrbitSimulation />
                     )}
-                  {id === 'carnet' && details.bronze ? (
+                  {id === 'cours' && details.lesson ? (
+                    active === id && (
+                      <Suspense
+                        fallback={<p role="status">Chargement du cours…</p>}
+                      >
+                        <Lesson lesson={details.lesson} />
+                      </Suspense>
+                    )
+                  ) : id === 'carnet' && details.bronze ? (
                     active === id && <JournalPanel experimentId={nodeId} />
                   ) : blocks.length === 0 ? (
                     <p>Aucun bloc disponible dans cet onglet.</p>
@@ -279,7 +296,16 @@ function WorkshopContent({
               <>
                 <ol className="workshop-hints" aria-live="polite">
                   {hints.slice(0, revealed).map((hint, index) => (
-                    <li key={index}>{hint}</li>
+                    <li key={index}>
+                      {details.lesson ? (
+                        <details open>
+                          <summary>Indice {index + 1}</summary>
+                          <p>{hint}</p>
+                        </details>
+                      ) : (
+                        hint
+                      )}
+                    </li>
                   ))}
                 </ol>
                 <Button

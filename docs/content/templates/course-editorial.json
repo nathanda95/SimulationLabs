@@ -1,0 +1,12 @@
+{
+  "experienceId": "fixture-guide-experiment",
+  "difficulty": "introductory",
+  "publication": { "status": "draft" },
+  "learningObjectives": ["Objectif fictif à remplacer."],
+  "coursePath": "course.md",
+  "steps": [],
+  "optionalChallenges": [],
+  "skillIds": ["fixture-guide-skill"],
+  "resources": [],
+  "simulations": []
+}

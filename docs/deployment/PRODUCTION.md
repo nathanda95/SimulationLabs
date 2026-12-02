@@ -82,3 +82,23 @@ SIMULATION_ASSET_ORIGIN=https://simulations.nathanda95.fr
 ```
 
 Renseigner `CATALOG_FILE` avec le chemin absolu lisible du manifeste versionné `content/campaign.json`. Le catalogue officiel reste requis par défaut. Lors de sa livraison, basculer `CATALOG_MODE=production`, remettre `ALLOW_FIXTURE_ON_HTTPS=false` et appliquer la procédure de migration de catalogue adaptée. Suivre la [supervision](MONITORING.md) et le [déploiement](CI_CD.md) pour le service et ses timers.
+
+## Activation du canal éditorial
+
+À réaliser lors de SA-020-C sur un clone et avec sauvegarde. Le catalogue actuellement en service reste la source tant que les variables suivantes ne sont pas configurées.
+
+- `EDITORIAL_STORAGE` : chemin absolu hôte du stockage des versions. Réserver son écriture à l’opérateur. Le répertoire est monté en lecture seule dans l’API.
+- `EDITORIAL_ROOT=/var/lib/simulation-labs/content/active`
+- `CONTENT_CATALOG_PATH=/var/lib/simulation-labs/content/active/catalog.json`
+- `CATALOG_MODE=production`, `ALLOW_FIXTURE_ON_HTTPS=false`.
+
+Le premier basculement exige une version de repli vérifiée, un répertoire `sha256-<digest>` et un lien relatif `active` vers cette version. Il fait partie de la migration SA-020-C. Pour une promotion ultérieure, authentifier ORAS avec le jeton de lecture déjà autorisé pour le nouveau package, puis lancer sur Ubuntu :
+
+```bash
+python3 infrastructure/production/deploy-content.py \
+  --project "$COMPOSE_PROJECT" --env-file "$COMPOSE_ENV_FILE" \
+  --state-dir "$DEPLOY_STATE_DIR" --editorial-storage "$EDITORIAL_STORAGE" \
+  --digest "$CONTENT_DIGEST"
+```
+
+Le script extrait dans une zone temporaire, refuse traversées, doublons et fichiers spéciaux, puis prévalide avec l’image active. Il remplace atomiquement le lien, recrée seulement l’API et attend ses contrôles HTTP et SQL. Un échec restaure la version précédente. Une interruption détectée est réconciliée au prochain lancement avant de considérer un nouveau candidat. Les versions précédentes sont conservées. Cloudflare Access et la configuration de l’origine Web restent en place.

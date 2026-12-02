@@ -1,0 +1,9 @@
+{
+  "id": "fixture-guide-achievement",
+  "title": "Succès fictif",
+  "description": "Preuve fictive de recette.",
+  "rule": {
+    "event": "bronze",
+    "nodeId": "fixture-guide-experiment"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "experienceId": "fixture-experiment-a",
+  "difficulty": "introductory",
+  "publication": {
+    "status": "published"
+  },
+  "learningObjectives": ["Vérifier le rendu du gabarit fictif."],
+  "steps": [
+    {
+      "id": "step-one",
+      "title": "Étape fictive",
+      "path": "step.md"
+    }
+  ],
+  "optionalChallenges": [
+    {
+      "id": "challenge-one",
+      "title": "Défi fictif",
+      "path": "challenge.md"
+    }
+  ],
+  "skillIds": [],
+  "resources": [
+    {
+      "id": "figure-one",
+      "title": "Repère fictif",
+      "kind": "illustration",
+      "path": "figure.png",
+      "alt": "Repère de recette"
+    }
+  ],
+  "simulations": [
+    {
+      "projectId": "fixture-experiment-a",
+      "preparation": "planned"
+    }
+  ],
+  "coursePath": "course.md",
+  "briefPath": "brief.md"
+}

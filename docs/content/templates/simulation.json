@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "demo-raylib",
+  "worldId": "demo-technique",
+  "name": "Démonstration technique Raylib",
+  "language": "cpp",
+  "framework": "raylib",
+  "status": "draft",
+  "build": {
+    "system": "cmake",
+    "sourceDir": ".",
+    "target": "simulation",
+    "native": true,
+    "web": true,
+    "outputDir": "dist/web",
+    "entrypoint": "index.html"
+  },
+  "assets": ["assets"],
+  "sharedDependencies": []
+}
