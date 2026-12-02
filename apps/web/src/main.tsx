@@ -54,6 +54,8 @@ const page =
     <JournalPage />
   ) : path === '/museum' || itemRoute ? (
     <MuseumPage itemId={itemRoute?.[1]} />
+  ) : path === '/quests' ? (
+    <CampaignPage quests />
   ) : path === '/campaign' || worldRoute || labRoute ? (
     <CampaignPage worldId={worldRoute?.[1]} labId={labRoute?.[1]} />
   ) : (

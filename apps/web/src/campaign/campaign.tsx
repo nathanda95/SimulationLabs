@@ -15,7 +15,8 @@ import './campaign.css';
 
 const nav = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
-  { href: '/campaign', label: 'Campagne', symbol: '◎', current: true },
+  { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
@@ -222,9 +223,11 @@ function WorldDetail({
 export function CampaignPage({
   worldId,
   labId,
+  quests = false,
 }: {
   worldId?: string;
   labId?: string;
+  quests?: boolean;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [load, setLoad] = useState<LoadState>(null);
@@ -250,11 +253,18 @@ export function CampaignPage({
   }, [attempt]);
 
   return (
-    <AppShell brandHref="/" navigation={nav}>
+    <AppShell
+      brandHref="/"
+      navigation={nav.map((item) => ({
+        ...item,
+        current: item.href === (quests ? '/quests' : '/campaign'),
+      }))}
+    >
       <div className="campaign-page">
         <header className="campaign-top">
           <span className="sa-eyebrow">
-            Centre de recherche / {labId ? 'Atelier' : 'Campagne'}
+            Centre de recherche /{' '}
+            {labId ? 'Atelier' : quests ? 'Quêtes' : 'Campagne'}
           </span>
           {load && 'data' in load && load.data.catalog.mode === 'fixture' && (
             <Badge tone="discovery">Catalogue fictif</Badge>
@@ -275,6 +285,7 @@ export function CampaignPage({
               {...load.data}
               worldId={worldId}
               labId={labId}
+              quests={quests}
               onReload={reload}
             />
           </>
@@ -289,8 +300,14 @@ function LoadedCampaign({
   progress,
   worldId,
   labId,
+  quests,
   onReload,
-}: Data & { worldId?: string; labId?: string; onReload: () => void }) {
+}: Data & {
+  worldId?: string;
+  labId?: string;
+  quests: boolean;
+  onReload: () => void;
+}) {
   const activities = catalogActivities(catalog);
   const worlds = new Map(catalog.worlds.map((world) => [world.id, world]));
   const statuses = new Map<string, DisplayStatus>(
@@ -302,6 +319,50 @@ function LoadedCampaign({
   const bossWorlds = new Map(
     catalog.bosses.map(({ id, worldId }) => [id, worldId]),
   );
+
+  if (quests) {
+    return (
+      <>
+        <h1>Quêtes secondaires</h1>
+        {catalog.questXpCap !== undefined && (
+          <p>Plafond cumulé : {catalog.questXpCap} XP de quête.</p>
+        )}
+        {catalog.quests.length === 0 && (
+          <p>Aucune quête disponible dans ce catalogue.</p>
+        )}
+        {catalog.quests.map((quest) => {
+          const status = statuses.get(quest.id) ?? 'unknown';
+          return (
+            <Card key={quest.id}>
+              <h2>{quest.title}</h2>
+              <p>
+                {worlds.get(quest.worldId)?.title} · {quest.summary}
+              </p>
+              <Badge
+                tone={
+                  status === 'completed'
+                    ? 'success'
+                    : status === 'locked'
+                      ? 'locked'
+                      : 'discovery'
+                }
+              >
+                {statusLabels[status]}
+              </Badge>
+              <PrerequisiteList
+                ids={quest.prerequisites}
+                labels={labels}
+                statuses={statuses}
+              />
+              {status !== 'unknown' && status !== 'locked' && (
+                <a href={`/lab/${quest.id}`}>Ouvrir la quête</a>
+              )}
+            </Card>
+          );
+        })}
+      </>
+    );
+  }
 
   if (labId) {
     const activity = activities.find(({ id }) => id === labId);

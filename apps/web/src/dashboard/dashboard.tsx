@@ -166,7 +166,8 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
         </Card>
         <Card>
           <h2>Quête facultative</h2>
-          <p>Pas de quête courte proposée pour le moment.</p>
+          <p>Les quêtes sont facultatives.</p>
+          <a href="/quests">Voir les quêtes →</a>
         </Card>
       </div>
       <Card className="dashboard-recent">

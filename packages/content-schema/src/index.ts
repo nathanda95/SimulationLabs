@@ -68,7 +68,14 @@ const documentSchema = z.strictObject({
       }),
     )
     .min(1),
-  quests: z.array(z.strictObject({ ...activity, objectives: objectiveList })),
+  questXpCap: z.number().int().min(0).max(100000).optional(),
+  quests: z.array(
+    z.strictObject({
+      ...activity,
+      objectives: objectiveList,
+      xp: z.number().int().min(0).max(100000).optional(),
+    }),
+  ),
 });
 
 export type Catalog = z.infer<typeof documentSchema>;

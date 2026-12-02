@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -127,6 +127,15 @@
       "summary": "Branche facultative de recette.",
       "prerequisites": ["fixture-experiment-a"],
       "objectives": ["Confirmer l’état facultatif de recette."]
+    },
+    {
+      "id": "fixture-quest-b",
+      "worldId": "fixture-world",
+      "title": "Quête fictive B",
+      "summary": "Branche facultative pour tester le plafond.",
+      "prerequisites": ["fixture-experiment-a"],
+      "objectives": ["Confirmer le second marqueur facultatif."]
     }
-  ]
+  ],
+  "questXpCap": 60
 }

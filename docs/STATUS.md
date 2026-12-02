@@ -31,7 +31,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-004 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-016 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-017 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-018 | pending | — |
+| SA-018 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-019 | pending | — |
 | SA-020 | pending | — |
 | SA-021 | pending | — |
@@ -327,3 +327,13 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : formatage, lint, typecheck, 59 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. PostgreSQL vérifie le verrouillage, la checklist incomplète, le déblocage avec les seuls Bronzes, deux validations concurrentes avec gains 0/250 XP et l’isolation des comptes. Chromium vérifie aussi la reprise après rechargement et l’accès à l’atelier du monde suivant. Capture `boss-synthese.png` dans les résultats Playwright.
 - **État** : `ready_for_review`, en attente de validation.
 - **Validation** : SA-017 accepté par le Product Owner après recette locale le 2 décembre 2026.
+
+### SA-018 — 2 décembre 2026
+
+- **Périmètre** : liste `/quests`, branches facultatives existantes dans la campagne et validation des critères en atelier. Les prérequis sont contrôlés par l’API ; ignorer toutes les quêtes laisse le parcours obligatoire accessible.
+- **Récompenses** : 40 XP par défaut, surcharge par quête via `xp` et plafond cumulé par compte via `questXpCap`. Le montant est calculé dans la transaction sous verrou du compte. Au plafond, la quête peut être terminée à 0 XP ; abaisser le plafond conserve les gains déjà inscrits. Le catalogue accepte l’absence de plafond explicite et l’absence de quêtes.
+- **Fichiers** : catalogue et contrat Zod, progression Fastify et registre PostgreSQL existant, atelier, page Quêtes et lien QG. Aucune migration. La fixture propose deux quêtes et fixe le plafond à 60 XP.
+- **Recette** : ouvrir `/quests` avec un compte neuf, vérifier les états verrouillés, puis valider le Bronze de A. Terminer les deux quêtes et vérifier respectivement +40 et +20 XP, puis leur état terminé après rechargement. Avec un autre compte, ignorer les quêtes et valider les Bronzes de A et B puis la synthèse du boss.
+- **Vérifications** : formatage, lint, typecheck, 60 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. PostgreSQL vérifie le refus avant prérequis, le plafond partagé sous concurrence (0/20/40 XP), les doublons et la persistance. Chromium vérifie la liste, la validation en atelier et la reprise après rechargement. Capture `quets-secondaires.png` dans les résultats Playwright.
+- **État** : `ready_for_review`, en attente de validation avant SA-019.
+- **Validation** : SA-018 accepté par le Product Owner après recette locale.

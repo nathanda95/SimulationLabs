@@ -212,6 +212,27 @@ test('boucle du compte A et isolation du compte B', async ({
     await expect(
       a.getByRole('button', { name: 'Valider le Bronze' }),
     ).toBeVisible();
+    await a.goto('/quests');
+    await expect(
+      a.getByRole('heading', { name: 'Quêtes secondaires' }),
+    ).toBeVisible();
+    await expect(a.getByText('Plafond cumulé : 60 XP de quête.')).toBeVisible();
+    await a.locator('a[href="/lab/fixture-quest"]').click();
+    await a
+      .getByRole('checkbox', {
+        name: 'Confirmer l’état facultatif de recette.',
+      })
+      .check();
+    await a.getByRole('button', { name: 'Valider la quête' }).click();
+    await expect(a.getByText('Quête terminée · +40 XP')).toBeVisible();
+    await a.reload();
+    await expect(a.getByText('Quête terminée', { exact: true })).toBeVisible();
+    await a.getByRole('link', { name: 'Retour aux quêtes' }).click();
+    await expect(a.getByText('Terminé', { exact: true })).toBeVisible();
+    await a.screenshot({
+      path: testInfo.outputPath('quets-secondaires.png'),
+      fullPage: true,
+    });
   } finally {
     await restored.close();
   }

@@ -653,6 +653,13 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
         .json<{ nodes: { nodeId: string; status: string }[] }>()
         .nodes.find((node) => node.nodeId === nodeId)?.status;
     };
+    const lockedQuest = await app.inject({
+      method: 'POST',
+      url: `/api/quests/${catalog.quests[0]!.id}/complete`,
+      headers: { origin, cookie: cookieB },
+      payload: { catalogVersion: catalog.version, checkedCriteria: [0] },
+    });
+    assert.equal(lockedQuest.statusCode, 409);
     assert.equal(await readBossProgress(boss.id), 'locked');
     assert.equal((await completeBoss()).statusCode, 409);
     assert.equal((await claim(cookieB)).statusCode, 200);
@@ -672,6 +679,30 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     assert.equal(await readBossProgress(boss.id), 'completed');
     assert.equal(await readBossProgress(nextWorld.id), 'available');
     assert.equal(await ownerB.totalXp(), 450);
+    const [quest, otherQuest] = catalog.quests;
+    const completeQuest = (nodeId: string, cookie = cookieB) =>
+      app.inject({
+        method: 'POST',
+        url: `/api/quests/${nodeId}/complete`,
+        headers: { origin, cookie },
+        payload: { catalogVersion: catalog.version, checkedCriteria: [0] },
+      });
+    assert.equal((await completeQuest('unknown-quest')).statusCode, 404);
+    const results = await Promise.all([
+      completeQuest(quest!.id),
+      completeQuest(quest!.id),
+      completeQuest(otherQuest!.id),
+    ]);
+    assert(results.every((response) => response.statusCode === 200));
+    assert.deepEqual(
+      results.map((response) => response.json().xpGained).sort((a, b) => a - b),
+      [0, 20, 40],
+    );
+    assert.equal(await ownerB.totalXp(), 510);
+    assert.equal(await readBossProgress(quest!.id), 'completed');
+    assert.equal(await readBossProgress(otherQuest!.id), 'completed');
+    assert.equal((await completeQuest(quest!.id)).json().xpGained, 0);
+
     assert.equal(await ownerA.totalXp(), 180);
   } finally {
     await app.close();

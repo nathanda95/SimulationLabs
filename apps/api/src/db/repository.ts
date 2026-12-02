@@ -90,7 +90,25 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .returning({ xp: rewardEvents.xpDelta });
       return event?.xp ?? 0;
     },
-    recordBoss: async (nodeId: string) => {
+    totalQuestXp: async () => {
+      const [row] = await db
+        .select({
+          total: sql`coalesce(sum(${rewardEvents.xpDelta}), 0)`.mapWith(Number),
+        })
+        .from(rewardEvents)
+        .where(
+          and(
+            eq(rewardEvents.userId, userId),
+            sql`${rewardEvents.rewardKey} like 'quest:%'`,
+          ),
+        );
+      return row!.total;
+    },
+    recordActivityCompletion: async (
+      nodeId: string,
+      kind: 'boss' | 'quest',
+      xp: number,
+    ) => {
       const now = new Date();
       await db
         .insert(progress)
@@ -114,8 +132,8 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .values({
           userId,
           sourceId: nodeId,
-          rewardKey: `boss:${nodeId}`,
-          xpDelta: 250,
+          rewardKey: `${kind}:${nodeId}`,
+          xpDelta: xp,
         })
         .onConflictDoNothing({
           target: [rewardEvents.userId, rewardEvents.rewardKey],

@@ -93,6 +93,7 @@ export type WorkshopDetails = {
   content?: WorkshopContent;
   medals?: WorkshopMedal[];
   boss?: { catalogVersion: string };
+  quest?: { catalogVersion: string };
   bronze?: { earned: boolean; totalXp: number; catalogVersion: string };
 };
 

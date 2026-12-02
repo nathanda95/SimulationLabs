@@ -17,7 +17,7 @@ test('le manifeste fictif se charge explicitement en mode fixture', () => {
   expect(catalog.worlds).toHaveLength(2);
   expect(catalog.experiments).toHaveLength(3);
   expect(catalog.bosses).toHaveLength(2);
-  expect(catalog.quests).toHaveLength(1);
+  expect(catalog.quests).toHaveLength(2);
 });
 
 test('la production refuse le marqueur fixture et contrôle les totaux même si le document est renommé', () => {

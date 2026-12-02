@@ -26,6 +26,7 @@ test('le premier nœud est disponible et le graphe linéaire verrouille la suite
     [b]: 'locked',
     [boss.id]: 'locked',
     [quest.id]: 'locked',
+    'fixture-quest-b': 'locked',
     'fixture-world-next': 'locked',
     'fixture-experiment-next': 'locked',
     'fixture-boss-next': 'locked',
@@ -133,4 +134,17 @@ test('un catalogue cyclique est rejeté avant le calcul des états', () => {
       .safeParse(cycle)
       .error?.issues.some(({ message }) => message.includes('cycle')),
   ).toBe(true);
+});
+
+test('un catalogue sans quête préserve la progression obligatoire', () => {
+  const withoutQuests = schema.parse({ ...catalog, quests: [] });
+  const earned = [
+    { experimentId: a, tier: 'bronze' },
+    { experimentId: b, tier: 'bronze' },
+  ] as const;
+  const progress = computeProgress(withoutQuests, [], earned);
+  expect(progress.find(({ nodeId }) => nodeId === boss.id)?.status).toBe(
+    'available',
+  );
+  expect(progress.some(({ nodeId }) => nodeId === quest.id)).toBe(false);
 });

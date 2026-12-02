@@ -114,6 +114,9 @@ export function registerProgression(
           if (catalog.bosses.some(({ id }) => id === nodeId)) {
             details.boss = { catalogVersion: catalog.version };
           }
+          if (catalog.quests.some(({ id }) => id === nodeId)) {
+            details.quest = { catalogVersion: catalog.version };
+          }
           return details;
         },
         { isolationLevel: 'repeatable read', accessMode: 'read only' },
@@ -204,55 +207,81 @@ export function registerProgression(
     },
   );
 
-  app.post(
-    '/api/bosses/:nodeId/complete',
-    { preHandler: [requireUser, requireOrigin], bodyLimit: 4096 },
-    async (request, reply) => {
-      const params = paramsSchema.safeParse(request.params);
-      const checklist = checklistSchema.safeParse(request.body);
-      if (!params.success || !checklist.success)
-        return reply
-          .code(400)
-          .send({ error: 'Demande de validation invalide.' });
-      const boss = catalog.bosses.find(({ id }) => id === params.data.nodeId);
-      if (!boss) return reply.code(404).send({ error: 'Boss inconnu.' });
-      if (checklist.data.catalogVersion !== catalog.version)
-        return reply
-          .code(409)
-          .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
-      const checked = new Set(checklist.data.checkedCriteria);
-      if (
-        checklist.data.checkedCriteria.length !== boss.objectives.length ||
-        !boss.objectives.every((_, index) => checked.has(index))
-      ) {
-        return reply.code(422).send({
-          error: 'Tous les critères de synthèse doivent être confirmés.',
-        });
-      }
-      const result = await db.transaction(
-        async (tx) => {
-          const repository = userRepository(tx, request.sessionUser!.id);
-          await repository.lockOwner();
-          const node = computeProgress(
-            catalog,
-            await repository.listProgress(),
-            await repository.listMedals(),
-          ).find(({ nodeId }) => nodeId === boss.id)!;
-          if (node.status === 'locked') return null;
-          const xpGained = await repository.recordBoss(boss.id);
-          return {
-            status: 'completed',
-            xpGained,
-            totalXp: await repository.totalXp(),
-          };
-        },
-        { isolationLevel: 'read committed' },
-      );
-      if (!result)
-        return reply.code(409).send({ error: 'Prérequis incomplets.' });
-      return result;
-    },
-  );
+  for (const kind of ['boss', 'quest'] as const) {
+    const activities = kind === 'boss' ? catalog.bosses : catalog.quests;
+    const collection = kind === 'boss' ? 'bosses' : 'quests';
+    app.post(
+      `/api/${collection}/:nodeId/complete`,
+      { preHandler: [requireUser, requireOrigin], bodyLimit: 4096 },
+      async (request, reply) => {
+        const params = paramsSchema.safeParse(request.params);
+        const checklist = checklistSchema.safeParse(request.body);
+        if (!params.success || !checklist.success)
+          return reply
+            .code(400)
+            .send({ error: 'Demande de validation invalide.' });
+        const activity = activities.find(({ id }) => id === params.data.nodeId);
+        if (!activity)
+          return reply.code(404).send({ error: 'Activité inconnue.' });
+        if (checklist.data.catalogVersion !== catalog.version)
+          return reply
+            .code(409)
+            .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
+        const checked = new Set(checklist.data.checkedCriteria);
+        if (
+          checklist.data.checkedCriteria.length !==
+            activity.objectives.length ||
+          !activity.objectives.every((_, index) => checked.has(index))
+        ) {
+          return reply.code(422).send({
+            error: 'Tous les critères de l’activité doivent être confirmés.',
+          });
+        }
+        const result = await db.transaction(
+          async (tx) => {
+            const repository = userRepository(tx, request.sessionUser!.id);
+            await repository.lockOwner();
+            const node = computeProgress(
+              catalog,
+              await repository.listProgress(),
+              await repository.listMedals(),
+            ).find(({ nodeId }) => nodeId === activity.id)!;
+            if (node.status === 'locked') return null;
+            const reward =
+              kind === 'boss'
+                ? 250
+                : 'xp' in activity && typeof activity.xp === 'number'
+                  ? activity.xp
+                  : 40;
+            const xp =
+              kind === 'quest' && catalog.questXpCap !== undefined
+                ? Math.min(
+                    reward,
+                    Math.max(
+                      0,
+                      catalog.questXpCap - (await repository.totalQuestXp()),
+                    ),
+                  )
+                : reward;
+            const xpGained = await repository.recordActivityCompletion(
+              activity.id,
+              kind,
+              xp,
+            );
+            return {
+              status: 'completed',
+              xpGained,
+              totalXp: await repository.totalXp(),
+            };
+          },
+          { isolationLevel: 'read committed' },
+        );
+        if (!result)
+          return reply.code(409).send({ error: 'Prérequis incomplets.' });
+        return result;
+      },
+    );
+  }
 
   registerDashboard(app, db, catalog, requireUser);
 

@@ -156,6 +156,8 @@ function WorkshopContent({
     document.getElementById(`${prefix}-tab-${next.id}`)?.focus();
   }
 
+  const completion = details.boss ?? details.quest;
+
   return (
     <>
       <div className="workshop-status">
@@ -254,11 +256,12 @@ function WorkshopContent({
                 details={details}
                 onClaim={setStatus}
               />
-            ) : details.boss ? (
-              <BossChecklist
+            ) : completion ? (
+              <ActivityChecklist
                 nodeId={nodeId}
                 objectives={details.objectives}
-                catalogVersion={details.boss.catalogVersion}
+                catalogVersion={completion.catalogVersion}
+                kind={details.boss ? 'boss' : 'quest'}
                 completed={status === 'completed'}
                 onComplete={() => setStatus('completed')}
               />
@@ -343,16 +346,18 @@ function WorkshopMedals({
   );
 }
 
-function BossChecklist({
+function ActivityChecklist({
   nodeId,
   objectives,
   catalogVersion,
+  kind,
   completed,
   onComplete,
 }: {
   nodeId: string;
   objectives: string[];
   catalogVersion: string;
+  kind: 'boss' | 'quest';
   completed: boolean;
   onComplete: () => void;
 }) {
@@ -360,6 +365,8 @@ function BossChecklist({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [xp, setXp] = useState(0);
+  const isBoss = kind === 'boss';
+  const collection = isBoss ? 'bosses' : 'quests';
 
   async function complete(event: React.FormEvent) {
     event.preventDefault();
@@ -367,7 +374,7 @@ function BossChecklist({
     setBusy(true);
     setError('');
     try {
-      const response = await fetch(`/api/bosses/${nodeId}/complete`, {
+      const response = await fetch(`/api/${collection}/${nodeId}/complete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ catalogVersion, checkedCriteria: checked }),
@@ -395,7 +402,9 @@ function BossChecklist({
     >
       <fieldset disabled={busy || completed}>
         <legend>
-          <Badge tone="warning">Boss · Projet de synthèse</Badge>
+          <Badge tone={isBoss ? 'warning' : 'discovery'}>
+            {isBoss ? 'Boss · Projet de synthèse' : 'Quête facultative'}
+          </Badge>
         </legend>
         {objectives.map((objective, index) => (
           <label key={index}>
@@ -417,8 +426,13 @@ function BossChecklist({
       </fieldset>
       {completed ? (
         <>
-          <p role="status">Synthèse validée{xp > 0 ? ` · +${xp} XP` : ''}</p>
-          <a href="/campaign">Retour à la campagne</a>
+          <p role="status">
+            {isBoss ? 'Synthèse validée' : 'Quête terminée'}
+            {xp > 0 ? ` · +${xp} XP` : ''}
+          </p>
+          <a href={isBoss ? '/campaign' : '/quests'}>
+            {isBoss ? 'Retour à la campagne' : 'Retour aux quêtes'}
+          </a>
         </>
       ) : (
         <Button
@@ -426,7 +440,11 @@ function BossChecklist({
           variant="primary"
           disabled={busy || checked.length !== objectives.length}
         >
-          {busy ? 'Validation…' : 'Valider la synthèse'}
+          {busy
+            ? 'Validation…'
+            : isBoss
+              ? 'Valider la synthèse'
+              : 'Valider la quête'}
         </Button>
       )}
       {error && <p role="alert">{error}</p>}
