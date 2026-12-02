@@ -30,7 +30,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-002 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-004 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-016 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-017 | pending | — |
+| SA-017 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-018 | pending | — |
 | SA-019 | pending | — |
 | SA-020 | pending | — |
@@ -318,3 +318,12 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette locale** : démarrer avec Docker Compose, appliquer `db:migrate` et utiliser un compte local neuf. Ouvrir l’expérience fictive A, vérifier qu’Argent et Or sont désactivés, valider Bronze et vérifier que B est disponible. Revenir à A, valider Argent puis Or, et recharger. Les trois médailles restent acquises et le cumul affiche 180 XP. `pnpm test:e2e` exécute aussi la vérification des doublons et de la reprise.
 - **Vérifications** : `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (59 tests), `pnpm build`, `pnpm test:e2e` (6 tests PostgreSQL et 1 scénario Chromium), `git diff --check`. Le premier essai Chromium a rencontré un sélecteur ambigu ; le scénario complet a réussi avec un libellé exact. La capture `atelier-medailles.png` est disponible dans les résultats Playwright.
 - **Validation** : SA-016 accepté par le Product Owner le 2 décembre 2026 après sa recette locale. Le compendium des médailles est ajouté au périmètre de SA-019.
+
+### SA-017 — 2 décembre 2026
+
+- **Périmètre** : validation manuelle des critères de synthèse du boss dans l’atelier. L’API vérifie les prérequis et la version du catalogue. La progression et le gain unique de 250 XP sont enregistrés dans une même transaction.
+- **Implémentation** : route `POST /api/bosses/:nodeId/complete`, registre de récompenses existant, panneau de synthèse dans l’atelier et deuxième monde fictif dans `content/campaign.json`. Le moteur de progression existant ouvre le monde suivant à la complétion du boss. Aucune migration SQL.
+- **Recette** : avec un compte neuf, vérifier que le boss et le deuxième monde sont verrouillés. Valider uniquement les Bronzes de A et B. Ouvrir le boss, cocher son critère de synthèse, soumettre et vérifier le gain de 250 XP. Recharger l’atelier et ouvrir le monde suivant depuis la campagne. Les critères de synthèse sont des données de recette fictives.
+- **Vérifications** : formatage, lint, typecheck, 59 tests Vitest, build, 6 tests PostgreSQL et 1 scénario Chromium via `pnpm test:e2e`, ainsi que `git diff --check`. PostgreSQL vérifie le verrouillage, la checklist incomplète, le déblocage avec les seuls Bronzes, deux validations concurrentes avec gains 0/250 XP et l’isolation des comptes. Chromium vérifie aussi la reprise après rechargement et l’accès à l’atelier du monde suivant. Capture `boss-synthese.png` dans les résultats Playwright.
+- **État** : `ready_for_review`, en attente de validation.
+- **Validation** : SA-017 accepté par le Product Owner après recette locale le 2 décembre 2026.

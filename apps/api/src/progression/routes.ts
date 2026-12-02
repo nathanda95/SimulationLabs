@@ -111,6 +111,9 @@ export function registerProgression(
               catalogVersion: catalog.version,
             };
           }
+          if (catalog.bosses.some(({ id }) => id === nodeId)) {
+            details.boss = { catalogVersion: catalog.version };
+          }
           return details;
         },
         { isolationLevel: 'repeatable read', accessMode: 'read only' },
@@ -192,6 +195,56 @@ export function registerProgression(
             totalXp: await repository.totalXp(),
           };
           return claim;
+        },
+        { isolationLevel: 'read committed' },
+      );
+      if (!result)
+        return reply.code(409).send({ error: 'Prérequis incomplets.' });
+      return result;
+    },
+  );
+
+  app.post(
+    '/api/bosses/:nodeId/complete',
+    { preHandler: [requireUser, requireOrigin], bodyLimit: 4096 },
+    async (request, reply) => {
+      const params = paramsSchema.safeParse(request.params);
+      const checklist = checklistSchema.safeParse(request.body);
+      if (!params.success || !checklist.success)
+        return reply
+          .code(400)
+          .send({ error: 'Demande de validation invalide.' });
+      const boss = catalog.bosses.find(({ id }) => id === params.data.nodeId);
+      if (!boss) return reply.code(404).send({ error: 'Boss inconnu.' });
+      if (checklist.data.catalogVersion !== catalog.version)
+        return reply
+          .code(409)
+          .send({ error: 'Le catalogue a changé. Recharge l’atelier.' });
+      const checked = new Set(checklist.data.checkedCriteria);
+      if (
+        checklist.data.checkedCriteria.length !== boss.objectives.length ||
+        !boss.objectives.every((_, index) => checked.has(index))
+      ) {
+        return reply.code(422).send({
+          error: 'Tous les critères de synthèse doivent être confirmés.',
+        });
+      }
+      const result = await db.transaction(
+        async (tx) => {
+          const repository = userRepository(tx, request.sessionUser!.id);
+          await repository.lockOwner();
+          const node = computeProgress(
+            catalog,
+            await repository.listProgress(),
+            await repository.listMedals(),
+          ).find(({ nodeId }) => nodeId === boss.id)!;
+          if (node.status === 'locked') return null;
+          const xpGained = await repository.recordBoss(boss.id);
+          return {
+            status: 'completed',
+            xpGained,
+            totalXp: await repository.totalXp(),
+          };
         },
         { isolationLevel: 'read committed' },
       );

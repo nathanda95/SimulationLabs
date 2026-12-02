@@ -106,6 +106,8 @@ test('une session anonyme laisse la carte consultable et affiche la connexion', 
   ).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Se connecter' })).toBeTruthy();
   expect(
-    screen.getByRole('link', { name: /Monde fictif.*Session requise/ }),
+    screen.getByRole('link', {
+      name: /Monde fictif(?! suivant).*Session requise/,
+    }),
   ).toBeTruthy();
 });

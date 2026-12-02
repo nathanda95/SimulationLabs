@@ -90,6 +90,39 @@ export function userRepository(db: NodePgDatabase, userId: string) {
         .returning({ xp: rewardEvents.xpDelta });
       return event?.xp ?? 0;
     },
+    recordBoss: async (nodeId: string) => {
+      const now = new Date();
+      await db
+        .insert(progress)
+        .values({
+          userId,
+          nodeId,
+          status: 'completed',
+          startedAt: now,
+          completedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [progress.userId, progress.nodeId],
+          set: {
+            status: 'completed',
+            startedAt: sql`coalesce(${progress.startedAt}, now())`,
+            completedAt: sql`coalesce(${progress.completedAt}, now())`,
+          },
+        });
+      const [event] = await db
+        .insert(rewardEvents)
+        .values({
+          userId,
+          sourceId: nodeId,
+          rewardKey: `boss:${nodeId}`,
+          xpDelta: 250,
+        })
+        .onConflictDoNothing({
+          target: [rewardEvents.userId, rewardEvents.rewardKey],
+        })
+        .returning({ xp: rewardEvents.xpDelta });
+      return event?.xp ?? 0;
+    },
     listProgress: () =>
       db.select().from(progress).where(eq(progress.userId, userId)),
     listMedals: () => db.select().from(medals).where(eq(medals.userId, userId)),

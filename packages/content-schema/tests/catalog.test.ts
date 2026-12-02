@@ -14,9 +14,9 @@ function issues(catalog: unknown, schema = fixtureSchema) {
 test('le manifeste fictif se charge explicitement en mode fixture', () => {
   const catalog = fixtureSchema.parse(fixture);
   expect(catalog.mode).toBe('fixture');
-  expect(catalog.worlds).toHaveLength(1);
-  expect(catalog.experiments).toHaveLength(2);
-  expect(catalog.bosses).toHaveLength(1);
+  expect(catalog.worlds).toHaveLength(2);
+  expect(catalog.experiments).toHaveLength(3);
+  expect(catalog.bosses).toHaveLength(2);
   expect(catalog.quests).toHaveLength(1);
 });
 

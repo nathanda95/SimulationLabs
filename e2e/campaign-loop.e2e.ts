@@ -185,6 +185,33 @@ test('boucle du compte A et isolation du compte B', async ({
       path: testInfo.outputPath('atelier-medailles.png'),
       fullPage: true,
     });
+    await a.goto('/lab/fixture-experiment-b');
+    await a
+      .getByRole('checkbox', { name: /Confirmer l’état fictif B/ })
+      .check();
+    await a.getByRole('button', { name: 'Valider le Bronze' }).click();
+    await a.getByRole('button', { name: 'Continuer' }).click();
+    await a.goto('/lab/fixture-boss');
+    await expect(a.getByText('Boss · Projet de synthèse')).toBeVisible();
+    const completion = a.getByRole('button', { name: 'Valider la synthèse' });
+    await expect(completion).toBeDisabled();
+    await a
+      .getByRole('checkbox', { name: 'Confirmer la fin du parcours fictif.' })
+      .check();
+    await completion.click();
+    await expect(a.getByText('Synthèse validée · +250 XP')).toBeVisible();
+    await a.screenshot({
+      path: testInfo.outputPath('boss-synthese.png'),
+      fullPage: true,
+    });
+    await a.reload();
+    await expect(
+      a.getByText('Synthèse validée', { exact: true }),
+    ).toBeVisible();
+    await a.goto('/lab/fixture-experiment-next');
+    await expect(
+      a.getByRole('button', { name: 'Valider le Bronze' }),
+    ).toBeVisible();
   } finally {
     await restored.close();
   }

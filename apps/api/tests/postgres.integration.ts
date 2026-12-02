@@ -635,6 +635,44 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
       [true, true, true],
     );
     assert.equal(await ownerA.totalXp(), 180);
+    const boss = catalog.bosses[0]!;
+    const nextWorld = catalog.worlds[1]!;
+    const completeBoss = (checkedCriteria = [0]) =>
+      app.inject({
+        method: 'POST',
+        url: `/api/bosses/${boss.id}/complete`,
+        headers: { origin, cookie: cookieB },
+        payload: { catalogVersion: catalog.version, checkedCriteria },
+      });
+    const readBossProgress = async (nodeId: string) => {
+      const response = await app.inject({
+        url: '/api/progress',
+        headers: { cookie: cookieB },
+      });
+      return response
+        .json<{ nodes: { nodeId: string; status: string }[] }>()
+        .nodes.find((node) => node.nodeId === nodeId)?.status;
+    };
+    assert.equal(await readBossProgress(boss.id), 'locked');
+    assert.equal((await completeBoss()).statusCode, 409);
+    assert.equal((await claim(cookieB)).statusCode, 200);
+    assert.equal(
+      (await claim(cookieB, second.id, checklist([0]))).statusCode,
+      200,
+    );
+    assert.equal(await readBossProgress(boss.id), 'available');
+    assert.equal(await readBossProgress(nextWorld.id), 'locked');
+    assert.equal((await completeBoss([])).statusCode, 422);
+    const wins = await Promise.all([completeBoss(), completeBoss()]);
+    assert(wins.every((response) => response.statusCode === 200));
+    assert.deepEqual(
+      wins.map((response) => response.json().xpGained).sort((a, b) => a - b),
+      [0, 250],
+    );
+    assert.equal(await readBossProgress(boss.id), 'completed');
+    assert.equal(await readBossProgress(nextWorld.id), 'available');
+    assert.equal(await ownerB.totalXp(), 450);
+    assert.equal(await ownerA.totalXp(), 180);
   } finally {
     await app.close();
     await pool.end();

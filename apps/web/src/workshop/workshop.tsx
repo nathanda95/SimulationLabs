@@ -254,6 +254,14 @@ function WorkshopContent({
                 details={details}
                 onClaim={setStatus}
               />
+            ) : details.boss ? (
+              <BossChecklist
+                nodeId={nodeId}
+                objectives={details.objectives}
+                catalogVersion={details.boss.catalogVersion}
+                completed={status === 'completed'}
+                onComplete={() => setStatus('completed')}
+              />
             ) : (
               <ul className="workshop-objectives">
                 {details.objectives.map((objective, index) => (
@@ -332,5 +340,96 @@ function WorkshopMedals({
         {total} XP cumulés
       </p>
     </>
+  );
+}
+
+function BossChecklist({
+  nodeId,
+  objectives,
+  catalogVersion,
+  completed,
+  onComplete,
+}: {
+  nodeId: string;
+  objectives: string[];
+  catalogVersion: string;
+  completed: boolean;
+  onComplete: () => void;
+}) {
+  const [checked, setChecked] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [xp, setXp] = useState(0);
+
+  async function complete(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy || completed || checked.length !== objectives.length) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/bosses/${nodeId}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ catalogVersion, checkedCriteria: checked }),
+      });
+      if (!response.ok)
+        throw new Error(
+          'Validation indisponible. Vérifie les prérequis ou recharge l’atelier.',
+        );
+      const result: { xpGained: number } = await response.json();
+      setXp(result.xpGained);
+      onComplete();
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : 'La validation a échoué.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="bronze-checklist"
+      onSubmit={(event) => void complete(event)}
+    >
+      <fieldset disabled={busy || completed}>
+        <legend>
+          <Badge tone="warning">Boss · Projet de synthèse</Badge>
+        </legend>
+        {objectives.map((objective, index) => (
+          <label key={index}>
+            <input
+              type="checkbox"
+              checked={completed || checked.includes(index)}
+              onChange={(event) => {
+                const selected = event.currentTarget.checked;
+                setChecked((previous) =>
+                  selected
+                    ? [...previous, index]
+                    : previous.filter((item) => item !== index),
+                );
+              }}
+            />
+            {objective}
+          </label>
+        ))}
+      </fieldset>
+      {completed ? (
+        <>
+          <p role="status">Synthèse validée{xp > 0 ? ` · +${xp} XP` : ''}</p>
+          <a href="/campaign">Retour à la campagne</a>
+        </>
+      ) : (
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={busy || checked.length !== objectives.length}
+        >
+          {busy ? 'Validation…' : 'Valider la synthèse'}
+        </Button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </form>
   );
 }

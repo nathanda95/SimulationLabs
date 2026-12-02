@@ -26,6 +26,9 @@ test('le premier nœud est disponible et le graphe linéaire verrouille la suite
     [b]: 'locked',
     [boss.id]: 'locked',
     [quest.id]: 'locked',
+    'fixture-world-next': 'locked',
+    'fixture-experiment-next': 'locked',
+    'fixture-boss-next': 'locked',
   });
   const result = computeProgress(
     catalog,

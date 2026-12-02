@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "mode": "fixture",
   "worlds": [
     {
@@ -8,6 +8,12 @@
       "title": "Monde fictif",
       "summary": "Monde de recette du catalogue.",
       "prerequisites": []
+    },
+    {
+      "id": "fixture-world-next",
+      "title": "Monde fictif suivant",
+      "summary": "Monde de recette après la synthèse.",
+      "prerequisites": ["fixture-boss"]
     }
   ],
   "experiments": [
@@ -83,6 +89,16 @@
         "bronze": ["Confirmer l’état fictif B."],
         "silver": ["Confirmer l’état facultatif fictif."]
       }
+    },
+    {
+      "id": "fixture-experiment-next",
+      "worldId": "fixture-world-next",
+      "title": "Expérience fictive suivante",
+      "summary": "Nœud de recette intermonde.",
+      "prerequisites": [],
+      "tiers": {
+        "bronze": ["Confirmer l’état fictif suivant."]
+      }
     }
   ],
   "bosses": [
@@ -93,6 +109,14 @@
       "summary": "Nœud de recette après les deux expériences.",
       "prerequisites": ["fixture-experiment-a", "fixture-experiment-b"],
       "objectives": ["Confirmer la fin du parcours fictif."]
+    },
+    {
+      "id": "fixture-boss-next",
+      "worldId": "fixture-world-next",
+      "title": "Boss fictif suivant",
+      "summary": "Synthèse de recette du second monde.",
+      "prerequisites": ["fixture-experiment-next"],
+      "objectives": ["Confirmer le marqueur fictif suivant."]
     }
   ],
   "quests": [
