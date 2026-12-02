@@ -27,7 +27,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | DEP-008 | accepted | Utilisateur, 1er décembre 2026. GHCR et Access restant à valider |
 | DEP-003 | accepted | Utilisateur, 1er décembre 2026 |
 | DEP-005 | accepted | Utilisateur, 2 décembre 2026 |
-| DEP-002 | blocked | Recette locale réussie ; packages GHCR privés et première livraison de bout en bout à vérifier |
+| DEP-002 | accepted | Utilisateur, 2 décembre 2026 |
 | DEP-004 | pending | — |
 | SA-016 | pending | — |
 | SA-017 | pending | — |
@@ -294,3 +294,8 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Vérifications** : installation verrouillée, formatage avec exclusion du fichier local non suivi `.vscode/extensions.json`, lint, typecheck, 58 tests Vitest, build, 12 tests Python, actionlint, 6 tests PostgreSQL et 1 scénario Playwright réussis. Les deux unités vérifiées avec `systemd-analyze verify` sur Ubuntu sans les installer ni les activer. Le vérificateur a signalé un avertissement propre à une unité `node_exporter` existante. Prototype intact.
 - **État** : `blocked` sur la recette de bout en bout réelle. Amorcer les quatre packages GHCR privés avec un marqueur fictif et accorder au dépôt le droit Actions Write, puis vérifier un premier workflow hébergé et sa récupération avec un jeton serveur `read:packages`. Le catalogue officiel, la destination de sauvegarde et l’autorisation explicite de mise en service réelle restent à fournir. Aucun push DEP-002, aucune installation des timers. DEP-004 reste en attente.
 - **Amorçage GHCR confirmé** : les quatre marqueurs `bootstrap` ont été publiés. Le propriétaire a vérifié la visibilité Private et accordé au dépôt le rôle Actions Write sur les quatre packages. La vérification anonyme renvoie HTTP 401 sur les quatre. La première publication hébergée de DEP-002 reste à déclencher.
+- **Première publication réelle** : le 2 décembre 2026, le commit 9490229 a passé les jobs qualité, navigateur et publication (exécution GitHub Actions 46788066592). La release OCI run-25 associe les images API et Web. Les trois packages refusent toujours l’accès anonyme (HTTP 401). Le téléchargement Ubuntu et l’essai du service restent à effectuer.
+- **Recette réelle sur Ubuntu** : le 2 décembre 2026, le propriétaire a téléchargé la release privée `run-25` et ses deux images GHCR avec `read:packages`. Après récupération de l’image PostgreSQL publique manquante, démarrage de la paire par digest sur un projet Compose isolé sans rebuild. PostgreSQL, API et web sains, migrations terminées avec le code 0, état API `{"status":"ok"}` et réponse HTTP 200 au QG. La fixture est restée en boucle locale. Il reste à recetter l’enchaînement automatique en une seule exécution avec l’identité du service systemd, sans mise en ligne.
+- **Recette systemd réelle confirmée** : un service transitoire sur Ubuntu a récupéré `run-25` et les deux images par digest avec `read:packages`. Après correction des modes du catalogue et du script PostgreSQL dans la copie de recette, les trois services étaient sains, migrations terminées, état `active` et API `{"status":"ok"}`. Exécution en 19,345 s et nettoyage réussi. La configuration Docker était temporaire et protégée, puis retirée par le script. DEP-002 passe à `ready_for_review`. Le flux simulations reste testé localement en attendant un projet ready et aucune exposition de la vraie plateforme ni timer permanent n’a été activé.
+
+- **Validation** : DEP-002 accepté par le Product Owner le 2 décembre 2026. La mise en service suit DEP-004.
