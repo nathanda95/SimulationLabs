@@ -55,6 +55,20 @@ test('atelier éditorial fictif et contrôle serveur des états', async ({
     path: testInfo.outputPath('cours-fictif-mobile.png'),
     fullPage: true,
   });
+  await expect(
+    page.getByRole('heading', { name: 'Cahier des charges' }),
+  ).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Mission' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Cahier des charges' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Étape fictive' }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Défis' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Défi fictif' }),
+  ).toBeVisible();
   const catalog = await (await page.request.get('/api/campaign')).json();
   for (const id of [
     'fixture-experiment-b',

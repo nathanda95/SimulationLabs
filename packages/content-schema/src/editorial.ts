@@ -76,7 +76,12 @@ export type PublicationStatus = z.infer<
   typeof editorialExperienceSchema
 >['publication']['status'];
 export type EditorialLesson = {
-  documents: { id: string; title: string; markdown: string }[];
+  documents: {
+    id: string;
+    title: string;
+    markdown: string;
+    tab?: 'cours' | 'mission' | 'defis';
+  }[];
   illustrations: { path: string; title: string; alt: string; url: string }[];
   simulations: {
     projectId: string;

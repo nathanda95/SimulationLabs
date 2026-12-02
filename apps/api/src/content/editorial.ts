@@ -164,19 +164,30 @@ export async function loadEditorial(
         throw new Error('Référence de projet inconnue.');
       const sections = [
         ...(metadata.coursePath
-          ? [{ id: 'course', title: 'Cours', path: metadata.coursePath }]
+          ? [
+              {
+                id: 'course',
+                title: 'Cours',
+                path: metadata.coursePath,
+                tab: 'cours' as const,
+              },
+            ]
           : []),
         ...(metadata.briefPath
           ? [
               {
                 id: 'brief',
                 title: 'Cahier des charges',
+                tab: 'mission' as const,
                 path: metadata.briefPath,
               },
             ]
           : []),
-        ...metadata.steps,
-        ...metadata.optionalChallenges,
+        ...metadata.steps.map((step) => ({ ...step, tab: 'mission' as const })),
+        ...metadata.optionalChallenges.map((challenge) => ({
+          ...challenge,
+          tab: 'defis' as const,
+        })),
       ];
       if (
         new Set(sections.map(({ id }) => id)).size !== sections.length ||
@@ -217,7 +228,8 @@ export async function loadEditorial(
         }
       }
       const documents = await Promise.all(
-        sections.map(async ({ id, title, path }) => ({
+        sections.map(async ({ id, title, path, tab }) => ({
+          tab,
           id,
           title,
           markdown: await readFile(await safeFile(entryRoot, path), 'utf8'),

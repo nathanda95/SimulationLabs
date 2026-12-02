@@ -214,6 +214,10 @@ function WorkshopContent({
         <div className="workshop-panels">
           {tabs.map(({ id, label }) => {
             const blocks = details.content?.tabs[id] ?? [];
+            const lesson = details.lesson;
+            const documents = lesson?.documents.filter(
+              (document) => (document.tab ?? 'cours') === id,
+            );
             return (
               <div
                 key={id}
@@ -230,12 +234,21 @@ function WorkshopContent({
                     details.content?.demo === 'orbit-preview' && (
                       <OrbitSimulation />
                     )}
-                  {id === 'cours' && details.lesson ? (
+                  {lesson && (id === 'cours' || documents?.length) ? (
                     active === id && (
                       <Suspense
                         fallback={<p role="status">Chargement du cours…</p>}
                       >
-                        <Lesson lesson={details.lesson} />
+                        <Lesson
+                          lesson={{
+                            ...lesson,
+                            documents: documents ?? [],
+                            learningObjectives:
+                              id === 'cours' ? lesson.learningObjectives : [],
+                            simulations:
+                              id === 'cours' ? lesson.simulations : [],
+                          }}
+                        />
                       </Suspense>
                     )
                   ) : id === 'carnet' && details.bronze ? (
