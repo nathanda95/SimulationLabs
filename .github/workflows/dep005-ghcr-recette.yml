@@ -1,0 +1,26 @@
+name: DEP-005 GHCR recette
+on:
+  push:
+    branches: [recette/dep005-ghcr]
+    paths: [.github/workflows/dep005-ghcr-recette.yml]
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'nathanda95/SimulationLabs'
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1
+        with:
+          version: 1.3.0
+      - name: Publier la donnée fictive
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          printf '%s\n' 'SimulationLabs DEP-005 - donnee fictive de recette' > recette.txt
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'oras logout ghcr.io' EXIT
+          oras push ghcr.io/nathanda95/simulationlabs-dep005-recette:recette --artifact-type application/vnd.simulationlabs.access-test.v1 --annotation org.opencontainers.image.source=https://github.com/nathanda95/SimulationLabs recette.txt:text/plain
