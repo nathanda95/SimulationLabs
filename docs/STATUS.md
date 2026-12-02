@@ -33,12 +33,12 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-017 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-018 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-019 | accepted | Utilisateur, 2 décembre 2026 |
-| SA-020 | pending | Intégration du catalogue officiel à venir |
-| SA-020-A | ready_for_review | Contrat, audit, transition et gabarits vérifiés |
-| SA-020-A2 | ready_for_review | Recette locale réussie, canal hébergé à vérifier après autorisation |
-| SA-020-B | pending | Rédaction par le Product Owner avec un assistant dédié |
-| SA-020-C | ready_for_review | Candidat validé localement. Inventaire réel et basculement à autoriser |
-| SA-021 | pending | — |
+| SA-020 | accepted | Utilisateur, 2 décembre 2026 |
+| SA-020-A | accepted | Utilisateur, 2 décembre 2026 |
+| SA-020-A2 | accepted | Utilisateur, 2 décembre 2026 |
+| SA-020-B | accepted | Utilisateur, 2 décembre 2026 |
+| SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
+| SA-021 | ready_for_review | Recette locale et OAuth simulé réussis |
 | SA-022 | pending | — |
 | SA-023 | pending | — |
 | SA-024 | pending | — |
@@ -370,3 +370,15 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **État** : bloqué pour publication. Le validateur officiel refuse `editorial/catalog.json#/experiments/0/workshop`, qui contient quatre indices. L’isolation de ce champ sur copie confirme le motif. Le déplacement à l’identique vers des métadonnées éditoriales reste à valider. Aucun contenu candidat, état de production ou historique utilisateur modifié.
 - **Correction et nouvelle recette** : indices déplacés vers les métadonnées sur une copie privée et compatibilité v1 maintenue. Le validateur de release accepte le candidat. Chromium vérifie les quatre indices à l’identique, la recette PostgreSQL réussit et l’inventaire ainsi que l’aperçu de migration sont testés sur sauvegarde synthétique restaurée. Voir [résultats](content/SA-020-C_RECETTE.md#nouvelle-recette-après-correction). SA-020-C prêt pour revue, inventaire réel et basculement en attente.
 - **Onglets éditoriaux** : suite au retour du Product Owner sur le site, Mission affiche le cahier des charges et les étapes, Défis affiche les défis facultatifs, et Cours affiche le cours principal. Recette Chromium sur le candidat officiel avec API et PostgreSQL isolés : 8, 5 et 1 documents respectivement, rendu KaTeX toujours visible. Formatage, lint, typecheck, 64 tests Vitest, build et `git diff --check` réussis. Correctif local avant validation et publication.
+
+### Validation du jalon catalogue officiel — 2 décembre 2026
+
+Le Product Owner confirme l’acceptation de SA-001 à SA-020 et DEP-001 à DEP-008. Le catalogue officiel 1.0.0 et l’Expérience 01 — Essaim de particules sont en ligne. Correctif des onglets Mission et Défis déployé dans `7d58b6d`. Les notes précédentes conservent le contexte de validation de chaque jalon.
+
+### SA-021 — 2 décembre 2026
+
+- **Périmètre** : connexion GitHub App facultative depuis Paramètres, réservée au monorepo officiel. Session locale requise, état OAuth à usage unique lié à la session, PKCE S256, contrôle du dépôt exact et d’une installation limitée à Metadata en lecture. L’association enregistre uniquement l’identité vérifiée. Le jeton utilisé par le serveur pour cette vérification est abandonné après le retour OAuth. Révocation locale distincte de l’autorisation côté GitHub.
+- **Fichiers** : routes GitHub et Auth, migration Drizzle 0003, écran Paramètres accessible depuis le QG, configuration Compose facultative et recette dans le README. Les circuits CI/GHCR, catalogue, projets et bundles installés sont indépendants.
+- **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, build, 7 tests d’intégration PostgreSQL, `git diff --check`. Les mocks couvrent notamment origine, états absent/invalide/rejoué ou issu d’une autre session, accès à un autre dépôt, permissions d’écriture, erreur OAuth, absence du jeton dans le retour et révocation sans perte de progression, session locale ou accès au lancement d’une simulation. Le format de log Nginx en place exclut URL et en-têtes.
+- **Recette** : parcours de campagne Chromium réussi sur PostgreSQL isolé, et accès à Paramètres depuis le QG avec GitHub non configuré. Capture `test-results/sa021-parametres.png`. La recette a utilisé des processus locaux car Docker WSL était indisponible. Le premier consentement chez GitHub nécessite la configuration réelle de l’application et reste à vérifier par le Product Owner. Voir les commandes et tests manuels dans le README.
+- **État** : prêt pour revue, en attente de validation avant SA-022.

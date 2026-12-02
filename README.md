@@ -250,3 +250,13 @@ La [roadmap](docs/ROADMAP.md) décrit les tickets de production et de compilatio
 Le [template C++20/Raylib](templates/cpp-raylib/README.md) documente la compilation Linux et WebAssembly depuis WSL. Pour vérifier le manifeste de démonstration, lancer `pnpm simulation:validate --demo`.
 
 Pour recetter la pile Nginx/API/PostgreSQL avec les images de production sur la boucle locale, suivre le [guide de production](docs/deployment/PRODUCTION.md#recette-locale-de-limage-de-production). Le Compose de développement garde ses commandes actuelles.
+
+## Connexion GitHub facultative
+
+Depuis le QG, ouvrir **Paramètres du compte**. Une session locale reste nécessaire. Le parcours manuel et les simulations installées fonctionnent indépendamment de la connexion GitHub.
+
+Pour une recette GitHub réelle, enregistrer une GitHub App avec la permission dépôt **Metadata: Read-only**, sans droit de compte, d’organisation ou d’écriture et sans webhook. L’installer sur **Only select repositories**, en sélectionnant uniquement `nathanda95/SimulationLabs`. Autoriser l’URL de retour correspondant à l’instance, par exemple `http://127.0.0.1:5173/api/github/callback` en local.
+
+Fournir au serveur les variables `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_INSTALLATION_ID` et `GITHUB_APP_REPOSITORY_ID`. L’identifiant du dépôt officiel est `1477243820`. Utiliser le fichier privé `.env` pour Compose local et le fichier privé existant de l’API pour la production. Après migration et redémarrage de l’API, le bouton doit être activé. Consulter [la documentation GitHub App](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
+
+Dans **Paramètres**, autoriser GitHub et vérifier que le login s’affiche. Cliquer sur **Déconnecter GitHub**, puis vérifier que la session locale, la progression et les simulations restent accessibles. Ce bouton supprime l’association locale. Pour retirer aussi la permission côté fournisseur, révoquer l’application dans les paramètres GitHub. L’état affiché correspond à la dernière autorisation vérifiée et n’est pas synchronisé automatiquement. Le serveur utilise le jeton pendant le retour OAuth puis l’abandonne. Aucun jeton GitHub n’est enregistré en base ou envoyé au navigateur. Le secret client reste dans la configuration privée de l’API.

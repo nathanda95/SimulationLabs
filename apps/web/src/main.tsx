@@ -1,3 +1,4 @@
+import { SettingsPage } from './settings/settings';
 import { TrophiesPage } from './trophies/trophies';
 import { DashboardPage } from './dashboard/dashboard';
 import { MuseumPage } from './museum/museum';
@@ -65,6 +66,8 @@ const page =
             : 'achievements'
       }
     />
+  ) : path === '/settings' ? (
+    <SettingsPage />
   ) : path === '/quests' ? (
     <CampaignPage quests />
   ) : path === '/campaign' || worldRoute || labRoute ? (

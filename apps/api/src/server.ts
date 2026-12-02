@@ -15,11 +15,30 @@ const catalog =
         process.env.CATALOG_PATH || undefined,
       )
     : undefined;
+const {
+  GITHUB_APP_CLIENT_ID,
+  GITHUB_APP_CLIENT_SECRET,
+  GITHUB_APP_INSTALLATION_ID,
+  GITHUB_APP_REPOSITORY_ID,
+} = process.env;
+const github =
+  GITHUB_APP_CLIENT_ID &&
+  GITHUB_APP_CLIENT_SECRET &&
+  /^[1-9]\d*$/.test(GITHUB_APP_INSTALLATION_ID ?? '') &&
+  /^[1-9]\d*$/.test(GITHUB_APP_REPOSITORY_ID ?? '')
+    ? {
+        clientId: GITHUB_APP_CLIENT_ID,
+        clientSecret: GITHUB_APP_CLIENT_SECRET,
+        installationId: GITHUB_APP_INSTALLATION_ID!,
+        repositoryId: GITHUB_APP_REPOSITORY_ID!,
+      }
+    : undefined;
 const app = createApp(
   pool
     ? {
         db: drizzle(pool),
         catalog,
+        github,
         editorial:
           catalog && process.env.EDITORIAL_ROOT
             ? await loadEditorial(catalog, process.env.EDITORIAL_ROOT)

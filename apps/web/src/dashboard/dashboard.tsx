@@ -166,6 +166,9 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
           <p>
             <a href="/achievements">Ouvrir la salle des trophées →</a>
           </p>
+          <p>
+            <a href="/settings">Paramètres du compte →</a>
+          </p>
         </Card>
         <Card>
           <h2>Quête facultative</h2>

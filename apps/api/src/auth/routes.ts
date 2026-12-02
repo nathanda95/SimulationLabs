@@ -1,3 +1,5 @@
+import { registerGitHub } from '../github/routes.ts';
+import type { GitHubConfig } from '../github/routes.ts';
 import type { EditorialContent } from '../content/editorial.ts';
 import { registerSimulations } from '../simulations/routes.ts';
 import { registerMuseum } from '../museum/routes.ts';
@@ -36,6 +38,8 @@ export function registerAuth(
     origin: string;
     secureCookies: boolean;
     catalog?: Catalog;
+    github?: GitHubConfig;
+    githubFetch?: typeof fetch;
     editorial?: EditorialContent;
     simulations?: { root: string; assetsOrigin: string };
   },
@@ -165,6 +169,16 @@ export function registerAuth(
       },
     );
 
+    registerGitHub(
+      routes,
+      db,
+      origin,
+      options.github,
+      requireUser,
+      requireOrigin,
+      tokenFrom,
+      options.githubFetch,
+    );
     if (options.simulations)
       registerSimulations(routes, requireUser, {
         ...options.simulations,

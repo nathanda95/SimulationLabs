@@ -145,3 +145,19 @@ export const sessions = pgTable('sessions', {
   userId: owner(),
   expiresAt: instant('expires_at').notNull(),
 });
+
+export const githubConnections = pgTable('github_connections', {
+  userId: owner().primaryKey(),
+  githubUserId: text('github_user_id').notNull(),
+  login: text('login').notNull(),
+});
+
+export const githubAuthorizations = pgTable('github_authorizations', {
+  userId: owner().primaryKey(),
+  sessionHash: text('session_hash')
+    .notNull()
+    .references(() => sessions.tokenHash, { onDelete: 'cascade' }),
+  stateHash: text('state_hash').notNull(),
+  verifier: text('verifier').notNull(),
+  expiresAt: instant('expires_at').notNull(),
+});

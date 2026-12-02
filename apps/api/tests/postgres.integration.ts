@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
@@ -205,7 +208,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 3);
+  assert.equal(journal.rows[0].count, 4);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -1083,5 +1086,226 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
   } finally {
     await app.close();
     await pool.end();
+  }
+});
+
+test('GitHub App facultative, OAuth lié à la session, dépôt exact et déconnexion isolée', async () => {
+  const origin = 'https://academy.example.invalid';
+  const email = 'github-fixture@example.invalid';
+  const password = 'Mot de passe fictif SA-021';
+  const account = await createAccount(db, {
+    email,
+    password,
+    displayName: 'Recette GitHub',
+  });
+  const repository = userRepository(db, account.id);
+  await repository.start('fixture-experiment-a');
+  const root = await mkdtemp(join(tmpdir(), 'sa021-registry-'));
+  const commit = 'a'.repeat(40);
+  await writeFile(
+    join(root, 'registry.json'),
+    JSON.stringify({
+      schemaVersion: 1,
+      simulations: {
+        'fixture-experiment-a': {
+          latest: commit,
+          versions: {
+            [commit]: {
+              commit,
+              digest: `sha256:${'b'.repeat(64)}`,
+              entrypoint: 'index.html',
+              publishedAt: new Date().toISOString(),
+              worldId: 'fixture-world',
+              toolchain: 'Fixture',
+              files: { 'index.html': { size: 1 } },
+            },
+          },
+        },
+      },
+    }),
+  );
+  const token = 'token-interne-fictif';
+  let calls = 0;
+  let mode = 'accepted';
+  const githubFetch: typeof fetch = async (input, init) => {
+    calls++;
+    const url = new URL(String(input));
+    if (url.pathname === '/login/oauth/access_token') {
+      assert.equal(init?.method, 'POST');
+      const body = init.body as URLSearchParams;
+      assert.equal(body.get('repository_id'), '42');
+      assert.match(body.get('code_verifier') ?? '', /^[A-Za-z0-9_-]{43}$/);
+      return mode === 'error'
+        ? Response.json({ error: 'bad_verification_code' })
+        : Response.json({ access_token: token, scope: '' });
+    }
+    assert.equal(
+      new Headers(init?.headers).get('authorization'),
+      `Bearer ${token}`,
+    );
+    if (url.pathname === '/user/installations')
+      return Response.json({
+        installations: [
+          {
+            id: 8,
+            repository_selection: 'selected',
+            permissions:
+              mode === 'write'
+                ? { metadata: 'read', contents: 'write' }
+                : { metadata: 'read' },
+          },
+        ],
+      });
+    if (url.pathname === '/user/installations/8/repositories')
+      return Response.json({
+        total_count: 1,
+        repositories: [
+          {
+            id: 42,
+            full_name:
+              mode === 'wrong' ? 'other/Other' : 'nathanda95/SimulationLabs',
+          },
+        ],
+      });
+    assert.equal(url.pathname, '/user');
+    return Response.json({ id: 10, login: 'chercheur-fictif' });
+  };
+  const app = createApp({
+    db,
+    origin,
+    secureCookies: true,
+    githubFetch,
+    github: {
+      clientId: 'fixture-id',
+      clientSecret: 'fixture-secret',
+      installationId: '8',
+      repositoryId: '42',
+    },
+    simulations: { root, assetsOrigin: 'https://simulation.example.invalid' },
+  });
+  const unavailable = createApp({ db, origin, secureCookies: true });
+  try {
+    assert.equal((await app.inject('/api/github/connection')).statusCode, 401);
+    async function login() {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return result.cookies
+        .map(({ name, value }) => `${name}=${value}`)
+        .join(';');
+    }
+    const cookie = await login();
+    const otherSession = await login();
+    const headers = { origin, cookie };
+    const status = () => app.inject({ url: '/api/github/connection', headers });
+    assert.equal(
+      (
+        await unavailable.inject({ url: '/api/github/connection', headers })
+      ).json().available,
+      false,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/github/authorize',
+          headers: { cookie },
+        })
+      ).statusCode,
+      403,
+    );
+    async function authorize() {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/github/authorize',
+        headers,
+      });
+      assert.equal(response.statusCode, 200);
+      const url = new URL(response.json().url);
+      assert.equal(url.origin, 'https://github.com');
+      assert.equal(url.searchParams.get('scope'), null);
+      assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+      assert.match(
+        url.searchParams.get('code_challenge') ?? '',
+        /^[A-Za-z0-9_-]{43}$/,
+      );
+      return url.searchParams.get('state')!;
+    }
+    const callback = (state: string, session = cookie) =>
+      app.inject({
+        url: `/api/github/callback?state=${state}&code=fixture-code`,
+        headers: { cookie: session },
+      });
+    const first = await authorize();
+    assert.equal(
+      (await callback(first, otherSession)).headers.location,
+      '/settings?github=failed',
+    );
+    assert.equal(
+      (await callback('A'.repeat(43))).headers.location,
+      '/settings?github=failed',
+    );
+    assert.equal(calls, 0);
+    for (mode of ['wrong', 'error', 'write']) {
+      const result = await callback(await authorize());
+      assert.equal(result.headers.location, '/settings?github=failed');
+      assert.equal((await status()).json().login, null);
+    }
+    mode = 'accepted';
+    const state = await authorize();
+    const success = await callback(state);
+    assert.equal(success.headers.location, '/settings?github=connected');
+    assert.equal(success.headers['referrer-policy'], 'no-referrer');
+    assert.equal(success.headers['cache-control'], 'no-store');
+    assert(!JSON.stringify(success.headers).includes(token));
+    assert(!success.body.includes(token));
+    assert.equal(
+      (await callback(state)).headers.location,
+      '/settings?github=failed',
+    );
+    assert.deepEqual((await status()).json(), {
+      available: true,
+      repository: 'nathanda95/SimulationLabs',
+      login: 'chercheur-fictif',
+    });
+    const simulations = () => app.inject({ url: '/api/simulations', headers });
+    const launch = () =>
+      app.inject({
+        url: `/api/simulations/fixture-experiment-a/${commit}/launch`,
+        headers,
+      });
+    const savedProgress = await repository.listProgress();
+    assert.equal((await simulations()).json().length, 1);
+    assert.equal((await launch()).statusCode, 200);
+    const pending = await authorize();
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: '/api/github/connection',
+          headers,
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal(
+      (await callback(pending)).headers.location,
+      '/settings?github=failed',
+    );
+    assert.equal((await status()).json().login, null);
+    assert.equal(
+      (await app.inject({ url: '/api/me', headers })).statusCode,
+      200,
+    );
+    assert.equal((await simulations()).json().length, 1);
+    assert.equal((await launch()).statusCode, 200);
+    assert.deepEqual(await repository.listProgress(), savedProgress);
+  } finally {
+    await Promise.all([app.close(), unavailable.close()]);
+    await rm(root, { recursive: true, force: true });
   }
 });
