@@ -14,3 +14,5 @@
 Le rendu utilise `react-markdown` comme le carnet. `remark-gfm` ajoute les tableaux et tâches, `remark-math` identifie les formules, KaTeX rend les formules avec les polices locales et `rehype-highlight` produit des nœuds de coloration. Le validateur API utilise `remark-parse` pour identifier les images et refuser le HTML brut. Le rendu conserve en plus son propre filtrage HTML et URL.
 
 Sources : [atelier](../../apps/web/src/workshop/lesson.tsx), [validateur](../../apps/api/src/content/editorial.ts), [registre](../experiences/PUBLICATION.md).
+
+Les cours éditoriaux révèlent progressivement les indices de `metadata.json#/hints`. Les checklists restent dans le catalogue structurel et les anciens ateliers gardent leur source `workshop.hints`.

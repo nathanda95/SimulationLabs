@@ -1,12 +1,22 @@
 {
   "experienceId": "fixture-guide-experiment",
   "difficulty": "introductory",
-  "publication": { "status": "draft" },
-  "learningObjectives": ["Objectif fictif à remplacer."],
+  "publication": {
+    "status": "draft"
+  },
+  "learningObjectives": [
+    "Objectif fictif à remplacer."
+  ],
   "coursePath": "course.md",
   "steps": [],
   "optionalChallenges": [],
-  "skillIds": ["fixture-guide-skill"],
+  "skillIds": [
+    "fixture-guide-skill"
+  ],
   "resources": [],
-  "simulations": []
+  "simulations": [],
+  "hints": [
+    "Indice fictif de recette 1.",
+    "Indice fictif de recette 2."
+  ]
 }

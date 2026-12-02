@@ -36,5 +36,6 @@
     }
   ],
   "coursePath": "course.md",
-  "briefPath": "brief.md"
+  "briefPath": "brief.md",
+  "hints": ["Indice fictif de recette 1.", "Indice fictif de recette 2."]
 }

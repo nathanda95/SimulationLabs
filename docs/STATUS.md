@@ -37,7 +37,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-A | ready_for_review | Contrat, audit, transition et gabarits vérifiés |
 | SA-020-A2 | ready_for_review | Recette locale réussie, canal hébergé à vérifier après autorisation |
 | SA-020-B | pending | Rédaction par le Product Owner avec un assistant dédié |
-| SA-020-C | pending | Intégration après livraison du catalogue officiel |
+| SA-020-C | ready_for_review | Candidat validé localement. Inventaire réel et basculement à autoriser |
 | SA-021 | pending | — |
 | SA-022 | pending | — |
 | SA-023 | pending | — |
@@ -363,3 +363,9 @@ Node.js 22.23.5 installé via `nvm install` et pnpm 10.34.9 installé dans cette
 - **Recette locale** : `EDITORIAL_RECETTE=1 CATALOG_PATH=/workspace/content/editorial-fixture/catalog.json EDITORIAL_ROOT=/workspace/content/editorial-fixture pnpm test:e2e editorial.e2e.ts`. Chromium vérifie sommaire, tableau, deux formules, image, coloration C++, copie, largeur de 390 px, états éditoriaux et protection des routes directes. Captures bureau et mobile dans `test-results/`. Le scénario historique `pnpm test:e2e campaign-loop.e2e.ts` réussit avec la fixture historique.
 - **Qualité** : formatage, lint, typecheck, 64 tests Vitest, build, 6 tests PostgreSQL par recette Docker, 2 scénarios Chromium distincts, 14 tests Python de production, manifeste Raylib, assemblage/extraction/revalidation locale de l’archive et `git diff --check` réussis. L’installateur est vérifié localement avec un candidat simulé indisponible et rétablissement du pointeur précédent.
 - **Limites** : GitHub Actions et GHCR hébergés, package privé, activation initiale et santé sur Ubuntu à vérifier au basculement autorisé. La récupération sortante est déclenchée par digest approuvé. Le lancement WASM dans l’atelier reste SA-026. Le catalogue et les données de production restent en place. SA-020-A2 en revue avant SA-020-B.
+
+### SA-020-C — 2 décembre 2026
+
+- **Recette** : [rapport détaillé](content/SA-020-C_RECETTE.md). Zod accepte le candidat 12/69/12. Chromium et PostgreSQL locaux valident le rendu du cours 01 et le verrouillage du parcours. Les 64 tests Vitest, formatage, lint, typecheck et build réussissent.
+- **État** : bloqué pour publication. Le validateur officiel refuse `editorial/catalog.json#/experiments/0/workshop`, qui contient quatre indices. L’isolation de ce champ sur copie confirme le motif. Le déplacement à l’identique vers des métadonnées éditoriales reste à valider. Aucun contenu candidat, état de production ou historique utilisateur modifié.
+- **Correction et nouvelle recette** : indices déplacés vers les métadonnées sur une copie privée et compatibilité v1 maintenue. Le validateur de release accepte le candidat. Chromium vérifie les quatre indices à l’identique, la recette PostgreSQL réussit et l’inventaire ainsi que l’aperçu de migration sont testés sur sauvegarde synthétique restaurée. Voir [résultats](content/SA-020-C_RECETTE.md#nouvelle-recette-après-correction). SA-020-C prêt pour revue, inventaire réel et basculement en attente.

@@ -190,6 +190,7 @@ export async function loadEditorial(
         (sections.length ||
           metadata.resources.length ||
           metadata.learningObjectives.length ||
+          metadata.hints?.length ||
           metadata.simulations.length)
       )
         throw new Error(
@@ -250,6 +251,7 @@ export async function loadEditorial(
           illustrations,
           simulations: metadata.simulations,
           learningObjectives: metadata.learningObjectives,
+          hints: metadata.hints ?? [],
         },
       });
     }

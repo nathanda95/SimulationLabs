@@ -21,3 +21,5 @@ Le manifeste C++ reprend celui du [template Raylib complet](../../templates/cpp-
 La [fixture éditoriale exécutable](../../content/editorial-fixture/) contient le cours complet de recette, les ressources et les quatre états de publication.
 
 Pour l’assistant de rédaction, [schéma JSON des expériences](templates/experience-editorial.schema.json) et [schéma JSON des mondes](templates/world-editorial.schema.json). Le validateur runtime applique en plus les références croisées, les fichiers obligatoires selon publication et les vérifications du système de fichiers.
+
+Renseigner `hints` dans le gabarit `course-editorial.json`, avec une chaîne non vide par étape de révélation. Les releases officielles excluent tout champ `workshop` du catalogue structurel.

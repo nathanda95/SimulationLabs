@@ -27,7 +27,7 @@ Les fichiers suivants sont des **sources éditoriales** chargées depuis `EDITOR
 | Fichier ou objet | Champs |
 | --- | --- |
 | Métadonnées de monde | `worldId`, `visual` avec `asset` et `alt`, `position` avec `x` et `y`, `skillIds: string[]`. Garder les liens structurels et prérequis dans le catalogue. |
-| Dossier d’expérience | `experienceId`, `difficulty: introductory | intermediate | advanced`, `learningObjectives: string[]`, `publication`, `coursePath?`, `briefPath?`, `steps`, `optionalChallenges`, `skillIds`, `resources`, `projectId?`, `simulations`. Garder durée, prérequis, critères, indices et XP dans le catalogue v1. |
+| Dossier d’expérience | `experienceId`, `difficulty: introductory | intermediate | advanced`, `learningObjectives: string[]`, `publication`, `coursePath?`, `briefPath?`, `steps`, `optionalChallenges`, `skillIds`, `resources`, `projectId?`, `simulations`. Garder durée, prérequis, critères et XP dans le catalogue v1. Placer les indices dans `hints?: string[]` des métadonnées éditoriales. |
 | Étape ou défi facultatif | Objet `{ id, title, path }` dont `path` pointe sur une fiche Markdown. Les défis du cours ne sont pas automatiquement des quêtes persistées. |
 | Boss éditorial (extension future) | `bossId`, `briefPath`, `learningObjectives: string[]`. La checklist v1 reste la source de validation. |
 | Ressource | Objet `{ id, title, kind, path, alt? }` avec `kind: illustration | reference | attachment`. `alt` obligatoire pour une illustration. Une référence externe est citée dans le Markdown. |
@@ -54,3 +54,7 @@ Le Markdown porte la théorie, les rappels C++, les mathématiques, les exemples
 - Un encadré commence par un paragraphe de citation portant seul `[!CONCEPT]`, `[!INFO]`, `[!ATTENTION]`, `[!ERREUR]`, `[!CPP]`, `[!ASTUCE]`, `[!EXEMPLE]`, `[!EXERCICE]` ou `[!DEFI]`, suivi d’une ligne de citation vide et du corps. Les titres du cours génèrent le sommaire.
 - Les démonstrations peuvent déclarer `preparation: "planned" | "uncompiled"`. Sans cet attribut, leur disponibilité est déduite du registre pour la version demandée ou sa version active. Les références de projet doivent désigner une expérience ou un boss du catalogue.
 - Une release officielle exige une métadonnée par expérience. Pour les états autres que `published`, livrer uniquement la métadonnée publique minimale. Les brouillons et ressources privées restent hors du dépôt public et de l’artefact.
+
+### Indices du cours
+
+Dans `experiences/<id>/metadata.json`, `hints` est une liste facultative de chaînes non vides, révélées dans l’ordre du tableau. Pour un atelier éditorial, seule la métadonnée fait foi. Dans une release, les entrées non publiées ne peuvent pas embarquer d’indices. Les ateliers historiques continuent de lire `workshop.hints`.

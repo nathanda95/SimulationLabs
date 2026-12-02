@@ -11,3 +11,34 @@ Ce plan concerne SA-020-C après validation du contrat et remise du catalogue. S
 7. Pour les ajouts futurs, garder les IDs et publier un nouveau document versionné atomiquement. Le catalogue est lu au démarrage, sans insertion automatique des nœuds en base. La progression et le registre restent liés à leurs IDs historiques. Pour un renommage inévitable, préparer une correspondance versionnée avec contrôle préalable des collisions et migration transactionnelle de toutes les références et clés de récompense concernées. Ne pas fusionner deux historiques sans règle explicite.
 
 Recette de SA-020-C sur clone restauré : connexion des comptes conservés, progression réelle et XP inchangés, historique privé intact selon le périmètre approuvé, nettoyage ciblé vérifié, deuxième exécution sans effet supplémentaire, catalogue officiel visible et retour arrière testé. Aucun basculement pendant SA-020-A.
+
+## Recette et inventaire SA-020-C
+
+Sur Ubuntu, **après autorisation pour l’accès en lecture seule**, reprendre le projet et les fichiers Compose réellement employés par le service. Conserver les sorties et les copies dans un répertoire privé (permissions 0700). Ne jamais afficher la configuration complète ou l’environnement des conteneurs. Les commandes suivantes supposent que le tableau Bash `prod` reprend la commande Compose de cette instance avec ses paramètres et le même projet.
+
+```bash
+umask 077
+mkdir -p "$audit"
+"${prod[@]}" images api web
+"${prod[@]}" exec -T api node -e   'process.stdout.write(require("node:fs").readFileSync(process.env.CATALOG_PATH))'   > "$audit/catalog-installed.json"
+sha256sum "$audit/catalog-installed.json" "$candidate/editorial/catalog.json"
+jq -r '.version, .mode, (.worlds[], .experiments[], .bosses[], .quests[], .achievements[]?, .skills[]? | .id)'   "$audit/catalog-installed.json"
+"${prod[@]}" exec -T db psql -X -U simulation_academy -d simulation_academy   -v installed="$(cat "$audit/catalog-installed.json")"   -v candidate="$(cat "$candidate/editorial/catalog.json")"   < tooling/content/catalog-inventory.sql > "$audit/inventory.txt"
+```
+
+Comparer aussi le digest du conteneur API et Web au journal d’état du déploiement plateforme. L’inventaire SQL est effectué dans une transaction `READ ONLY`. Les notes, pièces, versions et références d’artefacts sont comptées sans lire les textes, titres, courriels ni chemins d’artefacts. Les succès et compétences sont des projections des événements existants et le rapport compte leurs déblocages associés au catalogue installé. Examiner les références inconnues et les versions du musée dans un inventaire privé distinct si nécessaire. Une référence à une expérience fictive ne rend pas une note ou une création supprimable.
+
+### Répétition et opération future
+
+1. Relever les comptes concernés dans un registre privé. Laisser les autres comptes hors périmètre. Construire une liste explicite des nœuds fictifs à partir du catalogue réellement installé et la confronter aux IDs du candidat. Exclure tout ID commun ou inconnu. Ne créer aucune correspondance automatique.
+2. Sur un clone restauré, comparer inventaire et aperçu transactionnel. Le script d’aperçu tente les suppressions ciblées dans la transaction puis se termine toujours par `ROLLBACK`.
+
+   ```bash
+   psql -X -v owner="$approved_owner_id"      -v approved_nodes="$(cat "$approved_nodes_json")"      -f tooling/content/catalog-reset-preview.sql
+   ```
+
+   Le fichier privé `approved_nodes_json` contient des objets `{ "id": "...", "kind": "world|experiment|boss|quest" }`. Les clés XP doivent correspondre à la fois au type, à l’identifiant et au compte ciblé. Le script ne modifie ni comptes, ni notes, ni créations et versions du musée. Réexécuter l’aperçu et comparer ses compteurs. En recette locale sur un dump synthétique restauré, l’aperçu répété ciblait 3 événements / 390 XP, 1 médaille et 3 progressions, sans supprimer les données privées et sans cibler l’autre compte. Aucune sauvegarde de production n’a été lue.
+3. Après validation du périmètre et du plan, prévoir une fenêtre sans écritures et réaliser une sauvegarde restaurée en recette. Enregistrer les compteurs attendus, la release, le digest du catalogue et le pointeur actif. Préparer une transaction de production revue séparément avec assertions sur ces compteurs et sur la liste approuvée. Comparer les inventaires avant/après, préserver les historiques hors périmètre et confirmer que rejouer une suppression approuvée ne retire plus rien. Le fichier d’aperçu n’est pas une commande de production.
+4. Promouvoir la plateforme compatible seule. Vérifier la santé, le catalogue fictif encore actif et la compatibilité des ateliers v1. Attendre la fin de la promotion automatique, puis relever le digest de l’API effective. Exécuter le validateur de release de cette image sur le candidat privé. L’ancien validateur rejette les nouvelles métadonnées strictes.
+5. Avec autorisation explicite, publier l’artefact éditorial par le canal privé, enregistrer son digest et utiliser la [commande de promotion éditoriale](../deployment/PRODUCTION.md#activation-du-canal-éditorial). Pour la première activation, préparer avec l’opérateur un repli vers la configuration et le catalogue existants avant de changer le montage. Le verrou plateforme de l’installateur couvre les promotions ultérieures et la validation avec l’image active. Le ZIP candidat est une remise privée. Le payload OCI reste l’archive de la racine éditoriale validée.
+6. Contrôler les comptes, les références privées, le total d’XP, le catalogue actif, l’accès au cours 01 et le verrouillage des annonces avant de rouvrir les écritures. En cas d’échec, remettre les montages et digests précédents. Si une transaction destructive a été validée, restaurer la sauvegarde correspondante pendant la fenêtre sans écritures et refaire les vérifications.

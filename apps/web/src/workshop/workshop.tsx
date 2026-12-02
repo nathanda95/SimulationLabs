@@ -133,7 +133,9 @@ function WorkshopContent({
   const [active, setActive] = useState(currentTab);
   const [revealed, setRevealed] = useState(0);
   const prefix = useId();
-  const hints = details.content?.hints ?? [];
+  const hints = details.lesson
+    ? (details.lesson.hints ?? [])
+    : (details.content?.hints ?? []);
 
   useEffect(() => {
     const onPop = () => setActive(currentTab());

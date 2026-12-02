@@ -7,7 +7,7 @@ Transmettre [le contrat](CONTENT_CONTRACT.md), [les capacités](CONTENT_CAPABILI
 1. Constituer un inventaire de 12 mondes, 69 expériences et 12 boss avec IDs officiels attribués une seule fois. Documenter les intitulés, les prérequis, les activités terminales de chaque monde et les éventuels IDs remplacés.
 2. Préparer un catalogue JSON v1 distinct de la fixture. La structure de la carte peut être complète alors que des cours restent annoncés dans le fichier éditorial séparé.
 3. Rédiger les cours progressivement à partir du gabarit Markdown. Organiser la théorie en titres hiérarchisés. Utiliser des blocs clôturés avec le langage `cpp`, des tableaux GFM et des formules LaTeX inline ou bloc. Ces conventions sont prises en charge par l’atelier éditorial.
-4. Fournir un cahier des charges, les jalons, les défis facultatifs et les critères observables, sans solution d’exercice. Définir les indices du plus léger au plus explicite. Pour chaque illustration, joindre la source, le droit d’usage et le texte alternatif.
+4. Fournir un cahier des charges, les jalons, les défis facultatifs et les critères observables, sans solution d’exercice. Renseigner les indices non vides dans `hints` du fichier `experiences/<id>/metadata.json`, du plus léger au plus explicite. Pour chaque illustration, joindre la source, le droit d’usage et le texte alternatif.
 5. Pour une démonstration, indiquer l’ID du projet et éventuellement le SHA, avec le résultat attendu si la démo est indisponible. Garder les sources personnelles hors remise sauf choix explicite de leur propriétaire.
 6. Remettre le JSON structurel, les métadonnées d’édition, les fichiers de cours, les ressources et la table de correspondance des IDs. Signaler les références non résolues et les cours non publiés.
 

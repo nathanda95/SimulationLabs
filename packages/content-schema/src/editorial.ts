@@ -26,6 +26,7 @@ export const editorialExperienceSchema = z
       replacedBy: id.optional(),
     }),
     learningObjectives: z.array(text),
+    hints: z.array(z.string().trim().min(1)).optional(),
     coursePath: markdown.optional(),
     briefPath: markdown.optional(),
     steps: z.array(section),
@@ -83,4 +84,5 @@ export type EditorialLesson = {
     preparation?: 'planned' | 'uncompiled';
   }[];
   learningObjectives: string[];
+  hints?: string[];
 };
