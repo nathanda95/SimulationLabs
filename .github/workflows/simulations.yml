@@ -19,9 +19,6 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: read
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       has_jobs: ${{ steps.plan.outputs.has_jobs }}
@@ -38,25 +35,9 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm --filter @simulation-academy/content-schema install --frozen-lockfile --ignore-scripts
       - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tooling/simulation -p "*_test.py"
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1
-        if: github.ref_type == 'tag' && github.repository == 'nathanda95/SimulationLabs'
-        with:
-          version: 1.3.0
-      - name: Lire le catalogue officiel épinglé
-        if: github.ref_type == 'tag' && github.repository == 'nathanda95/SimulationLabs'
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPROVED_CATALOG_REF: ${{ vars.SIMULATION_CATALOG_REF }}
-        run: |
-          set -euo pipefail
-          git merge-base --is-ancestor HEAD origin/main
-          ref=${APPROVED_CATALOG_REF:-ghcr.io/nathanda95/simulationlabs-content-releases@sha256:d08b393b218e69df96809b464c3dda997e4aba0c1a4f3e49d71ce44923af6818}
-          [[ "$ref" =~ ^ghcr\.io/nathanda95/simulationlabs-content-releases@sha256:[a-f0-9]{64}$ ]]
-          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          trap 'oras logout ghcr.io' EXIT
-          mkdir "$RUNNER_TEMP/simulation-catalog"
-          oras pull --output "$RUNNER_TEMP/simulation-catalog" "$ref"
-          python3 tooling/simulation/read-catalog.py "$RUNNER_TEMP/simulation-catalog/content.tar.gz" "$RUNNER_TEMP/simulation-catalog/catalog.json"
+      - name: Vérifier que le tag pointe sur un commit de main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor HEAD origin/main
       - id: plan
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -70,7 +51,7 @@ jobs:
           if [[ "$EVENT" == pull_request ]]; then args+=(--pr); fi
           if [[ "$EVENT" == workflow_dispatch ]]; then args+=(--project "$REQUESTED"); fi
           if [[ -n "$TAG_NAME" ]]; then
-            args+=(--tag "$TAG_NAME" --catalog "$RUNNER_TEMP/simulation-catalog/catalog.json")
+            args+=(--tag "$TAG_NAME" --catalog-identities tooling/simulation/catalog-identities.json)
           elif [[ -f content/pedagogical/catalog.json ]]; then
             args+=(--catalog content/pedagogical/catalog.json)
           elif [[ -f content/catalog.production.json ]]; then

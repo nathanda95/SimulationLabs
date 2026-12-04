@@ -1,0 +1,331 @@
+{
+  "version": "1.0.0",
+  "experiments": [
+    {
+      "id": "exp-001",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-002",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-003",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-004",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-005",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-006",
+      "worldId": "world-01"
+    },
+    {
+      "id": "exp-007",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-008",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-009",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-010",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-011",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-012",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-013",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-014",
+      "worldId": "world-02"
+    },
+    {
+      "id": "exp-015",
+      "worldId": "world-03"
+    },
+    {
+      "id": "exp-016",
+      "worldId": "world-03"
+    },
+    {
+      "id": "exp-017",
+      "worldId": "world-03"
+    },
+    {
+      "id": "exp-018",
+      "worldId": "world-03"
+    },
+    {
+      "id": "exp-019",
+      "worldId": "world-04"
+    },
+    {
+      "id": "exp-020",
+      "worldId": "world-04"
+    },
+    {
+      "id": "exp-021",
+      "worldId": "world-04"
+    },
+    {
+      "id": "exp-022",
+      "worldId": "world-04"
+    },
+    {
+      "id": "exp-023",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-024",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-025",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-026",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-027",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-028",
+      "worldId": "world-05"
+    },
+    {
+      "id": "exp-029",
+      "worldId": "world-06"
+    },
+    {
+      "id": "exp-030",
+      "worldId": "world-06"
+    },
+    {
+      "id": "exp-031",
+      "worldId": "world-06"
+    },
+    {
+      "id": "exp-032",
+      "worldId": "world-06"
+    },
+    {
+      "id": "exp-033",
+      "worldId": "world-06"
+    },
+    {
+      "id": "exp-034",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-035",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-036",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-037",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-038",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-039",
+      "worldId": "world-07"
+    },
+    {
+      "id": "exp-040",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-041",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-042",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-043",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-044",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-045",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-046",
+      "worldId": "world-08"
+    },
+    {
+      "id": "exp-047",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-048",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-049",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-050",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-051",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-052",
+      "worldId": "world-09"
+    },
+    {
+      "id": "exp-053",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-054",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-055",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-056",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-057",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-058",
+      "worldId": "world-10"
+    },
+    {
+      "id": "exp-059",
+      "worldId": "world-11"
+    },
+    {
+      "id": "exp-060",
+      "worldId": "world-11"
+    },
+    {
+      "id": "exp-061",
+      "worldId": "world-11"
+    },
+    {
+      "id": "exp-062",
+      "worldId": "world-11"
+    },
+    {
+      "id": "exp-063",
+      "worldId": "world-11"
+    },
+    {
+      "id": "exp-064",
+      "worldId": "world-12"
+    },
+    {
+      "id": "exp-065",
+      "worldId": "world-12"
+    },
+    {
+      "id": "exp-066",
+      "worldId": "world-12"
+    },
+    {
+      "id": "exp-067",
+      "worldId": "world-12"
+    },
+    {
+      "id": "exp-068",
+      "worldId": "world-12"
+    },
+    {
+      "id": "exp-069",
+      "worldId": "world-12"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss-01",
+      "worldId": "world-01"
+    },
+    {
+      "id": "boss-02",
+      "worldId": "world-02"
+    },
+    {
+      "id": "boss-03",
+      "worldId": "world-03"
+    },
+    {
+      "id": "boss-04",
+      "worldId": "world-04"
+    },
+    {
+      "id": "boss-05",
+      "worldId": "world-05"
+    },
+    {
+      "id": "boss-06",
+      "worldId": "world-06"
+    },
+    {
+      "id": "boss-07",
+      "worldId": "world-07"
+    },
+    {
+      "id": "boss-08",
+      "worldId": "world-08"
+    },
+    {
+      "id": "boss-09",
+      "worldId": "world-09"
+    },
+    {
+      "id": "boss-10",
+      "worldId": "world-10"
+    },
+    {
+      "id": "boss-11",
+      "worldId": "world-11"
+    },
+    {
+      "id": "boss-12",
+      "worldId": "world-12"
+    }
+  ]
+}

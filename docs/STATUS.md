@@ -485,3 +485,6 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Un tag `sim/<id>/vX.Y.Z` sur un commit de `main` sélectionne le projet personnel Web ready. Le plan compare ses identifiants au catalogue officiel lu dans GHCR par digest. La publication peut initialiser un marqueur OCI et vérifie la confidentialité du paquet avant d’y envoyer le bundle.
 - L’association automatique est limitée au compte Academy configuré via `SIMULATION_PROJECT_OWNER_ID`. Le projet suit l’ID canonique de l’expérience. Le lecteur conserve le build fictif temporaire tant que le premier vrai build n’est pas installé.
 - Recette locale avec le catalogue actif en lecture seule et un projet technique temporaire : `sim/exp-001/v0.1.0` sélectionne uniquement les cibles d’Expérience 01. Un ID inconnu ou un catalogue absent bloque la publication. La recette GHCR nécessite le premier vrai tag personnel et les droits de lecture du package éditorial par GitHub Actions. Aucun projet personnel n’a été modifié.
+
+
+- Premier tag fictif `sim/exp-001/v0.1.0` : plan de publication bloqué par le digest éditorial introuvable dans GHCR. La CI valide désormais l’identité des projets contre une projection versionnée du catalogue 1.0.0 actif, sans exporter les documents du cours. Le test de reprise utilise `sim/exp-001/v0.1.1`.

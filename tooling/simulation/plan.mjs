@@ -1,7 +1,12 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import process from 'node:process';
-import { createCatalogSchema } from '../../packages/content-schema/src/index.ts';
+import { URL } from 'node:url';
+import { createRequire } from 'node:module';
+import {
+  catalogIdSchema,
+  createCatalogSchema,
+} from '../../packages/content-schema/src/index.ts';
 import {
   affectsSimulations,
   changedPaths,
@@ -10,6 +15,24 @@ import {
 } from './changes.mjs';
 import { validateExperiences, validateProject } from './projects.mjs';
 
+const { z } = createRequire(
+  new URL('../../packages/content-schema/package.json', import.meta.url),
+)('zod');
+const identity = z.strictObject({
+  id: catalogIdSchema,
+  worldId: catalogIdSchema,
+});
+const identities = z
+  .strictObject({
+    version: z.string().regex(/^\d+\.\d+\.\d+$/),
+    experiments: z.array(identity).min(1),
+    bosses: z.array(identity),
+  })
+  .refine((catalog) => {
+    const ids = [...catalog.experiments, ...catalog.bosses].map(({ id }) => id);
+    return new Set(ids).size === ids.length;
+  }, 'Identifiant de catalogue répété.');
+
 const { values } = parseArgs({
   options: {
     before: { type: 'string' },
@@ -17,6 +40,7 @@ const { values } = parseArgs({
     pr: { type: 'boolean' },
     project: { type: 'string' },
     catalog: { type: 'string' },
+    'catalog-identities': { type: 'string' },
     tag: { type: 'string' },
   },
 });
@@ -26,11 +50,17 @@ const paths = releaseProject
   : changedPaths({ ...values, pullRequest: values.pr });
 let include = [];
 if (values.project || affectsSimulations(paths)) {
-  const catalog = values.catalog
-    ? createCatalogSchema('production').parse(
-        JSON.parse(await readFile(values.catalog, 'utf8')),
-      )
-    : undefined;
+  let catalog;
+  if (values.catalog) {
+    catalog = createCatalogSchema('production').parse(
+      JSON.parse(await readFile(values.catalog, 'utf8')),
+    );
+  } else if (values['catalog-identities']) {
+    const value = JSON.parse(
+      await readFile(values['catalog-identities'], 'utf8'),
+    );
+    catalog = { ...identities.parse(value), mode: 'production' };
+  }
   const experiences = await validateExperiences('experiences', catalog, {
     allowMissingCatalog: !releaseProject,
   });

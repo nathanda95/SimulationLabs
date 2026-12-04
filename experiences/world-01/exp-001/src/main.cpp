@@ -29,7 +29,7 @@ void frame() {
     BeginDrawing();
     ClearBackground({8, 13, 22, 255});
     DrawText("HORLOGE PRISMATIQUE", 24, 21, 28, RAYWHITE);
-    DrawText("EXP-001 / RECETTE TECHNIQUE FICTIVE / v0.1.0", 24, 55, 16, LIGHTGRAY);
+    DrawText("EXP-001 / RECETTE TECHNIQUE FICTIVE / v0.1.1", 24, 55, 16, LIGHTGRAY);
     for (int ring = 0; ring < 3; ++ring) {
         const float radius = 44.0F + ring * 32.0F;
         const float direction = ring == 1 ? -1.0F : 1.0F;
