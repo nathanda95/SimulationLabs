@@ -14,6 +14,12 @@ const bindingsSchema = z.array(
     experienceId: catalogIdSchema,
     projectId: catalogIdSchema,
     target: z.enum(['web', 'native']),
+    demoFixture: z
+      .strictObject({
+        projectId: catalogIdSchema,
+        commit: z.string().regex(/^[a-f0-9]{40}$/),
+      })
+      .optional(),
   }),
 );
 
@@ -43,6 +49,12 @@ export function simulationAccess(
     const owners = personal.get(projectId) ?? new Set<string>();
     owners.add(userId);
     personal.set(projectId, owners);
+  }
+  for (const { userId, demoFixture } of bindings) {
+    if (!demoFixture) continue;
+    const owners = personal.get(demoFixture.projectId) ?? new Set<string>();
+    owners.add(userId);
+    personal.set(demoFixture.projectId, owners);
   }
   for (const entry of editorial?.values() ?? []) {
     if (entry.status !== 'published') continue;
@@ -111,9 +123,10 @@ export function registerWorkshopSimulations(
         ({ userId, experienceId }) =>
           userId === request.sessionUser!.id && experienceId === id.data,
       );
+      const demo = reference ?? personal?.demoFixture;
       return {
-        demo: reference
-          ? await resolve(reference.projectId, reference.commit)
+        demo: demo
+          ? await resolve(demo.projectId, demo.commit)
           : { state: 'absent' },
         personal:
           personal?.target === 'native'
