@@ -2,7 +2,7 @@ import { CommitProof } from './commit-proof';
 import { lazy, Suspense } from 'react';
 import { JournalPanel } from '../journal/journal';
 import { MedalChecklist } from './medal-checklist';
-import { OrbitSimulation } from './orbit-simulation';
+import { WorkshopSimulationPanel } from './simulations';
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { WorkshopDetails } from '@simulation-academy/domain';
@@ -230,11 +230,13 @@ function WorkshopContent({
               >
                 <Card className="workshop-content">
                   <h2>{label}</h2>
-                  {id === 'simulation' &&
-                    active === id &&
-                    details.content?.demo === 'orbit-preview' && (
-                      <OrbitSimulation />
-                    )}
+                  {id === 'simulation' && active === id && (
+                    <WorkshopSimulationPanel
+                      key={nodeId}
+                      nodeId={nodeId}
+                      canvas={details.content?.demo === 'orbit-preview'}
+                    />
+                  )}
                   {lesson && (id === 'cours' || documents?.length) ? (
                     active === id && (
                       <Suspense

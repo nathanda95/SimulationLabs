@@ -42,13 +42,21 @@ export function registerMuseum(
   requireUser: preHandlerAsyncHookHandler,
   requireOrigin: preHandlerAsyncHookHandler,
   registryRoot?: string,
+  canReadSimulation: (
+    userId: string,
+    projectId: string,
+    commit: string,
+  ) => boolean = () => true,
 ) {
   const repository = (request: FastifyRequest) =>
     museumRepository(db, request.sessionUser!.id);
   async function resolveArtifact(
+    userId: string,
     artifact: z.infer<typeof museumArtifactSchema> | null,
   ) {
     if (!artifact) return null;
+    if (!canReadSimulation(userId, artifact.id, artifact.commit))
+      return undefined;
     const project =
       registryRoot && (await findSimulation(registryRoot, artifact.id));
     if (
@@ -83,7 +91,7 @@ export function registerMuseum(
     const body = create.safeParse(request.body);
     if (!body.success) return reply.code(400).send(invalid);
     const { artifact, ...draft } = body.data;
-    const reference = await resolveArtifact(artifact);
+    const reference = await resolveArtifact(request.sessionUser!.id, artifact);
     if (reference === undefined) return reply.code(422).send(unavailable);
     const experiment = catalog?.experiments.find(
       ({ id }) => id === body.data.experimentId,
@@ -124,7 +132,9 @@ export function registerMuseum(
       const repo = museumRepository(tx, userId);
       if (!(await repo.get(id))) return undefined;
       const reference =
-        artifact === undefined ? undefined : await resolveArtifact(artifact);
+        artifact === undefined
+          ? undefined
+          : await resolveArtifact(request.sessionUser!.id, artifact);
       if (artifact !== undefined && reference === undefined) return null;
       return (await repo.update(id, patch, reference))
         ? repo.get(id, true)

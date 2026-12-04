@@ -123,6 +123,15 @@ export type MuseumPiece = Omit<MuseumDraft, 'experimentId'> & {
 
 export type MuseumArtifact = { id: string; commit: string; digest: string };
 
+export type WorkshopSimulation =
+  | { state: 'absent' | 'native-only' | 'unavailable' }
+  | { state: 'available'; artifact: MuseumArtifact };
+
+export type WorkshopSimulations = {
+  demo: WorkshopSimulation;
+  personal: WorkshopSimulation;
+};
+
 export type MuseumVersion = Pick<
   MuseumPiece,
   'title' | 'description' | 'thumbnail'

@@ -86,9 +86,14 @@ export async function findSimulation(root: string, id: string) {
 export function registerSimulations(
   app: FastifyInstance,
   requireUser: preHandlerAsyncHookHandler,
-  options: { root: string; assetsOrigin: string; appOrigin: string },
+  options: {
+    root: string;
+    assetsOrigin: string;
+    appOrigin: string;
+    canRead?: (userId: string, projectId: string, commit?: string) => boolean;
+  },
 ) {
-  const { root, appOrigin, assetsOrigin } = options;
+  const { root, appOrigin, assetsOrigin, canRead = () => true } = options;
   const platform = validateOrigin(appOrigin);
   const assets = validateOrigin(assetsOrigin);
   if (
@@ -101,11 +106,10 @@ export function registerSimulations(
   const sign = (id: string, commit: string, expiry: string) =>
     createHmac('sha256', key).update(`${id}/${commit}/${expiry}`).digest();
 
-  app.get('/api/simulations', { preHandler: requireUser }, async () =>
-    Object.entries(await loadSimulationRegistry(root)).map(([id, version]) => ({
-      id,
-      latest: version.latest,
-    })),
+  app.get('/api/simulations', { preHandler: requireUser }, async (request) =>
+    Object.entries(await loadSimulationRegistry(root))
+      .filter(([id]) => canRead(request.sessionUser!.id, id))
+      .map(([id, version]) => ({ id, latest: version.latest })),
   );
   app.get(
     '/api/simulations/:id',
@@ -117,11 +121,19 @@ export function registerSimulations(
       const simulation = id.success
         ? await findSimulation(root, id.data)
         : undefined;
-      if (!simulation)
+      const versions =
+        simulation && id.success
+          ? Object.values(simulation.versions).filter(({ commit }) =>
+              canRead(request.sessionUser!.id, id.data, commit),
+            )
+          : [];
+      if (!simulation || versions.length === 0)
         return reply.code(404).send({ error: 'Simulation indisponible.' });
       return {
-        latest: simulation.latest,
-        versions: Object.values(simulation.versions).map(
+        latest: versions.some(({ commit }) => commit === simulation.latest)
+          ? simulation.latest
+          : versions[0]!.commit,
+        versions: versions.map(
           ({
             commit,
             digest,
@@ -149,6 +161,8 @@ export function registerSimulations(
       const input = location.safeParse(request.params);
       if (!input.success) return reply.code(404).send();
       const { id, commit } = input.data;
+      if (!canRead(request.sessionUser!.id, id, commit))
+        return reply.code(404).send();
       const version = (await findSimulation(root, id))?.versions[commit];
       const digest = (request.query as { digest?: unknown }).digest;
       if (!version || (digest !== undefined && digest !== version.digest))

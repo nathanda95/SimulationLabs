@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -970,6 +970,11 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     digest: `sha256:${'b'.repeat(64)}`,
   };
   const newer = { ...artifact, commit: 'c'.repeat(40) };
+  for (const { id, commit } of [artifact, newer]) {
+    const directory = join(root, id, commit, 'files');
+    await mkdir(directory, { recursive: true });
+    await writeFile(join(directory, 'index.html'), 'x');
+  }
   const publish = (latest: string) =>
     writeFile(
       join(root, 'registry.json'),
@@ -1002,6 +1007,35 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     origin,
     secureCookies: true,
     simulations: { root, assetsOrigin: 'https://assets.example.invalid' },
+    editorial: new Map([
+      [
+        first.id,
+        {
+          status: 'published',
+          lesson: {
+            documents: [],
+            illustrations: [],
+            simulations: [{ projectId: artifact.id, commit: artifact.commit }],
+            learningObjectives: [],
+          },
+          assets: new Map(),
+        },
+      ],
+    ]),
+    simulationBindings: [
+      {
+        userId: owner.id,
+        experienceId: first.id,
+        projectId: artifact.id,
+        target: 'web',
+      },
+      {
+        userId: owner.id,
+        experienceId: second.id,
+        projectId: 'native-fixture',
+        target: 'native',
+      },
+    ],
     catalog,
   });
   try {
@@ -1124,7 +1158,43 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     const previous = updated.json().versions[1];
     assert.deepEqual(previous.tags, ['orbite']);
     assert.deepEqual(previous.artifact, artifact);
+    const sources = (cookie: string, id = first.id) =>
+      app.inject({ url: `/api/lab/${id}/simulations`, headers: { cookie } });
+    assert.equal((await sources('')).statusCode, 401);
+    assert.deepEqual((await sources(a)).json().personal, {
+      state: 'available',
+      artifact,
+    });
+    assert.deepEqual((await sources(b)).json().personal, { state: 'absent' });
+    assert.deepEqual((await sources(a, second.id)).json().personal, {
+      state: 'native-only',
+    });
     await publish(newer.commit);
+    assert.deepEqual((await sources(a)).json(), {
+      demo: { state: 'available', artifact },
+      personal: { state: 'available', artifact: newer },
+    });
+
+    const foreign = await app.inject({
+      url: `/api/simulations/${artifact.id}`,
+      headers: { cookie: b },
+    });
+    assert.equal(foreign.statusCode, 200);
+    assert.deepEqual(
+      foreign
+        .json()
+        .versions.map((version: { commit: string }) => version.commit),
+      [artifact.commit],
+    );
+    assert.equal(
+      (
+        await app.inject({
+          url: `/api/simulations/${artifact.id}/${newer.commit}/launch`,
+          headers: { cookie: b },
+        })
+      ).statusCode,
+      404,
+    );
     const launch = await app.inject({
       url: `/api/simulations/${artifact.id}/${previous.artifact.commit}/launch?${new URLSearchParams({ digest: previous.artifact.digest })}`,
       headers: { cookie: a },

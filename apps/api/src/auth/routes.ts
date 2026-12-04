@@ -4,6 +4,11 @@ import { registerCommitProofs } from '../github/proofs.ts';
 import { registerGitHub } from '../github/routes.ts';
 import type { GitHubConfig } from '../github/routes.ts';
 import type { EditorialContent } from '../content/editorial.ts';
+import {
+  registerWorkshopSimulations,
+  simulationAccess,
+} from '../simulations/workshop.ts';
+import type { SimulationBinding } from '../simulations/workshop.ts';
 import { registerSimulations } from '../simulations/routes.ts';
 import { registerMuseum } from '../museum/routes.ts';
 import { registerNotes } from '../notes/routes.ts';
@@ -45,6 +50,7 @@ export function registerAuth(
     githubFetch?: typeof fetch;
     editorial?: EditorialContent;
     simulations?: { root: string; assetsOrigin: string };
+    simulationBindings?: readonly SimulationBinding[];
   },
 ) {
   const { db, origin, secureCookies } = options;
@@ -182,10 +188,15 @@ export function registerAuth(
       tokenFrom,
       options.githubFetch,
     );
+    const canReadSimulation = simulationAccess(
+      options.simulationBindings ?? [],
+      options.editorial,
+    );
     if (options.simulations)
       registerSimulations(routes, requireUser, {
         ...options.simulations,
         appOrigin: origin,
+        canRead: canReadSimulation,
       });
     registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
     registerMuseum(
@@ -195,8 +206,17 @@ export function registerAuth(
       requireUser,
       requireOrigin,
       options.simulations?.root,
+      canReadSimulation,
     );
     if (options.catalog) {
+      registerWorkshopSimulations(
+        routes,
+        requireUser,
+        options.catalog,
+        options.editorial,
+        options.simulations?.root,
+        options.simulationBindings ?? [],
+      );
       registerCommitProofs(
         routes,
         db,

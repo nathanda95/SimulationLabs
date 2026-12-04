@@ -63,3 +63,22 @@ unset sa_password
 ```
 
 Le contrôle ouvre les deux versions en iframe et vérifie WASM, .data, MIME et refus des accès sans session ou avec un jeton invalide. Vérifier que le job GHCR publie et que le pull fonctionne avec le premier projet ready approuvé. Recetter séparément la session Access sur les deux origines avant la mise en ligne.
+
+## Choisir une source dans l’atelier
+
+L’onglet Simulation propose la démo éditoriale si une référence explicite projet + SHA est publiée pour l’expérience. Le lecteur « Ma simulation » suit le dernier build Web installé au prochain lancement ou rechargement. Une preuve GitHub reste indépendante.
+
+Pour associer un projet personnel, renseigner `SIMULATION_BINDINGS_PATH=/var/lib/simulation-labs/content/simulation-bindings.json` dans l’environnement de production. L’opérateur dépose le fichier JSON ci-dessous dans le répertoire hôte monté en lecture seule sous ce chemin. Utiliser l’UUID du compte Academy, l’ID canonique de l’expérience et l’ID déclaré dans `simulation.json`. Le fichier est facultatif. Une cible `native` indique l’absence de cible navigateur.
+
+```json
+[
+  {
+    "userId": "f107d04c-0fbd-4bdd-961b-0f49773d64f8",
+    "experienceId": "fixture-experiment-a",
+    "projectId": "demo-raylib",
+    "target": "web"
+  }
+]
+```
+
+L’association est chargée au démarrage de l’API. Une installation ultérieure est lue directement dans le registre sans redémarrage. Le chargement de la page HTML dans l’iframe ne certifie pas la réussite de l’initialisation propre au bundle. Les commandes internes restent celles du bundle et aucun canal de messages n’est activé.

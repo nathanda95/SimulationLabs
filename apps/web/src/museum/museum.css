@@ -151,9 +151,3 @@
   flex-wrap: wrap;
   gap: var(--sa-space-4);
 }
-
-.museum-simulation {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-}

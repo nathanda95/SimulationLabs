@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@simulation-academy/ui';
+import { SimulationPlayer } from '../simulations/player';
 import type { MuseumArtifact } from '@simulation-academy/domain';
 
 export function MuseumBuildPicker({
@@ -99,50 +99,10 @@ export function MuseumBuildPicker({
 }
 
 export function MuseumBuild({ artifact }: { artifact: MuseumArtifact }) {
-  const [url, setUrl] = useState<string>();
-  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
-
-  async function launch() {
-    setState('loading');
-    try {
-      const { id, commit, digest } = artifact;
-      const response = await fetch(
-        `/api/simulations/${id}/${commit}/launch?${new URLSearchParams({ digest })}`,
-      );
-      if (!response.ok) throw new Error();
-      const result = await response.json();
-      setUrl(result.url);
-      setState('idle');
-    } catch {
-      setState('error');
-    }
-  }
-
   return (
-    <>
-      <p>
-        Build <code>{artifact.commit.slice(0, 12)}</code>
-      </p>
-      {url ? (
-        <div>
-          <Button onClick={() => setUrl(undefined)}>
-            Fermer la simulation
-          </Button>
-          <iframe
-            className="museum-simulation"
-            title="Simulation de cette version"
-            src={url}
-            sandbox="allow-scripts allow-same-origin"
-            referrerPolicy="no-referrer"
-            allowFullScreen
-          />
-        </div>
-      ) : (
-        <Button onClick={() => void launch()} disabled={state === 'loading'}>
-          {state === 'loading' ? 'Chargement…' : 'Ouvrir cette simulation'}
-        </Button>
-      )}
-      {state === 'error' && <p role="alert">Build indisponible.</p>}
-    </>
+    <SimulationPlayer
+      title="Simulation de cette version"
+      resolve={async () => artifact}
+    />
   );
 }

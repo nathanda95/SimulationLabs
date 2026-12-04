@@ -43,7 +43,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-023 | accepted | Utilisateur, 4 décembre 2026, recette en production |
 | SA-024 | ready_for_review | Historique, tags, recherche et build épinglé vérifiés |
 | SA-025 | ready_for_review | Reprise, premier parcours et réessais vérifiés |
-| SA-026 | pending | — |
+| SA-026 | ready_for_review | Résolution des sources et lecteur isolé vérifiés |
 | SA-027 | pending | — |
 | SA-028 | pending | — |
 | SA-029 | pending | — |
@@ -436,3 +436,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Le QG propose la dernière expérience commencée et jouable, affiche sa date de début et donne accès au choix d’une autre mission. Les expériences annoncées sont exclues des suggestions. Une erreur de démarrage laisse un bouton de réessai. Aucune durée d’absence ne modifie les acquis.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest dont horloge avancée et panne simulée, build, 8 intégrations PostgreSQL et 1 scénario Chromium réussi via `E2E_WEB_PORT=15173 E2E_API_PORT=15001 pnpm test:e2e` (1 scénario éditorial ignoré par sa configuration).
 - Recette en production : démarrer une expérience, retourner au QG, vérifier la date, cliquer sur Reprendre et vérifier le retour à l’atelier. Vérifier la navigation Choisir une autre mission. Simuler une panne réseau dans les outils du navigateur, puis rétablir le réseau et choisir Réessayer. Les compteurs et médailles doivent rester identiques.
+
+### SA-026 — Lecteur Web dans l’atelier
+
+- Le lecteur isolé est partagé avec le musée. La démo suit un SHA éditorial explicite, la simulation personnelle suit le dernier build du projet associé au compte via le fichier serveur documenté. Les preuves GitHub ne pilotent aucune sélection. Un autre compte peut uniquement lire le build de démo explicitement épinglé lorsqu’un projet est associé à un propriétaire.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 2 scénarios Chromium réussis via `E2E_WEB_PORT=15174 E2E_API_PORT=15002 pnpm test:e2e` (1 scénario éditorial ignoré par sa configuration). La recette du lecteur utilise un module WASM minimal fictif et deux SHA de test. Vérifiés : changement de latest, isolation du DOM, fermeture, relance, reprise après 503, Canvas et accès au carnet.
+- Recette en production : dans Simulation, basculer entre Démo du cours et Ma simulation. Sans build, vérifier l’état vide et le carnet. Avec un projet personnel installé et associé, lancer, fermer et repromouvoir une version, puis relancer pour voir le nouveau SHA. La démo reste sur son SHA. Le registre de production était vide lors de la vérification serveur. Le lancement Raylib avec les deux sessions Access reste à tester dès qu’un bundle est installé. L’iframe ne dispose d’aucun bridge pour confirmer l’initialisation interne du bundle.

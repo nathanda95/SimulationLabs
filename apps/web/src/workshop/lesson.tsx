@@ -80,7 +80,7 @@ function DemoStatus({
 }) {
   const [available, setAvailable] = useState<boolean | null>(null);
   useEffect(() => {
-    if (reference.preparation) return;
+    if (reference.preparation || !reference.commit) return;
     const controller = new AbortController();
     async function check() {
       try {
@@ -90,14 +90,13 @@ function DemoStatus({
         );
         if (!response.ok) throw new Error();
         const result: {
-          latest?: string;
           versions: { commit: string; entrypoint?: string }[];
         } = await response.json();
         if (!controller.signal.aborted)
           setAvailable(
             result.versions.some(
               (version) =>
-                version.commit === (reference.commit ?? result.latest) &&
+                version.commit === reference.commit &&
                 Boolean(version.entrypoint),
             ),
           );
@@ -115,11 +114,13 @@ function DemoStatus({
         ? 'Démonstration en cours de préparation'
         : reference.preparation === 'uncompiled'
           ? 'Démonstration non compilée'
-          : available === true
-            ? 'Démonstration disponible dans le registre'
-            : available === false
-              ? 'Démonstration indisponible'
-              : 'Vérification de la démonstration…'}
+          : !reference.commit
+            ? 'Aucune version de démonstration épinglée'
+            : available === true
+              ? 'Démonstration disponible dans le registre'
+              : available === false
+                ? 'Démonstration indisponible'
+                : 'Vérification de la démonstration…'}
     </li>
   );
 }

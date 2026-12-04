@@ -145,3 +145,19 @@
   color: var(--sa-primary);
   font-family: var(--sa-font-mono);
 }
+
+.workshop-simulation-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sa-space-2);
+  margin-block-end: var(--sa-space-4);
+}
+
+.workshop-simulation-source select {
+  max-inline-size: 100%;
+  padding: var(--sa-space-2);
+  background: var(--sa-surface);
+  color: var(--sa-text);
+  border: 1px solid var(--sa-border);
+}
