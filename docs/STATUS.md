@@ -42,7 +42,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-022 | accepted | Utilisateur, 4 décembre 2026, recette en production |
 | SA-023 | accepted | Utilisateur, 4 décembre 2026, recette en production |
 | SA-024 | ready_for_review | Historique, tags, recherche et build épinglé vérifiés |
-| SA-025 | pending | — |
+| SA-025 | ready_for_review | Reprise, premier parcours et réessais vérifiés |
 | SA-026 | pending | — |
 | SA-027 | pending | — |
 | SA-028 | pending | — |
@@ -430,3 +430,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Migration `0005_museum_history` : conserve les miniatures et références existantes, initialise l’historique et ajoute un instantané à chaque modification. Les références ID/SHA/digest utilisent le contrat déjà contrôlé par la sauvegarde. La promotion du dernier build conserve les versions historiques. Aucune purge automatique n’est activée.
 - Vérifications : `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66), `pnpm build`, `E2E_WEB_PORT=15173 E2E_API_PORT=15001 pnpm test:e2e` (8 intégrations PostgreSQL et 1 scénario Chromium réussi, 1 scénario éditorial ignoré par sa configuration). Le port Chromium par défaut était réservé par Windows. Le test PostgreSQL vérifie le SHA lancé après changement de latest.
 - Recette en production : au Musée, créer une pièce avec deux tags, puis modifier son titre. Sélectionner la version 1 et vérifier son titre et ses tags. Revenir à la galerie et vérifier que recherche et filtre se combinent. Si un build est installé, l’attacher à la pièce et vérifier que l’ancien build reste jouable après une promotion. Une pièce sans build conserve sa miniature.
+
+### SA-025 — Reprise au QG
+
+- Le QG propose la dernière expérience commencée et jouable, affiche sa date de début et donne accès au choix d’une autre mission. Les expériences annoncées sont exclues des suggestions. Une erreur de démarrage laisse un bouton de réessai. Aucune durée d’absence ne modifie les acquis.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest dont horloge avancée et panne simulée, build, 8 intégrations PostgreSQL et 1 scénario Chromium réussi via `E2E_WEB_PORT=15173 E2E_API_PORT=15001 pnpm test:e2e` (1 scénario éditorial ignoré par sa configuration).
+- Recette en production : démarrer une expérience, retourner au QG, vérifier la date, cliquer sur Reprendre et vérifier le retour à l’atelier. Vérifier la navigation Choisir une autre mission. Simuler une panne réseau dans les outils du navigateur, puis rétablir le réseau et choisir Réessayer. Les compteurs et médailles doivent rester identiques.

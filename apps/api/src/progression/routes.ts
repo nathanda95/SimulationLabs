@@ -327,7 +327,7 @@ export function registerProgression(
     );
   }
 
-  registerDashboard(app, db, catalog, requireUser);
+  registerDashboard(app, db, catalog, requireUser, unpublished);
   registerTrophies(app, db, catalog, requireUser);
 
   app.get('/api/progress', { preHandler: requireUser }, async (request) => ({

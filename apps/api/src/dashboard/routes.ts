@@ -14,6 +14,7 @@ export function registerDashboard(
   db: NodePgDatabase,
   catalog: Catalog,
   requireUser: preHandlerAsyncHookHandler,
+  unpublished: (id: string) => boolean,
 ) {
   const worlds = new Map(catalog.worlds.map(({ id, title }) => [id, title]));
   const activities = new Map(
@@ -46,7 +47,9 @@ export function registerDashboard(
         const resume = progress
           .filter(
             ({ nodeId }) =>
-              activities.has(nodeId) && nodes.get(nodeId) === 'in_progress',
+              activities.has(nodeId) &&
+              !unpublished(nodeId) &&
+              nodes.get(nodeId) === 'in_progress',
           )
           .sort(
             (a, b) =>
@@ -54,7 +57,7 @@ export function registerDashboard(
               a.nodeId.localeCompare(b.nodeId),
           )[0];
         const next = catalog.experiments.find(
-          ({ id }) => nodes.get(id) === 'available',
+          ({ id }) => !unpublished(id) && nodes.get(id) === 'available',
         );
         const medal = medals
           .filter(({ experimentId }) => activities.has(experimentId))
@@ -84,6 +87,7 @@ export function registerDashboard(
           medalCount: medals.length,
           noteCount,
           resume: resume ? activities.get(resume.nodeId)! : null,
+          resumedMissionStartedAt: resume?.startedAt?.toISOString() ?? null,
           next: next ? activities.get(next.id)! : null,
           victory: medal
             ? {

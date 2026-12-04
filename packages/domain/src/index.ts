@@ -151,6 +151,7 @@ export type DashboardSummary = {
   medalCount: number;
   noteCount: number;
   resume: DashboardActivity | null;
+  resumedMissionStartedAt: string | null;
   next: DashboardActivity | null;
   victory:
     | (DashboardActivity & { tier: EarnedMedal['tier']; awardedAt: string })

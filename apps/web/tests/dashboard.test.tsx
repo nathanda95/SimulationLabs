@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { DashboardSummary } from '@simulation-academy/domain';
 import { DashboardPage } from '../src/dashboard/dashboard';
@@ -19,6 +19,7 @@ const initial: DashboardSummary = {
   medalCount: 0,
   noteCount: 0,
   resume: null,
+  resumedMissionStartedAt: null,
   next: activity,
   victory: null,
   recentPieces: [],
@@ -26,6 +27,7 @@ const initial: DashboardSummary = {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 test('accueil du premier lancement à partir des états serveur', async () => {
@@ -44,6 +46,8 @@ test('accueil du premier lancement à partir des états serveur', async () => {
 });
 
 test('reprise directe et résumé de victoire issu du serveur', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2027-01-20T10:00:00Z'));
   vi.stubGlobal(
     'fetch',
     vi.fn(async () =>
@@ -52,6 +56,7 @@ test('reprise directe et résumé de victoire issu du serveur', async () => {
         firstVisit: false,
         totalXp: 100,
         resume: activity,
+        resumedMissionStartedAt: '2026-12-01T10:00:00Z',
         victory: {
           ...activity,
           tier: 'bronze',
@@ -68,4 +73,29 @@ test('reprise directe et résumé de victoire issu du serveur', async () => {
   ).toBe('/lab/fixture-a');
   expect(screen.getByText('100 XP', { exact: true })).toBeTruthy();
   expect(screen.getByText('Bronze', { exact: true })).toBeTruthy();
+});
+
+test('le QG récupère le premier parcours après une panne réseau', async () => {
+  const request = vi
+    .fn()
+    .mockRejectedValueOnce(new TypeError())
+    .mockResolvedValueOnce(Response.json(initial))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  vi.stubGlobal('fetch', request);
+  render(<DashboardPage />);
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'QG indisponible.',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: /Démarrer l’expérience/ }),
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Réessayer d’ouvrir l’atelier' }),
+  ).toBeTruthy();
+  expect(
+    screen
+      .getByRole('link', { name: /Choisir une autre mission/ })
+      .getAttribute('href'),
+  ).toBe('/campaign');
 });

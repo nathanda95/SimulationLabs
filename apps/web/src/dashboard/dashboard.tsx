@@ -83,12 +83,17 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
       if (!response.ok) throw new Error('Démarrage refusé.');
       location.assign(`/lab/${id}`);
     } catch {
-      setError('Atelier indisponible. Recharge le QG et réessaie.');
+      setError(
+        'Impossible d’ouvrir l’atelier. Tu peux réessayer ou explorer la campagne.',
+      );
     } finally {
       setBusy(false);
     }
   }
   const action = summary.resume ?? summary.next;
+  const startedAt = summary.resumedMissionStartedAt
+    ? new Date(summary.resumedMissionStartedAt)
+    : null;
   const stats = [
     {
       label: 'Expériences terminées',
@@ -107,6 +112,12 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
       {summary.firstVisit && (
         <p>Ton laboratoire est prêt pour ta première expérience.</p>
       )}
+      {!summary.firstVisit && !summary.resume && !summary.next && (
+        <p>
+          Tu peux revoir tes expériences dans la campagne et retrouver tes
+          observations dans le carnet.
+        </p>
+      )}
       <Card tone="orbital" className="dashboard-hero">
         <div className="dashboard-orbit" aria-hidden="true">
           <div className="sa-world-orb" />
@@ -121,6 +132,17 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
               {action.worldTitle} · {action.summary}
             </p>
           )}
+          {startedAt && (
+            <p>
+              Mission commencée le{' '}
+              <time dateTime={startedAt.toISOString()}>
+                {new Intl.DateTimeFormat('fr-FR', {
+                  dateStyle: 'medium',
+                }).format(startedAt)}
+              </time>
+              .
+            </p>
+          )}
           {summary.resume ? (
             <a className="dashboard-cta" href={`/lab/${summary.resume.id}`}>
               Reprendre l’expérience →
@@ -131,12 +153,21 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
               disabled={busy}
               onClick={() => void start(summary.next!.id)}
             >
-              {busy ? 'Ouverture…' : 'Démarrer l’expérience →'}
+              {busy
+                ? 'Ouverture…'
+                : error
+                  ? 'Réessayer d’ouvrir l’atelier'
+                  : 'Démarrer l’expérience →'}
             </Button>
           ) : (
             <a className="dashboard-cta" href="/campaign">
               Ouvrir la campagne →
             </a>
+          )}
+          {action && (
+            <p>
+              <a href="/campaign">Choisir une autre mission →</a>
+            </p>
           )}
           {error && <p role="alert">{error}</p>}
         </div>
