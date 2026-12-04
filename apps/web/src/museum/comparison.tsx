@@ -33,7 +33,7 @@ function compare(
 function VersionPreview({ version }: { version: MuseumVersion }) {
   return (
     <div>
-      <MuseumThumbnail kind={version.thumbnail} />
+      <MuseumThumbnail kind={version.thumbnail} url={version.thumbnailUrl} />
       <h3>{version.title}</h3>
       <p>{version.description || 'Sans description'}</p>
       <p>{version.tags.length ? version.tags.join(', ') : 'Sans tag'}</p>

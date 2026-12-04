@@ -1,3 +1,4 @@
+import { captureMuseumPreview } from './capture';
 import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -202,7 +203,10 @@ function Gallery({
             {filtered.map((entry) => (
               <li key={entry.id}>
                 <Card className="museum-piece">
-                  <MuseumThumbnail kind={entry.thumbnail} />
+                  <MuseumThumbnail
+                    kind={entry.thumbnail}
+                    url={entry.thumbnailUrl}
+                  />
                   <h2>
                     <a href={`/museum/${entry.id}`}>{entry.title}</a>
                   </h2>
@@ -306,6 +310,7 @@ function PieceDetail({
           )}
           <MuseumThumbnail
             kind={version ? version.thumbnail : piece.thumbnail}
+            url={version ? version.thumbnailUrl : piece.thumbnailUrl}
           />
           <PieceMeta
             entry={version ? { ...piece, tags: version.tags } : piece}
@@ -327,6 +332,7 @@ function PieceDetail({
           <PieceForm
             initial={piece}
             initialMeasurements={piece.versions?.[0]?.measurements}
+            initialArtifact={piece.versions?.[0]?.artifact}
             submitLabel="Enregistrer"
             valid
             save={async (fields) => {
@@ -374,10 +380,12 @@ type PieceFields = Pick<MuseumPiece, 'title' | 'description'> & {
   tags?: string[];
   artifact?: MuseumArtifact | null;
   measurements?: MuseumMeasurement[];
+  capture?: string;
 };
 function PieceForm({
   initial,
   initialMeasurements,
+  initialArtifact,
   save,
   submitLabel,
   valid,
@@ -385,6 +393,7 @@ function PieceForm({
 }: {
   initial?: PieceFields;
   initialMeasurements?: MuseumMeasurement[];
+  initialArtifact?: MuseumArtifact | null;
   save: (fields: PieceFields) => Promise<void>;
   submitLabel: string;
   valid: boolean;
@@ -434,7 +443,19 @@ function PieceForm({
         throw new Error(
           'Renseigne un nom distinct et une valeur valide pour chaque donnée.',
         );
-      await save({ title, description, tags: labels, artifact, measurements });
+      const selectedArtifact =
+        artifact === undefined ? initialArtifact : artifact;
+      const capture = selectedArtifact
+        ? await captureMuseumPreview(selectedArtifact)
+        : undefined;
+      await save({
+        title,
+        description,
+        tags: labels,
+        artifact: capture ? selectedArtifact : artifact,
+        measurements,
+        capture,
+      });
       setFeedback({ error: false, message: 'Enregistré.' });
     } catch (error) {
       setFeedback({

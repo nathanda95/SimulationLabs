@@ -1380,6 +1380,29 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     const fallback = await create({ ...data, experimentId: second.id });
     assert.equal(fallback.statusCode, 201);
     assert.equal(fallback.json().thumbnail, null);
+    const capture =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
+    const captured = await create({ ...data, artifact, capture });
+    assert.equal(captured.statusCode, 201);
+    const capturedEntry = captured.json();
+    assert.match(capturedEntry.thumbnailUrl, /\/thumbnail$/);
+    const readCapture = (cookie: string) =>
+      app.inject({ url: capturedEntry.thumbnailUrl, headers: { cookie } });
+    assert.equal((await readCapture(b)).statusCode, 404);
+    const image = await readCapture(a);
+    assert.equal(image.headers['content-type'], 'image/png');
+    assert.equal(image.rawPayload.toString('base64'), capture);
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: `/api/museum/items/${capturedEntry.id}`,
+          headers: { cookie: a, origin },
+        })
+      ).statusCode,
+      204,
+    );
+
     const fallbackPath = `/api/museum/items/${fallback.json().id}`;
     const fallbackDetail = await app.inject({
       url: fallbackPath,

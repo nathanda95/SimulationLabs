@@ -3,19 +3,29 @@ import type { MuseumPiece } from '@simulation-academy/domain';
 import orbitPreview from './orbit-preview.png';
 import './museum.css';
 
-export function MuseumThumbnail({ kind }: { kind: MuseumPiece['thumbnail'] }) {
-  const [failed, setFailed] = useState(false);
+export function MuseumThumbnail({
+  kind,
+  url,
+}: {
+  kind: MuseumPiece['thumbnail'];
+  url?: string;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const capture = url && failed !== url ? url : undefined;
+  const source = capture ?? orbitPreview;
   return (
     <div className="museum-thumbnail">
-      {!failed ? (
+      {failed !== orbitPreview ? (
         <img
-          src={orbitPreview}
+          src={source}
           alt={
-            kind === 'orbit-preview'
-              ? 'Signal cyan sur une orbite elliptique'
-              : 'Illustration générique de la pièce'
+            capture
+              ? 'Capture de la simulation'
+              : kind === 'orbit-preview'
+                ? 'Signal cyan sur une orbite elliptique'
+                : 'Illustration générique de la pièce'
           }
-          onError={() => setFailed(true)}
+          onError={() => setFailed(source)}
         />
       ) : (
         <span className="museum-thumbnail-fallback">

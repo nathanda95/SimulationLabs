@@ -1,3 +1,4 @@
+import { readMuseumCapture } from './capture.ts';
 import { createHash, randomBytes } from 'node:crypto';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -223,7 +224,12 @@ export function registerMuseumShares(
       artifact && version?.digest === artifact.digest
         ? `${assets!.assetsOrigin}/s/${input.data.token}/files/${version.entrypoint}`
         : undefined;
-    return renderSharePage(title, share.preview === 'orbit-preview', frame);
+    return renderSharePage(
+      title,
+      share.preview === 'orbit-preview',
+      frame,
+      readMuseumCapture(share.metadata),
+    );
   });
 
   if (!assets) return;

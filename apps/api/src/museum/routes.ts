@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
 import { findSimulation } from '../simulations/routes.ts';
 import { measurementsSchema } from './measurements.ts';
+import { museumCaptureSchema } from './capture.ts';
 import { museumArtifactSchema } from './artifact.ts';
 import { museumRepository } from './repository.ts';
 
@@ -25,6 +26,7 @@ const options = fields.extend({
     .transform((tags) => [...new Set(tags)]),
   artifact: museumArtifactSchema.nullable(),
   measurements: measurementsSchema,
+  capture: museumCaptureSchema.optional(),
 });
 const create = options.extend({
   tags: options.shape.tags.default([]),
@@ -74,7 +76,7 @@ export function registerMuseum(
   };
   const write = {
     preHandler: [requireUser, requireOrigin],
-    bodyLimit: 16 * 1024,
+    bodyLimit: 112 * 1024,
   };
   app.get('/api/museum', { preHandler: requireUser }, async (request) =>
     repository(request).list(),
@@ -90,10 +92,28 @@ export function registerMuseum(
     },
   );
 
+  app.get(
+    '/api/museum/items/:id/versions/:versionId/thumbnail',
+    { preHandler: requireUser },
+    async (request, reply) => {
+      const params = identifier
+        .extend({ versionId: z.uuid() })
+        .safeParse(request.params);
+      if (!params.success) return reply.code(404).send(missing);
+      const capture = await repository(request).capture(
+        params.data.id,
+        params.data.versionId,
+      );
+      return capture
+        ? reply.type('image/png').send(Buffer.from(capture, 'base64'))
+        : reply.code(404).send(missing);
+    },
+  );
+
   app.post('/api/museum/items', write, async (request, reply) => {
     const body = create.safeParse(request.body);
     if (!body.success) return reply.code(400).send(invalid);
-    const { artifact, measurements, ...draft } = body.data;
+    const { artifact, measurements, capture, ...draft } = body.data;
     const reference = await resolveArtifact(request.sessionUser!.id, artifact);
     if (reference === undefined) return reply.code(422).send(unavailable);
     const experiment = catalog?.experiments.find(
@@ -115,6 +135,7 @@ export function registerMuseum(
         experiment.workshop?.demo ?? null,
         reference,
         measurements,
+        capture,
       );
     });
     if (!item)
@@ -129,7 +150,8 @@ export function registerMuseum(
     const params = identifier.safeParse(request.params);
     const body = edit.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send(invalid);
-    const { artifact, measurements, ...patch } = body.data;
+    const { artifact, measurements, capture, ...patch } = body.data;
+    if (capture && !artifact) return reply.code(400).send(invalid);
     const id = params.data.id;
     const userId = request.sessionUser!.id;
     const updated = await db.transaction(async (tx) => {
@@ -140,7 +162,7 @@ export function registerMuseum(
           ? undefined
           : await resolveArtifact(request.sessionUser!.id, artifact);
       if (artifact !== undefined && reference === undefined) return null;
-      return (await repo.update(id, patch, reference, measurements))
+      return (await repo.update(id, patch, reference, measurements, capture))
         ? repo.get(id, true)
         : undefined;
     });

@@ -198,3 +198,13 @@
   flex: 1 1 18rem;
   min-width: 0;
 }
+
+.museum-capture-frame {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: min(640px, 100vw);
+  height: min(360px, 100vh);
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

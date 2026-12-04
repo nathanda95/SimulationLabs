@@ -219,7 +219,10 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
           <ul className="dashboard-pieces">
             {summary.recentPieces.map((piece) => (
               <li key={piece.id}>
-                <MuseumThumbnail kind={piece.thumbnail} />
+                <MuseumThumbnail
+                  kind={piece.thumbnail}
+                  url={piece.thumbnailUrl}
+                />
                 <a href={`/museum/${piece.id}`}>{piece.title}</a>
               </li>
             ))}

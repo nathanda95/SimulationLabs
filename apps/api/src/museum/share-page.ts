@@ -28,12 +28,18 @@ export async function renderSharePage(
   title: string,
   hasOrbitPreview?: boolean,
   frame?: string,
+  capture?: string,
 ) {
-  const source =
-    hasOrbitPreview === undefined ? undefined : await thumbnailData();
-  const description = hasOrbitPreview
-    ? 'Aperçu orbital de la pièce'
-    : 'Illustration générique de la pièce';
+  const source = capture
+    ? `data:image/png;base64,${capture}`
+    : hasOrbitPreview === undefined
+      ? undefined
+      : await thumbnailData();
+  const description = capture
+    ? 'Capture de la simulation'
+    : hasOrbitPreview
+      ? 'Aperçu orbital de la pièce'
+      : 'Illustration générique de la pièce';
   const heading = escape(title);
   return `<!doctype html>
 <html lang="fr">

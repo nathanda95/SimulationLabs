@@ -1,3 +1,4 @@
+import { renderCaptureFrame } from './preview.ts';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -223,12 +224,24 @@ export function registerSimulations(
       return reply.code(403).send();
     const resource = await openSimulationFile(root, id, commit, file);
     if (!resource) return reply.code(404).send();
-    return reply
+    reply
       .header('Content-Security-Policy', policy)
       .header('Referrer-Policy', 'no-referrer')
       .header('X-Content-Type-Options', 'nosniff')
       .header('Cross-Origin-Resource-Policy', 'same-origin')
-      .type(resource.type)
-      .send(resource.stream);
+      .type(resource.type);
+    if (
+      (request.query as { capture?: unknown }).capture === '1' &&
+      resource.type.startsWith('text/html')
+    ) {
+      const version = (await findSimulation(root, id))?.versions[commit];
+      if (version?.entrypoint !== file) {
+        resource.stream.destroy();
+        return reply.code(404).send();
+      }
+      const frame = await renderCaptureFrame(resource.stream, appOrigin);
+      return frame ?? reply.code(413).send();
+    }
+    return reply.send(resource.stream);
   });
 }

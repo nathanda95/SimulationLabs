@@ -119,6 +119,7 @@ export type MuseumPiece = Omit<MuseumDraft, 'experimentId'> & {
   tags: string[];
   createdAt: string;
   thumbnail: 'orbit-preview' | null;
+  thumbnailUrl?: string;
 };
 
 export type MuseumArtifact = { id: string; commit: string; digest: string };
@@ -164,7 +165,7 @@ export function museumMeasurementKey(
 
 export type MuseumVersion = Pick<
   MuseumPiece,
-  'title' | 'description' | 'thumbnail'
+  'title' | 'description' | 'thumbnail' | 'thumbnailUrl'
 > & {
   id: string;
   sequence: number;

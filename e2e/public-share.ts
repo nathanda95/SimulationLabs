@@ -22,6 +22,17 @@ export async function exercisePublicShare(
   expect(creation.status()).toBe(201);
   const { id } = await creation.json();
   await page.goto(`/museum/${id}`);
+  const expectsCapture = Boolean(
+    artifact && process.env.SA_CAPTURE_FIXTURE === '1',
+  );
+  if (expectsCapture) {
+    await page
+      .getByRole('button', { name: 'Enregistrer', exact: true })
+      .click();
+    await expect(
+      page.getByRole('img', { name: 'Capture de la simulation' }),
+    ).toBeVisible();
+  }
   await page.getByText('Partager une version', { exact: true }).click();
   await page.getByRole('button', { name: 'Créer un lien de partage' }).click();
   const link = page.getByLabel('Lien à partager');
@@ -45,6 +56,10 @@ export async function exercisePublicShare(
     await expect(
       first.getByText('Description confidentielle fictive'),
     ).toHaveCount(0);
+    if (expectsCapture)
+      await expect(
+        first.getByRole('img', { name: 'Capture de la simulation' }),
+      ).toBeVisible();
     await expect(first.getByRole('navigation')).toHaveCount(0);
     await expect(first.getByRole('link')).toHaveCount(0);
     expect((await first.request.get(`${baseURL}/api/museum`)).status()).toBe(

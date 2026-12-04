@@ -7,6 +7,7 @@ import type {
   MuseumVersion,
 } from '@simulation-academy/domain';
 import { museumItems, museumVersions } from '../db/schema.ts';
+import { readMuseumCapture } from './capture.ts';
 import { readMeasurements } from './measurements.ts';
 import { parseMuseumArtifact } from './artifact.ts';
 
@@ -18,7 +19,10 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
     eq(museumItems.visibility, 'private'),
   );
   const entry = db
-    .select({ previewAsset: museumVersions.previewAsset })
+    .select({
+      previewAsset: museumVersions.previewAsset,
+      versionId: museumVersions.id,
+    })
     .from(museumVersions)
     .where(eq(museumVersions.itemId, museumItems.id))
     .orderBy(desc(museumVersions.sequence))
@@ -34,12 +38,25 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
         createdAt: museumItems.createdAt,
         experimentId: museumItems.experimentId,
         previewAsset: entry.previewAsset,
+        versionId: entry.versionId,
       })
       .from(museumItems)
       .leftJoinLateral(entry, sql`true`);
 
   const thumbnail = (preview: string | null): MuseumPiece['thumbnail'] =>
     preview === 'orbit-preview' ? preview : null;
+
+  function previewUrl(
+    itemId: string,
+    versionId: string | null,
+    preview: string | null,
+  ) {
+    return preview === 'capture' && versionId
+      ? {
+          thumbnailUrl: `/api/museum/items/${itemId}/versions/${versionId}/thumbnail`,
+        }
+      : {};
+  }
 
   function serialize({
     id,
@@ -49,6 +66,7 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
     experimentId,
     createdAt,
     previewAsset,
+    versionId,
   }: Awaited<ReturnType<typeof select>>[number]): MuseumPiece {
     return {
       id,
@@ -59,6 +77,7 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
       createdAt: createdAt.toISOString(),
       visibility: 'private',
       thumbnail: thumbnail(previewAsset),
+      ...previewUrl(id, versionId, previewAsset),
     };
   }
 
@@ -76,14 +95,27 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
     artifactRef: string | null,
     sequence: number,
     measurements: MuseumMeasurement[],
+    capture?: string,
   ) {
-    return db.insert(museumVersions).values({
-      itemId,
-      sequence,
-      previewAsset,
-      artifactRef,
-      metadataJson: { title, description, tags, measurements },
-    });
+    return db
+      .insert(museumVersions)
+      .values({
+        itemId,
+        sequence,
+        previewAsset: capture ? 'capture' : previewAsset,
+        artifactRef,
+        metadataJson: {
+          title,
+          description,
+          tags,
+          measurements,
+          ...(capture ? { capture } : {}),
+        },
+      })
+      .returning({
+        id: museumVersions.id,
+        previewAsset: museumVersions.previewAsset,
+      });
   }
 
   return {
@@ -109,6 +141,7 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
           ? value.metadataJson.tags
           : [],
         thumbnail: thumbnail(value.previewAsset),
+        ...previewUrl(id, value.id, value.previewAsset),
         artifact: parseMuseumArtifact(value.artifactRef),
         measurements: readMeasurements(value.metadataJson),
       }));
@@ -119,19 +152,33 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
       previewAsset: MuseumPiece['thumbnail'],
       artifactRef: string | null,
       measurements: MuseumMeasurement[],
+      capture?: string,
     ) => {
       const [item] = await db
         .insert(museumItems)
         .values({ ...draft, userId })
         .returning();
-      await append(item!.id, draft, previewAsset, artifactRef, 1, measurements);
-      return serialize({ ...item!, previewAsset });
+      const [version] = await append(
+        item!.id,
+        draft,
+        previewAsset,
+        artifactRef,
+        1,
+        measurements,
+        artifactRef ? capture : undefined,
+      );
+      return serialize({
+        ...item!,
+        previewAsset: version!.previewAsset,
+        versionId: version!.id,
+      });
     },
     update: async (
       id: string,
       patch: Partial<Fields>,
       artifactRef: string | null | undefined,
       measurements?: MuseumMeasurement[],
+      capture?: string,
     ) => {
       const [item] = await db
         .select()
@@ -149,17 +196,35 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
           tags: next.tags,
         })
         .where(eq(museumItems.id, id));
+      const nextReference =
+        artifactRef === undefined
+          ? (previous?.artifactRef ?? null)
+          : artifactRef;
       await append(
         id,
         next,
-        previous?.previewAsset ?? null,
-        artifactRef === undefined
-          ? (previous?.artifactRef ?? null)
-          : artifactRef,
+        previous?.previewAsset === 'orbit-preview' ? 'orbit-preview' : null,
+        nextReference,
         (previous?.sequence ?? 0) + 1,
         measurements ?? readMeasurements(previous?.metadataJson ?? {}),
+        nextReference ? capture : undefined,
       );
       return true;
+    },
+    capture: async (id: string, versionId: string) => {
+      const [value] = await db
+        .select({ metadata: museumVersions.metadataJson })
+        .from(museumVersions)
+        .innerJoin(museumItems, eq(museumVersions.itemId, museumItems.id))
+        .where(
+          and(
+            owns,
+            eq(museumItems.id, id),
+            eq(museumVersions.id, versionId),
+            eq(museumVersions.previewAsset, 'capture'),
+          ),
+        );
+      return readMuseumCapture(value?.metadata);
     },
     remove: async (id: string) => {
       const [deleted] = await db

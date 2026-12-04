@@ -501,3 +501,9 @@ Le Product Owner confirme la recette en production. Le lien s’ouvre en navigat
 ### Correctif des miniatures du musée
 
 Les pièces sans miniature enregistrée affichent une illustration orbitale générique dans la galerie, le détail et le partage public. Le correctif s’applique aux pièces existantes sans migration ni capture automatique du lecteur. Formatage, lint, typecheck, 70 tests Vitest, build et recette locale avec 9 intégrations PostgreSQL et 3 parcours Chromium réussis.
+
+### Capture automatique des miniatures du musée
+
+À l’enregistrement d’une pièce associée à un build, le navigateur lance ce build dans un lecteur privé temporaire et capture une image PNG. Le PNG est attaché à l’instantané, utilisé dans la galerie, le détail, le QG et le partage public. Le lecteur de capture autorise uniquement une réponse de l’origine et de la fenêtre attendues. La taille et les dimensions sont bornées et les anciennes versions restent intactes. Sans image exploitable, l’illustration de secours reste disponible.
+
+Recette locale : formatage, lint, typecheck, 70 tests Vitest, build, 9 tests PostgreSQL et 3 parcours Chromium, dont capture et partage sur une fixture. Une compilation Raylib/WebAssembly réelle a aussi produit un PNG valide via l’iframe de capture. Recette en production : enregistrer une nouvelle version d’une pièce liée à Horloge prismatique, comparer la miniature aux versions précédentes et vérifier qu’un ancien lien conserve son aperçu.
