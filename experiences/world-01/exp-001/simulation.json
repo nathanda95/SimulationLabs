@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "exp-001",
+  "worldId": "world-01",
+  "name": "Horloge prismatique — recette fictive",
+  "language": "cpp",
+  "framework": "raylib",
+  "status": "ready",
+  "build": {
+    "system": "cmake",
+    "sourceDir": ".",
+    "target": "simulation",
+    "native": true,
+    "web": true,
+    "outputDir": "dist/web",
+    "entrypoint": "index.html"
+  },
+  "assets": [
+    "assets"
+  ],
+  "sharedDependencies": []
+}
