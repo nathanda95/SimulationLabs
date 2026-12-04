@@ -14,6 +14,7 @@ const runsSchema = z.object({
     z.object({
       id: z.number().int().positive(),
       status: z.string(),
+      head_branch: z.string().nullable().optional(),
       run_attempt: z.number().int().positive(),
       head_sha: z.string().regex(/^[a-f0-9]{40}$/),
       created_at: z.iso.datetime({ offset: true }),
@@ -53,10 +54,17 @@ function createBuildFeed(fetchGitHub: typeof fetch) {
   async function load() {
     const { workflow_runs: runs } = runsSchema.parse(
       await get(
-        `/workflows/simulations.yml/runs?branch=main&per_page=${recentRuns}`,
+        `/workflows/simulations.yml/runs?event=push&per_page=${recentRuns}`,
       ),
     );
-    const recent = runs.slice(0, recentRuns);
+    const recent = runs
+      .filter(
+        ({ head_branch }) =>
+          head_branch == null ||
+          head_branch === 'main' ||
+          head_branch.startsWith('sim/'),
+      )
+      .slice(0, recentRuns);
     const keyOf = (run: (typeof recent)[number]) =>
       `${run.id}/${run.run_attempt}`;
     const current = new Set(recent.map(keyOf));

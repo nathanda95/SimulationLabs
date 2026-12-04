@@ -6,6 +6,7 @@ export default [
     ignores: [
       '**/dist/',
       'templates/**/build/',
+      'tooling/simulation/recette-experience-01/build/',
       'experiences/',
       '**/coverage/',
       'docs/prototype/',

@@ -91,3 +91,13 @@ export function selectBuilds(projects, paths, requested) {
         })),
     );
 }
+
+export function taggedProject(tag) {
+  const match =
+    /^sim\/([a-z0-9]+(?:-[a-z0-9]+)*)\/v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.exec(
+      tag,
+    );
+  if (!match)
+    throw new Error('Tag attendu : sim/<id>/v<majeur>.<mineur>.<correctif>.');
+  return match[1];
+}

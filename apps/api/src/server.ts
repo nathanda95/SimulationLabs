@@ -1,4 +1,7 @@
-import { loadSimulationBindings } from './simulations/workshop.ts';
+import {
+  bindOfficialProjects,
+  loadSimulationBindings,
+} from './simulations/workshop.ts';
 import { loadEditorial } from './content/editorial.ts';
 import { loadCatalog } from './progression/catalog.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -52,8 +55,10 @@ const app = createApp(
                 assetsOrigin: process.env.SIMULATION_ASSET_ORIGIN,
               }
             : undefined,
-        simulationBindings: await loadSimulationBindings(
-          process.env.SIMULATION_BINDINGS_PATH,
+        simulationBindings: bindOfficialProjects(
+          await loadSimulationBindings(process.env.SIMULATION_BINDINGS_PATH),
+          process.env.SIMULATION_PROJECT_OWNER_ID,
+          catalog,
         ),
         origin: process.env.AUTH_ORIGIN ?? 'http://127.0.0.1:5173',
         secureCookies: process.env.AUTH_COOKIE_SECURE !== 'false',

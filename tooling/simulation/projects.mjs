@@ -37,7 +37,10 @@ async function checkAsset(path, stat) {
   }
 }
 
-export async function validateProject(root, { expected, catalog } = {}) {
+export async function validateProject(
+  root,
+  { expected, catalog, allowMissingCatalog = false } = {},
+) {
   const { path, stat } = await resolveWithin(root, 'simulation.json');
   if (!stat.isFile()) throw new Error(`Manifeste attendu : ${path}`);
   const manifest = simulationSchema.parse(
@@ -50,7 +53,11 @@ export async function validateProject(root, { expected, catalog } = {}) {
     throw new Error(
       'Les identifiants doivent correspondre au chemin du projet.',
     );
-  if (expected && manifest.status === 'ready') {
+  if (
+    expected &&
+    manifest.status === 'ready' &&
+    (catalog || !allowMissingCatalog)
+  ) {
     const nodes = [...(catalog?.experiments ?? []), ...(catalog?.bosses ?? [])];
     if (
       catalog?.mode !== 'production' ||
@@ -101,7 +108,11 @@ async function directories(root) {
   );
 }
 
-export async function validateExperiences(root, catalog) {
+export async function validateExperiences(
+  root,
+  catalog,
+  { allowMissingCatalog = false } = {},
+) {
   if (!(await inspect(root))?.isDirectory())
     throw new Error(`Répertoire attendu : ${root}`);
   const projects = new Map();
@@ -110,7 +121,11 @@ export async function validateExperiences(root, catalog) {
       const expected = { worldId: world.name, id: project.name };
       const path = join(root, world.name, project.name);
       try {
-        const manifest = await validateProject(path, { expected, catalog });
+        const manifest = await validateProject(path, {
+          expected,
+          catalog,
+          allowMissingCatalog,
+        });
         if (projects.has(manifest.id))
           throw new Error(`ID dupliqué : ${manifest.id}`);
         projects.set(manifest.id, manifest);

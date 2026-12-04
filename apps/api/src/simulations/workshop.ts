@@ -39,6 +39,32 @@ export async function loadSimulationBindings(path?: string) {
 }
 export type SimulationBinding = z.infer<typeof bindingsSchema>[number];
 
+export function bindOfficialProjects(
+  bindings: readonly SimulationBinding[],
+  ownerId: string | undefined,
+  catalog: Catalog | undefined,
+): SimulationBinding[] {
+  if (!ownerId || !catalog || catalog.mode !== 'production')
+    return [...bindings];
+  const userId = z.uuid().parse(ownerId);
+  const automatic = catalog.experiments.flatMap(({ id }) => {
+    const current = bindings.find(
+      (binding) => binding.userId === userId && binding.experienceId === id,
+    );
+    if (current && !current.demoFixture) return [];
+    return [
+      {
+        userId,
+        experienceId: id,
+        projectId: id,
+        target: 'web' as const,
+        demoFixture: current?.demoFixture,
+      },
+    ];
+  });
+  return [...automatic, ...bindings];
+}
+
 export function simulationAccess(
   bindings: readonly SimulationBinding[],
   editorial?: EditorialContent,
@@ -119,21 +145,25 @@ export function registerWorkshopSimulations(
       const reference = entry?.lesson.simulations.find(
         ({ commit, preparation }) => commit && !preparation,
       );
-      const personal = bindings.find(
+      const candidates = bindings.filter(
         ({ userId, experienceId }) =>
           userId === request.sessionUser!.id && experienceId === id.data,
       );
+      const [personal, fixture] = candidates;
       const demo = reference ?? personal?.demoFixture;
+      let personalVersion: WorkshopSimulation =
+        personal?.target === 'native'
+          ? { state: 'native-only' }
+          : personal
+            ? await resolve(personal.projectId)
+            : { state: 'absent' };
+      if (personalVersion.state === 'absent' && fixture?.target === 'web')
+        personalVersion = await resolve(fixture.projectId);
       return {
         demo: demo
           ? await resolve(demo.projectId, demo.commit)
           : { state: 'absent' },
-        personal:
-          personal?.target === 'native'
-            ? { state: 'native-only' }
-            : personal
-              ? await resolve(personal.projectId)
-              : { state: 'absent' },
+        personal: personalVersion,
       };
     },
   );

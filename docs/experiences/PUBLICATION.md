@@ -16,7 +16,7 @@ Paramétrer la rétention locale et GHCR ; protéger le dernier bon, les version
 
 ## Contrat et exploitation de DEP-008
 
-Le job `publish` utilise ORAS 1.3.0 et des droits GitHub séparés des builds. Seul un push sur `main` publie un projet ready, avec le bundle Web et le témoin natif réussi quand le natif est activé. Chaque résultat est traité indépendamment. Le package porte le nom `ghcr.io/nathanda95/simulationlabs-<id>`, le tag est le SHA complet et le digest affiché par le job est la référence d’installation. Vérifier que le package GHCR reste privé. Un projet draft est limité à la recette OCI locale.
+Le job `publish` utilise ORAS 1.3.0 et des droits GitHub séparés des builds. La publication d’un projet ready est déclenchée par un tag de simulation porté par un commit de `main`, avec le bundle Web et le témoin natif réussi quand le natif est activé. Chaque résultat est traité indépendamment. Le package porte le nom `ghcr.io/nathanda95/simulationlabs-<id>`, le tag est le SHA complet et le digest affiché par le job est la référence d’installation. Vérifier que le package GHCR reste privé. Un projet draft est limité à la recette OCI locale.
 
 L’opérateur sélectionne le digest issu du job autorisé. L’installateur fait une récupération sortante par digest, vérifie le manifeste OCI brut, ses annotations de provenance et le contenu du bundle. Les annotations sont des métadonnées et la confiance provient du digest approuvé issu du job autorisé. La récupération périodique sera branchée par DEP-002. L’installateur ne contient aucune compilation. [Commandes ORAS](https://oras.land/docs/1.3/commands/use_oras_cli/).
 
@@ -85,6 +85,21 @@ L’association est chargée au démarrage de l’API. Une installation ultérie
 
 ### Historique des builds dans l’atelier
 
-Dans Simulation → Ma simulation, ouvrir Historique des builds. Les versions Web installées viennent du registre local. Les tentatives récentes viennent des jobs par projet du workflow Simulations du dépôt officiel, sur `main`. Les deux états restent indépendants. Une compilation réussie peut apparaître avant l’installation de son bundle. Le lecteur continue de proposer le dernier Web installé si une tentative échoue.
+Dans Simulation → Ma simulation, ouvrir Historique des builds. Les versions Web installées viennent du registre local. Les tentatives récentes viennent des jobs par projet du workflow Simulations du dépôt officiel pour `main` et les tags `sim/…`. Les deux états restent indépendants. Une compilation réussie peut apparaître avant l’installation de son bundle. Le lecteur continue de proposer le dernier Web installé si une tentative échoue.
 
 La lecture des huit derniers runs utilise le dépôt public côté serveur. Les réponses GitHub sont mises en cache deux minutes. Le serveur réutilise les jobs terminés tant que le run et son numéro de tentative restent identiques. En cas d’erreur, une nouvelle lecture est possible après quinze secondes. Les tentatives plus anciennes peuvent être consultées dans GitHub Actions. [API des jobs GitHub Actions](https://docs.github.com/en/rest/actions/workflow-jobs).
+
+## Publier un projet personnel par tag
+
+Depuis un commit déjà poussé sur `main` qui contient un projet personnel `ready` avec une cible Web :
+
+```bash
+git tag -a sim/exp-001/v0.1.0 -m 'Expérience 01 — build Web'
+git push origin refs/tags/sim/exp-001/v0.1.0
+```
+
+Le tag sélectionne le projet par son ID. Le workflow vérifie que le commit appartient à `main`, compare le manifeste avec le catalogue officiel, construit le Web et la cible native si activée, puis publie par SHA. Les pushes sur une branche peuvent compiler pour contrôle. La promotion du bundle personnel est déclenchée par le tag.
+
+Le catalogue de validation est téléchargé depuis un artefact éditorial privé épinglé par digest. L’opérateur peut faire suivre le catalogue actif en mettant à jour la variable GitHub Actions `SIMULATION_CATALOG_REF`. Le package éditorial doit autoriser la lecture par le workflow du dépôt. Au premier tag, le workflow peut créer un marqueur de paquet pour le projet puis vérifie le refus de lecture anonyme avant d’envoyer le code compilé. [Visibilité initiale dans GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images).
+
+Renseigner une fois `SIMULATION_PROJECT_OWNER_ID` avec l’UUID du compte propriétaire Academy dans l’environnement de production. L’API associe à ce compte les projets de même ID que les expériences du catalogue officiel. Lorsqu’un build `exp-001` est installé, il prend la place du build personnel fictif de recette à l’ouverture du lecteur. Les associations explicites des autres comptes et les références officielles de démonstration suivent leur configuration existante.

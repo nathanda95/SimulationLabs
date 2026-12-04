@@ -14,6 +14,7 @@ import {
   affectsSimulations,
   changedPaths,
   selectBuilds,
+  taggedProject,
 } from './changes.mjs';
 
 const projects = [
@@ -144,4 +145,17 @@ it('un cours officiel ne reconstruit ni la plateforme ni les simulations', () =>
   const editorialChange = ['content/pedagogical/experiences/demo/course.md'];
   expect(affectsPlatform(editorialChange)).toBe(false);
   expect(affectsSimulations(editorialChange)).toBe(false);
+});
+
+it('sélectionne l’identifiant du tag de publication et refuse les autres formes', () => {
+  expect(taggedProject('sim/exp-001/v0.1.0')).toBe('exp-001');
+  for (const tag of [
+    'exp-001',
+    'sim/../v0.1.0',
+    'sim/exp-001/v01.0.0',
+    'sim/exp-001/v1.0',
+    'sim/exp-001/v1.0.0/test',
+  ]) {
+    expect(() => taggedProject(tag)).toThrow('Tag attendu');
+  }
 });
