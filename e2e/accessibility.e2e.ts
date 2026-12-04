@@ -24,9 +24,7 @@ test('parcours mobile et clavier du QG au Canvas', async ({
       const violations = await page.evaluate(async () => {
         const { axe } = window as Window & {
           axe?: {
-            run: (
-              options: unknown,
-            ) => Promise<{
+            run: (options: unknown) => Promise<{
               violations: { id: string; nodes: { target: unknown }[] }[];
             }>;
           };
