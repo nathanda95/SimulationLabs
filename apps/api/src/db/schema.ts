@@ -161,3 +161,16 @@ export const githubAuthorizations = pgTable('github_authorizations', {
   verifier: text('verifier').notNull(),
   expiresAt: instant('expires_at').notNull(),
 });
+
+export const commitProofs = pgTable(
+  'commit_proofs',
+  {
+    userId: owner(),
+    nodeId: text('node_id').notNull(),
+    sha: text('sha').notNull(),
+    projectPath: text('project_path'),
+  },
+  (table) => [
+    unique('commit_proofs_user_node_unique').on(table.userId, table.nodeId),
+  ],
+);

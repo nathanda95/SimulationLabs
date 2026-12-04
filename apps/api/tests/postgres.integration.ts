@@ -14,6 +14,7 @@ import { migrateDatabase } from '../src/db/migrate.ts';
 import { userRepository } from '../src/db/repository.ts';
 import {
   credentials,
+  githubConnections,
   sessions,
   medals,
   museumItems,
@@ -208,7 +209,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 4);
+  assert.equal(journal.rows[0].count, 5);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -1307,5 +1308,146 @@ test('GitHub App facultative, OAuth lié à la session, dépôt exact et déconn
   } finally {
     await Promise.all([app.close(), unavailable.close()]);
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('une preuve de commit est privée, manuelle et indépendante des XP', async () => {
+  const origin = 'https://academy.example.invalid';
+  const password = 'Mot de passe fictif SA-022';
+  const emails = ['proof-a@example.invalid', 'proof-b@example.invalid'];
+  const first = await createAccount(db, {
+    email: emails[0]!,
+    password,
+    displayName: 'Recette A',
+  });
+  await createAccount(db, {
+    email: emails[1]!,
+    password,
+    displayName: 'Recette B',
+  });
+  await db.insert(githubConnections).values({
+    userId: first.id,
+    githubUserId: '44',
+    login: 'chercheur-fictif',
+  });
+  const a = 'a'.repeat(40);
+  const b = 'b'.repeat(40);
+  let mode = 'ok';
+  let calls = 0;
+  const catalog = await loadCatalog('fixture');
+  const app = createApp({
+    db,
+    origin,
+    catalog,
+    secureCookies: true,
+    githubFetch: async (input, init) => {
+      calls++;
+      const url = new URL(String(input));
+      assert.equal(url.origin, 'https://api.github.com');
+      assert.match(
+        url.pathname,
+        /^\/repos\/nathanda95\/SimulationLabs\/commits\/[a-f0-9]{40}$/,
+      );
+      assert.equal(new Headers(init?.headers).get('authorization'), null);
+      if (mode === 'network') throw new Error('réseau simulé');
+      if (mode === 'missing') return new Response(null, { status: 404 });
+      return new Response(url.pathname.split('/').at(-1));
+    },
+  });
+  const path = '/api/github/proofs/fixture-experiment-a';
+  const peer = '/api/github/proofs/fixture-experiment-b';
+  const projectPath = 'experiences/fixture-world/fixture-experiment-a';
+  try {
+    async function login(email: string) {
+      const result = await app.inject({
+        method: 'POST',
+        url: '/api/login',
+        headers: { origin },
+        payload: { email, password },
+      });
+      assert.equal(result.statusCode, 204);
+      return result.cookies
+        .map(({ name, value }) => `${name}=${value}`)
+        .join(';');
+    }
+    const cookie = await login(emails[0]!);
+    const other = await login(emails[1]!);
+    const read = (owner = cookie, url = path) =>
+      app.inject({ url, headers: { cookie: owner } });
+    const save = (
+      commit: string,
+      project: string | null = null,
+      owner = cookie,
+    ) =>
+      app.inject({
+        method: 'PUT',
+        url: path,
+        headers: { cookie: owner, origin },
+        payload: { commit, projectPath: project },
+      });
+    const remove = (owner = cookie) =>
+      app.inject({
+        method: 'DELETE',
+        url: path,
+        headers: { cookie: owner, origin },
+      });
+    assert.equal((await read()).json().proof, null);
+    assert.equal(
+      (
+        await app.inject({
+          method: 'PUT',
+          url: path,
+          headers: { cookie },
+          payload: { commit: a, projectPath: null },
+        })
+      ).statusCode,
+      403,
+    );
+    for (const bad of [
+      a.slice(0, 7),
+      'javascript:alert(1)',
+      `https://github.com.evil.invalid/nathanda95/SimulationLabs/commit/${a}`,
+      `https://github.com/nathanda95/SimulationLabs/commit/${a}?next=1`,
+    ]) {
+      assert.equal((await save(bad)).statusCode, 400);
+    }
+    assert.equal((await save(a, '../autre')).statusCode, 400);
+    assert.equal(calls, 0);
+    assert.equal((await save(a, projectPath)).statusCode, 200);
+    assert.equal((await read()).json().proof.projectPath, projectPath);
+    assert.equal((await read(cookie, peer)).json().proof, null);
+    assert.equal((await read(other)).json().proof, null);
+    assert.equal((await save(b, null, other)).statusCode, 403);
+    assert.equal((await remove(other)).statusCode, 204);
+    assert.equal((await read()).json().proof.sha, a);
+    mode = 'missing';
+    assert.equal((await save(b)).statusCode, 422);
+    mode = 'network';
+    assert.equal((await save(b)).statusCode, 502);
+    assert.equal((await read()).json().proof.sha, a);
+    mode = 'ok';
+    assert.equal(
+      (await save(`https://github.com/nathanda95/SimulationLabs/commit/${b}`))
+        .statusCode,
+      200,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          method: 'DELETE',
+          url: '/api/github/connection',
+          headers: { cookie, origin },
+        })
+      ).statusCode,
+      204,
+    );
+    assert.equal((await read()).json().proof.sha, b);
+    assert.equal((await save(a)).statusCode, 403);
+    assert.deepEqual(await userRepository(db, first.id).listRewardEvents(), []);
+    assert.deepEqual(await userRepository(db, first.id).listProgress(), []);
+    assert.equal((await remove()).statusCode, 204);
+    assert.equal((await read()).json().proof, null);
+  } finally {
+    await app.close();
   }
 });

@@ -1,3 +1,4 @@
+import { CommitProof } from './commit-proof';
 import { lazy, Suspense } from 'react';
 import { JournalPanel } from '../journal/journal';
 import { MedalChecklist } from './medal-checklist';
@@ -270,6 +271,11 @@ function WorkshopContent({
                       </article>
                     ))
                   )}
+                  {id === 'code' &&
+                    active === id &&
+                    (details.bronze || details.boss) && (
+                      <CommitProof nodeId={nodeId} />
+                    )}
                 </Card>
               </div>
             );

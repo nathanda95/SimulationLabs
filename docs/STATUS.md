@@ -39,7 +39,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-B | accepted | Utilisateur, 2 décembre 2026 |
 | SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
 | SA-021 | accepted | Utilisateur, 4 décembre 2026 |
-| SA-022 | pending | — |
+| SA-022 | ready_for_review | Recette API et Chromium réussie |
 | SA-023 | pending | — |
 | SA-024 | pending | — |
 | SA-025 | pending | — |
@@ -384,3 +384,11 @@ Le Product Owner confirme l’acceptation de SA-001 à SA-020 et DEP-001 à DEP-
 - **État** : prêt pour revue, en attente de validation avant SA-022.
 
 - **Recette production, 4 décembre 2026** : le Product Owner confirme le fonctionnement de GitHub. Suite à son retour, le lien Paramètres est désormais dans la navigation principale. Correctif vérifié dans Chromium à 1440 et 390 px, formatage, lint, typecheck, 64 tests Vitest et build réussis. En attente de validation du correctif.
+
+### SA-022 — 4 décembre 2026
+
+- **Périmètre** : association facultative dans Mon code, une preuve par compte et activité. Accepte un SHA complet ou l’URL exacte du commit du dépôt officiel. Le chemin facultatif suit `experiences/<worldId>/<id>`. Cette association déclarative reste stable si le dossier change ou disparaît. Un commit peut être choisi explicitement sur plusieurs activités et n’est jamais réparti selon les fichiers modifiés.
+- **Implémentation** : migration Drizzle 0004, routes GitHub de preuve et écran Mon code. Le serveur lit uniquement le SHA via l’API publique du dépôt officiel et construit le lien canonique. Il n’inspecte ni ne télécharge les fichiers du commit, ne change aucun projet et n’attribue aucune progression ou XP. La révocation locale bloque l’ajout et la modification. Les liens déjà enregistrés restent lisibles et leur propriétaire peut les retirer.
+- **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, 8 tests PostgreSQL, build et `git diff --check` réussis. L’intégration couvre URL, chemin, requêtes intercomptes, révocation, réseau et absence d’attribution automatique. Chromium, API et PostgreSQL isolés : commit officiel enregistré avec chemin, rechargé avec le même SHA, relu après révocation puis retiré. Capture `test-results/sa022-preuve.png`.
+- **Recette** : migrer la base locale, connecter GitHub, ouvrir Mon code sur une expérience et coller un SHA complet du dépôt officiel. Enregistrer, modifier avec un autre SHA, puis vérifier que le QG ne crédite aucun XP et qu’aucune preuve n’apparaît sur une autre expérience. Déconnecter GitHub, revenir à l’atelier et vérifier que le lien reste visible.
+- **État** : prêt pour revue, en attente de validation avant SA-023.

@@ -1,3 +1,4 @@
+import { registerCommitProofs } from '../github/proofs.ts';
 import { registerGitHub } from '../github/routes.ts';
 import type { GitHubConfig } from '../github/routes.ts';
 import type { EditorialContent } from '../content/editorial.ts';
@@ -186,7 +187,15 @@ export function registerAuth(
       });
     registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
     registerMuseum(routes, db, options.catalog, requireUser, requireOrigin);
-    if (options.catalog)
+    if (options.catalog) {
+      registerCommitProofs(
+        routes,
+        db,
+        options.catalog,
+        requireUser,
+        requireOrigin,
+        options.githubFetch,
+      );
       registerProgression(
         routes,
         db,
@@ -195,6 +204,7 @@ export function registerAuth(
         requireOrigin,
         options.editorial,
       );
+    }
 
     routes.get(
       '/api/me',
