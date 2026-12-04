@@ -1,4 +1,4 @@
-import { settingsNavigation } from '../settings/navigation';
+import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import type { DashboardSummary } from '@simulation-academy/domain';
@@ -12,6 +12,7 @@ const nav = [
   { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
+  trophiesNavigation,
   settingsNavigation,
 ];
 type State =

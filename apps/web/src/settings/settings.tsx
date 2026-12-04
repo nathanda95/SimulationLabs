@@ -1,5 +1,5 @@
 import { ResetAdvancement } from './reset-advancement';
-import { settingsNavigation } from './navigation';
+import { settingsNavigation, trophiesNavigation } from './navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
 import { SessionPrompt } from '../session/session-prompt';
@@ -15,6 +15,7 @@ const navigation = [
   { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
+  trophiesNavigation,
   { ...settingsNavigation, current: true },
 ];
 

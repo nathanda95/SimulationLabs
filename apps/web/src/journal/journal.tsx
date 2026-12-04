@@ -1,4 +1,4 @@
-import { settingsNavigation } from '../settings/navigation';
+import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
@@ -14,6 +14,7 @@ const nav = [
   { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤', current: true },
   { href: '/museum', label: 'Musée', symbol: '◇' },
+  trophiesNavigation,
   settingsNavigation,
 ];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {

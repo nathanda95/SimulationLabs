@@ -1,4 +1,4 @@
-import { settingsNavigation } from '../settings/navigation';
+import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { SessionPrompt } from '../session/session-prompt';
 import { Workshop } from '../workshop/workshop';
 import { useEffect, useState } from 'react';
@@ -21,6 +21,7 @@ const nav = [
   { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
+  trophiesNavigation,
   settingsNavigation,
 ];
 type Data = { catalog: CampaignCatalog; progress: ProgressResponse | null };

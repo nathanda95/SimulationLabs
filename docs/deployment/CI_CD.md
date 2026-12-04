@@ -97,3 +97,16 @@ Le workflow [Contenu pédagogique](../../.github/workflows/content.yml) valide l
 Sur un push autorisé de `main`, la chaîne assemble une archive déterministe et publie un artefact OCI par SHA dans `ghcr.io/nathanda95/simulationlabs-content-releases`. Le package doit être initialisé en privé avec le tag de bootstrap et autoriser GitHub Actions avant la première publication. La visibilité est vérifiée avant publication. Les textes en cours de rédaction restent hors Git public. Le workflow ne publie pas la fixture.
 
 La consommation serveur est sortante, **sur digest approuvé**. Elle utilise l’image API active et le même verrou que la promotion plateforme. Un catalogue incompatible est refusé avec les binaires actifs ; livrer d’abord une release plateforme compatible. Voir [activation éditoriale](PRODUCTION.md#activation-du-canal-éditorial).
+
+### Délai de récupération de la plateforme
+
+GitHub Actions publie la release dans GHCR. Ubuntu la récupère automatiquement au prochain passage du timer. Le complément `simulationlabs-deploy@platform.timer.d/poll.conf` règle la vérification plateforme toutes les 30 secondes après la fin du dernier passage, avec une précision de 5 secondes. Le téléchargement, la sauvegarde, la migration et les contrôles de santé s’ajoutent à ce délai. Le timer des simulations conserve sa fréquence.
+
+Pour installer le complément depuis la racine du dépôt Ubuntu :
+
+```bash
+sudo install -D -m 0644   infrastructure/production/simulationlabs-deploy@platform.timer.d/poll.conf   /etc/systemd/system/simulationlabs-deploy@platform.timer.d/poll.conf
+sudo systemctl daemon-reload
+sudo systemctl restart simulationlabs-deploy@platform.timer
+systemctl list-timers 'simulationlabs-deploy@platform*'
+```
