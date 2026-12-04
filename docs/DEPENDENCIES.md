@@ -30,8 +30,8 @@ DEP-001 prépare l’infrastructure hors exposition ; DEP-008 déploie des bundl
 
 - SA-022 s’appuie sur les conventions d’identité de DEP-006.
 - SA-024 et SA-026 s’appuient sur le registre de DEP-008.
-- SA-028 exige le cadre de sécurité de DEP-005 avant toute réception externe. La synchronisation manuelle peut être validée séparément.
-- SA-029 requiert DEP-007/008 pour les résultats de compilation et de disponibilité, et SA-026 pour la navigation vers l’atelier. Les webhooks SA-028 sont facultatifs pour ce suivi.
+- SA-028 utilise la synchronisation GitHub sortante à la demande. Une future réception de webhooks devra être cadrée séparément avec DEP-005.
+- SA-029 requiert DEP-007/008 pour les résultats de compilation et de disponibilité, et SA-026 pour la navigation vers l’atelier. Le suivi des builds reste indépendant de la synchronisation GitHub de SA-028.
 - SA-032 requiert une décision de visibilité distincte ; le domaine de production actuel reste privé.
 
 Les dépendances détaillées par ticket figurent au [backlog](BACKLOG.md). Elles complètent les lots historiques du PDD.

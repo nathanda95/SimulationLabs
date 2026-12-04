@@ -116,9 +116,25 @@ export type MuseumPiece = Omit<MuseumDraft, 'experimentId'> & {
   id: string;
   experimentId: string | null;
   visibility: 'private';
+  tags: string[];
   createdAt: string;
   thumbnail: 'orbit-preview' | null;
 };
+
+export type MuseumArtifact = { id: string; commit: string; digest: string };
+
+export type MuseumVersion = Pick<
+  MuseumPiece,
+  'title' | 'description' | 'thumbnail'
+> & {
+  id: string;
+  sequence: number;
+  createdAt: string;
+  tags: string[];
+  artifact: MuseumArtifact | null;
+};
+
+export type MuseumDetail = MuseumPiece & { versions: MuseumVersion[] };
 
 export type DashboardActivity = {
   id: string;

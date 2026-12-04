@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   foreignKey,
   integer,
@@ -104,6 +105,10 @@ export const museumItems = pgTable(
     description: text('description').default('').notNull(),
     createdAt: instant('created_at').defaultNow().notNull(),
     visibility: museumVisibility('visibility').default('private').notNull(),
+    tags: text('tags')
+      .array()
+      .default(sql`ARRAY[]::text[]`)
+      .notNull(),
     publishedVersionId: uuid('published_version_id'),
   },
   (table): PgTableExtraConfigValue[] => [
@@ -122,6 +127,8 @@ export const museumVersions = pgTable(
     itemId: uuid('item_id')
       .notNull()
       .references(() => museumItems.id, { onDelete: 'cascade' }),
+    sequence: integer('sequence').default(1).notNull(),
+    createdAt: instant('created_at').defaultNow().notNull(),
     previewAsset: text('preview_asset'),
     artifactRef: text('artifact_ref'),
     metadataJson: jsonb('metadata_json')
@@ -129,6 +136,7 @@ export const museumVersions = pgTable(
       .notNull(),
   },
   (table) => [
+    unique('museum_versions_sequence_unique').on(table.itemId, table.sequence),
     unique('museum_versions_item_id_unique').on(table.itemId, table.id),
   ],
 );

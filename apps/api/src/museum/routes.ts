@@ -9,17 +9,28 @@ import type {
 } from 'fastify';
 import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
+import { findSimulation } from '../simulations/routes.ts';
+import { museumArtifactSchema } from './artifact.ts';
 import { museumRepository } from './repository.ts';
 
 const fields = z.strictObject({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(2000),
 });
-const create = fields.extend({
+const options = fields.extend({
+  tags: z
+    .array(z.string().trim().min(1).max(32))
+    .max(12)
+    .transform((tags) => [...new Set(tags)]),
+  artifact: museumArtifactSchema.nullable(),
+});
+const create = options.extend({
+  tags: options.shape.tags.default([]),
+  artifact: options.shape.artifact.default(null),
   description: fields.shape.description.default(''),
   experimentId: catalogIdSchema,
 });
-const edit = fields.partial().refine((value) => Object.keys(value).length > 0);
+const edit = options.partial().refine((value) => Object.keys(value).length > 0);
 const identifier = z.strictObject({ id: z.uuid() });
 const invalid = { error: 'Pièce ou identifiant invalide.' };
 const missing = { error: 'Pièce introuvable.' };
@@ -30,9 +41,26 @@ export function registerMuseum(
   catalog: Catalog | undefined,
   requireUser: preHandlerAsyncHookHandler,
   requireOrigin: preHandlerAsyncHookHandler,
+  registryRoot?: string,
 ) {
   const repository = (request: FastifyRequest) =>
     museumRepository(db, request.sessionUser!.id);
+  async function resolveArtifact(
+    artifact: z.infer<typeof museumArtifactSchema> | null,
+  ) {
+    if (!artifact) return null;
+    const project =
+      registryRoot && (await findSimulation(registryRoot, artifact.id));
+    if (
+      !project ||
+      project.versions[artifact.commit]?.digest !== artifact.digest
+    )
+      return undefined;
+    return `simulation:${artifact.id}:${artifact.commit}:${artifact.digest}`;
+  }
+  const unavailable = {
+    error: 'Cette version de simulation est indisponible.',
+  };
   const write = {
     preHandler: [requireUser, requireOrigin],
     bodyLimit: 16 * 1024,
@@ -46,7 +74,7 @@ export function registerMuseum(
     async (request, reply) => {
       const params = identifier.safeParse(request.params);
       if (!params.success) return reply.code(400).send(invalid);
-      const item = await repository(request).get(params.data.id);
+      const item = await repository(request).get(params.data.id, true);
       return item ?? reply.code(404).send(missing);
     },
   );
@@ -54,6 +82,9 @@ export function registerMuseum(
   app.post('/api/museum/items', write, async (request, reply) => {
     const body = create.safeParse(request.body);
     if (!body.success) return reply.code(400).send(invalid);
+    const { artifact, ...draft } = body.data;
+    const reference = await resolveArtifact(artifact);
+    if (reference === undefined) return reply.code(422).send(unavailable);
     const experiment = catalog?.experiments.find(
       ({ id }) => id === body.data.experimentId,
     );
@@ -69,8 +100,9 @@ export function registerMuseum(
       ).find(({ nodeId }) => nodeId === experiment.id);
       if (state?.status === 'locked') return null;
       return museumRepository(tx, userId).insert(
-        body.data,
+        draft,
         experiment.workshop?.demo ?? null,
+        reference,
       );
     });
     if (!item)
@@ -85,12 +117,20 @@ export function registerMuseum(
     const params = identifier.safeParse(request.params);
     const body = edit.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send(invalid);
+    const { artifact, ...patch } = body.data;
     const id = params.data.id;
     const userId = request.sessionUser!.id;
     const updated = await db.transaction(async (tx) => {
       const repo = museumRepository(tx, userId);
-      return (await repo.update(id, body.data)) ? repo.get(id) : undefined;
+      if (!(await repo.get(id))) return undefined;
+      const reference =
+        artifact === undefined ? undefined : await resolveArtifact(artifact);
+      if (artifact !== undefined && reference === undefined) return null;
+      return (await repo.update(id, patch, reference))
+        ? repo.get(id, true)
+        : undefined;
     });
+    if (updated === null) return reply.code(422).send(unavailable);
     return updated ?? reply.code(404).send(missing);
   });
 

@@ -2,11 +2,16 @@ import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
-import type { MuseumPiece } from '@simulation-academy/domain';
+import type {
+  MuseumArtifact,
+  MuseumDetail,
+  MuseumPiece,
+} from '@simulation-academy/domain';
 import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
 import { SessionPrompt } from '../session/session-prompt';
 import orbitPreview from './orbit-preview.png';
 import './museum.css';
+import { MuseumBuild, MuseumBuildPicker } from './version';
 
 const nav = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
@@ -21,7 +26,7 @@ type Experiment = Pick<Catalog['experiments'][number], 'id' | 'title'>;
 type State =
   | { kind: 'loading' | 'error' | 'missing' | 'anonymous' }
   | { kind: 'gallery'; entries: MuseumPiece[] }
-  | { kind: 'detail'; entry: MuseumPiece };
+  | { kind: 'detail'; entry: MuseumDetail };
 const formatDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
 
 export function MuseumThumbnail({ kind }: { kind: MuseumPiece['thumbnail'] }) {
@@ -155,6 +160,24 @@ function Gallery({
   const requested =
     new URLSearchParams(location.search).get('experienceId') ?? '';
   const [experimentId, setExperimentId] = useState(requested);
+  const [query, setQuery] = useState('');
+  const [tag, setTag] = useState('');
+  const normalize = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/\p{Mark}/gu, '')
+      .toLocaleLowerCase('fr');
+  const tags = [
+    ...new Set(entries.flatMap((entry) => entry.tags ?? [])),
+  ].sort();
+  const filtered = entries.filter((entry) => {
+    const labels = entry.tags ?? [];
+    const text = [entry.title, entry.description, ...labels].join(' ');
+    return (
+      (!tag || labels.includes(tag)) &&
+      normalize(text).includes(normalize(query.trim()))
+    );
+  });
   return (
     <>
       <p>Ta collection privée de simulations et de démonstrations.</p>
@@ -163,19 +186,44 @@ function Gallery({
           <p>Ton musée est encore vide.</p>
         </Card>
       ) : (
-        <ul className="museum-gallery" aria-label="Pièces du musée">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <Card className="museum-piece">
-                <MuseumThumbnail kind={entry.thumbnail} />
-                <h2>
-                  <a href={`/museum/${entry.id}`}>{entry.title}</a>
-                </h2>
-                <PieceMeta entry={entry} titles={titles} />
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="museum-editor museum-filters">
+            <label>
+              Rechercher une pièce
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.currentTarget.value)}
+              />
+            </label>
+            <label>
+              Filtrer par tag
+              <select
+                value={tag}
+                onChange={(event) => setTag(event.currentTarget.value)}
+              >
+                <option value="">Tous les tags</option>
+                {tags.map((label) => (
+                  <option key={label}>{label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {filtered.length === 0 && <p role="status">Aucune pièce trouvée.</p>}
+          <ul className="museum-gallery" aria-label="Pièces du musée">
+            {filtered.map((entry) => (
+              <li key={entry.id}>
+                <Card className="museum-piece">
+                  <MuseumThumbnail kind={entry.thumbnail} />
+                  <h2>
+                    <a href={`/museum/${entry.id}`}>{entry.title}</a>
+                  </h2>
+                  <PieceMeta entry={entry} titles={titles} />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <Card className="museum-editor">
         <h2>Ajouter une pièce</h2>
@@ -221,10 +269,13 @@ function PieceDetail({
   entry,
   titles,
 }: {
-  entry: MuseumPiece;
+  entry: MuseumDetail;
   titles: ReadonlyMap<string, string>;
 }) {
   const [piece, setPiece] = useState(entry);
+  const [selected, setSelected] = useState('');
+  const version =
+    piece.versions?.find(({ id }) => id === selected) ?? piece.versions?.[0];
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -249,10 +300,35 @@ function PieceDetail({
       <h1>{piece.title}</h1>
       <div className="museum-detail">
         <Card className="museum-piece">
-          <MuseumThumbnail kind={piece.thumbnail} />
-          <PieceMeta entry={piece} titles={titles} />
-          {piece.description && (
-            <p className="museum-description">{piece.description}</p>
+          {version && (
+            <label>
+              Version de la pièce
+              <select
+                value={version.id}
+                onChange={(event) => setSelected(event.currentTarget.value)}
+              >
+                {piece.versions.map(({ id, sequence, createdAt }) => (
+                  <option key={id} value={id}>
+                    Version {sequence} ·{' '}
+                    {formatDate.format(new Date(createdAt))}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <MuseumThumbnail
+            kind={version ? version.thumbnail : piece.thumbnail}
+          />
+          <PieceMeta
+            entry={version ? { ...piece, tags: version.tags } : piece}
+            titles={titles}
+          />
+          {version && version.title !== piece.title && <h2>{version.title}</h2>}
+          <p className="museum-description">
+            {version?.description ?? piece.description}
+          </p>
+          {version?.artifact && (
+            <MuseumBuild key={version.id} artifact={version.artifact} />
           )}
           {piece.experimentId && (
             <a href={`/lab/${piece.experimentId}`}>Ouvrir l’expérience</a>
@@ -272,6 +348,7 @@ function PieceDetail({
               });
               if (!response.ok) throw new Error('Enregistrement impossible.');
               setPiece(await response.json());
+              setSelected('');
             }}
           />
           {!confirm ? (
@@ -294,7 +371,10 @@ function PieceDetail({
   );
 }
 
-type PieceFields = Pick<MuseumPiece, 'title' | 'description'>;
+type PieceFields = Pick<MuseumPiece, 'title' | 'description'> & {
+  tags?: string[];
+  artifact?: MuseumArtifact | null;
+};
 function PieceForm({
   initial,
   save,
@@ -310,6 +390,14 @@ function PieceForm({
 }) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
+  const [tags, setTags] = useState(initial?.tags?.join(', ') ?? '');
+  const [artifact, setArtifact] = useState<MuseumArtifact | null>();
+  const labels = tags
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const validTags =
+    labels.length <= 12 && labels.every((tag) => tag.length <= 32);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     error: boolean;
@@ -317,11 +405,11 @@ function PieceForm({
   }>();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !valid || !title.trim()) return;
+    if (busy || !valid || !validTags || !title.trim()) return;
     setBusy(true);
     setFeedback(undefined);
     try {
-      await save({ title, description });
+      await save({ title, description, tags: labels, artifact });
       setFeedback({ error: false, message: 'Enregistré.' });
     } catch (error) {
       setFeedback({
@@ -356,10 +444,22 @@ function PieceForm({
           onChange={(event) => setDescription(event.currentTarget.value)}
         />
       </label>
+      <label>
+        Tags
+        <input
+          value={tags}
+          maxLength={407}
+          onChange={(event) => setTags(event.currentTarget.value)}
+        />
+        <small>
+          Jusqu’à 12 tags de 32 caractères, séparés par des virgules.
+        </small>
+      </label>
+      <MuseumBuildPicker onChange={setArtifact} />
       <Button
         type="submit"
         variant="primary"
-        disabled={busy || !valid || !title.trim()}
+        disabled={busy || !valid || !validTags || !title.trim()}
       >
         {busy ? 'Enregistrement…' : submitLabel}
       </Button>

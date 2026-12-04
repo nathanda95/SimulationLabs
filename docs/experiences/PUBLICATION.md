@@ -12,7 +12,7 @@ Contrat privé v1 proposé : liste et détail par ID de catalogue, versions par 
 
 Sur `/opt/simulation-labs/data/simulations`, écrire dans un staging du même système de fichiers sous verrou. Vérifier identité, provenance et digest du package, vérifier chemins et types de fichiers avant extraction, puis tailles/checksums, ressources et entrée. Renommer atomiquement la version dans son emplacement immuable. Publier le registre par remplacement atomique après vérification que l’URL fonctionne. Après interruption, réconcilier staging et versions orphelines ; la lecture continue d’utiliser le dernier registre publié. Un rollback repointe sur un digest validé déjà installé ou réinstallé. Le serveur n’exécute pas le C++ ni le JavaScript des bundles.
 
-Paramétrer la rétention locale et GHCR ; protéger le dernier bon, les versions référencées par musée et sauvegardes, et les candidats en cours. Avant SA-024, éviter toute purge automatique de versions historiques tant que le relevé des références n’est pas garanti. Après SA-024, stocker une référence immuable et durable par version du musée. La suppression ou l’archivage des sources arrête les mises à jour automatiques, sans effacer l’historique.
+Paramétrer la rétention locale et GHCR ; protéger le dernier bon, les versions référencées par musée et sauvegardes, et les candidats en cours. Chaque version du musée peut stocker une référence immuable et durable au format simulation:ID:SHA:digest, contrôlée contre le registre. La sauvegarde DEP-003 vérifie ces références avant de valider la copie. La suppression ou l’archivage des sources arrête les mises à jour automatiques, sans effacer l’historique.
 
 ## Contrat et exploitation de DEP-008
 

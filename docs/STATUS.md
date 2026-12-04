@@ -40,8 +40,8 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
 | SA-021 | accepted | Utilisateur, 4 décembre 2026 |
 | SA-022 | accepted | Utilisateur, 4 décembre 2026, recette en production |
-| SA-023 | ready_for_review | Recherche, exports et isolation vérifiés en local |
-| SA-024 | pending | — |
+| SA-023 | accepted | Utilisateur, 4 décembre 2026, recette en production |
+| SA-024 | ready_for_review | Historique, tags, recherche et build épinglé vérifiés |
 | SA-025 | pending | — |
 | SA-026 | pending | — |
 | SA-027 | pending | — |
@@ -414,3 +414,19 @@ Le Product Owner confirme le correctif Trophées et le réglage de déploiement.
 - **État** : prêt pour revue, en attente de validation de la recette en production avant SA-024.
 
 Le Product Owner autorise le push de chaque lot terminé et vérifié pour la recette sur le site. Attendre sa validation avant de commencer le ticket suivant.
+
+- **Validation SA-023** : recette en production confirmée par le Product Owner le 4 décembre 2026. Version déployée `6e563ee`.
+
+### Décisions de périmètre — 4 décembre 2026
+
+- **SA-032** : le Product Owner choisit un lien public par pièce sur une page dédiée, avec publication explicite, version immuable et retrait. Les données privées restent protégées. Décision consignée dans le ticket. Statut `pending`.
+- **SA-028** : le Product Owner valide la synchronisation GitHub à la demande, par requêtes sortantes. Les webhooks sont reportés. Ticket, backlog et dépendances alignés. Statut `pending`.
+- **Précision SA-032** : chaque propriétaire peut partager une version choisie de sa pièce. Le lien accorde une consultation isolée sur une page dédiée et les paramètres restent propres à chaque lecteur éphémère. Aucun accès à la plateforme ou droit d’écriture ne découle du lien.
+- **SA-026** : architecture du lecteur validée. Démo éditoriale épinglée et build personnel Web mis à jour après installation, chacun dans sa sélection de l’onglet Simulation. Conservation du dernier build installé en cas d’échec. La validation architecturale est acquise, le ticket reste `pending` dans le backlog.
+- **Adresse SA-032** : le Product Owner valide `simulation-lab.nathanda95.fr/s/…` et l’exception Cloudflare Access limitée au partage. Validité de sept jours par défaut, révocation immédiate, titre, miniature et lecteur seulement. Configuration à réaliser avec la recette SA-032.
+
+### SA-024 — Musée privé versionné
+
+- Migration `0005_museum_history` : conserve les miniatures et références existantes, initialise l’historique et ajoute un instantané à chaque modification. Les références ID/SHA/digest utilisent le contrat déjà contrôlé par la sauvegarde. La promotion du dernier build conserve les versions historiques. Aucune purge automatique n’est activée.
+- Vérifications : `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66), `pnpm build`, `E2E_WEB_PORT=15173 E2E_API_PORT=15001 pnpm test:e2e` (8 intégrations PostgreSQL et 1 scénario Chromium réussi, 1 scénario éditorial ignoré par sa configuration). Le port Chromium par défaut était réservé par Windows. Le test PostgreSQL vérifie le SHA lancé après changement de latest.
+- Recette en production : au Musée, créer une pièce avec deux tags, puis modifier son titre. Sélectionner la version 1 et vérifier son titre et ses tags. Revenir à la galerie et vérifier que recherche et filtre se combinent. Si un build est installé, l’attacher à la pièce et vérifier que l’ancien build reste jouable après une promotion. Une pièce sans build conserve sa miniature.

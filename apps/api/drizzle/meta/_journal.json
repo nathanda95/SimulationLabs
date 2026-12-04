@@ -36,6 +36,13 @@
       "when": 1796400344567,
       "tag": "0004_commit_proofs",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796409249036,
+      "tag": "0005_museum_history",
+      "breakpoints": true
     }
   ]
 }

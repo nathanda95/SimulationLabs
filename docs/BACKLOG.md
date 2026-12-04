@@ -46,7 +46,7 @@ Les 32 tickets SA du PDD sont conservés. Les huit tickets DEP s’intercalent a
 | [SA-025](tickets/SA-025.md) | P1 | S | UX de reprise après absence, états vides et erreurs | SA-014 |
 | [SA-026](tickets/SA-026.md) | P1 | M | Atelier : lecture WASM via registre et iframe isolée | SA-010, DEP-008 |
 | [SA-027](tickets/SA-027.md) | P1 | M | Responsive mobile, clavier, accessibilité AA visée | SA-008,009,014 |
-| [SA-028](tickets/SA-028.md) | P2 | L | GitHub App : synchronisation et webhooks signés | SA-021, SA-022, DEP-005 |
+| [SA-028](tickets/SA-028.md) | P2 | L | GitHub App : synchronisation à la demande | SA-021, SA-022, DEP-005 |
 | [SA-029](tickets/SA-029.md) | P2 | L | Suivi des builds et versions publiées dans l’interface | SA-026, DEP-007, DEP-008 |
 | [SA-030](tickets/SA-030.md) | P2 | M | Gestion de contenu/prévisualisation et migrations de catalogue | SA-020 |
 | [SA-031](tickets/SA-031.md) | P2 | M | Comparaison de versions/paramètres dans le musée | SA-024,026 |

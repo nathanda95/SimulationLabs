@@ -65,6 +65,24 @@ function validateOrigin(value: string) {
   return url;
 }
 
+export async function loadSimulationRegistry(
+  root: string,
+): Promise<z.infer<typeof registrySchema>['simulations']> {
+  try {
+    return registrySchema.parse(
+      JSON.parse(await readFile(join(root, 'registry.json'), 'utf8')),
+    ).simulations;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw error;
+  }
+}
+
+export async function findSimulation(root: string, id: string) {
+  const simulations = await loadSimulationRegistry(root);
+  return Object.hasOwn(simulations, id) ? simulations[id] : undefined;
+}
+
 export function registerSimulations(
   app: FastifyInstance,
   requireUser: preHandlerAsyncHookHandler,
@@ -83,26 +101,8 @@ export function registerSimulations(
   const sign = (id: string, commit: string, expiry: string) =>
     createHmac('sha256', key).update(`${id}/${commit}/${expiry}`).digest();
 
-  async function load(): Promise<
-    z.infer<typeof registrySchema>['simulations']
-  > {
-    try {
-      return registrySchema.parse(
-        JSON.parse(await readFile(join(root, 'registry.json'), 'utf8')),
-      ).simulations;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
-      throw error;
-    }
-  }
-
-  async function find(id: string) {
-    const simulations = await load();
-    return Object.hasOwn(simulations, id) ? simulations[id] : undefined;
-  }
-
   app.get('/api/simulations', { preHandler: requireUser }, async () =>
-    Object.entries(await load()).map(([id, version]) => ({
+    Object.entries(await loadSimulationRegistry(root)).map(([id, version]) => ({
       id,
       latest: version.latest,
     })),
@@ -114,7 +114,9 @@ export function registerSimulations(
       const id = catalogIdSchema.safeParse(
         (request.params as { id: string }).id,
       );
-      const simulation = id.success ? await find(id.data) : undefined;
+      const simulation = id.success
+        ? await findSimulation(root, id.data)
+        : undefined;
       if (!simulation)
         return reply.code(404).send({ error: 'Simulation indisponible.' });
       return {
@@ -147,8 +149,10 @@ export function registerSimulations(
       const input = location.safeParse(request.params);
       if (!input.success) return reply.code(404).send();
       const { id, commit } = input.data;
-      const version = (await find(id))?.versions[commit];
-      if (!version) return reply.code(404).send();
+      const version = (await findSimulation(root, id))?.versions[commit];
+      const digest = (request.query as { digest?: unknown }).digest;
+      if (!version || (digest !== undefined && digest !== version.digest))
+        return reply.code(404).send();
       const expiry = String(Math.floor(Date.now() / 1000) + 600);
       const token = `${expiry}.${sign(id, commit, expiry).toString('hex')}`;
       return {
@@ -180,7 +184,7 @@ export function registerSimulations(
       !timingSafeEqual(Buffer.from(signature, 'hex'), sign(id, commit, expiry))
     )
       return reply.code(403).send();
-    const version = (await find(id))?.versions[commit];
+    const version = (await findSimulation(root, id))?.versions[commit];
     if (!version || !Object.hasOwn(version.files, file))
       return reply.code(404).send();
     const path = join(root, id, commit, 'files', file);

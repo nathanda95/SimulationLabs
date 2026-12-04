@@ -188,7 +188,14 @@ export function registerAuth(
         appOrigin: origin,
       });
     registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
-    registerMuseum(routes, db, options.catalog, requireUser, requireOrigin);
+    registerMuseum(
+      routes,
+      db,
+      options.catalog,
+      requireUser,
+      requireOrigin,
+      options.simulations?.root,
+    );
     if (options.catalog) {
       registerCommitProofs(
         routes,

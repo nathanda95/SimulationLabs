@@ -209,7 +209,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 5);
+  assert.equal(journal.rows[0].count, 6);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -963,11 +963,45 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
   const catalog = await loadCatalog('fixture');
   const [first, second] = catalog.experiments;
   assert(first && second);
+  const root = await mkdtemp(join(tmpdir(), 'sa-museum-'));
+  const artifact = {
+    id: 'demo-raylib',
+    commit: 'a'.repeat(40),
+    digest: `sha256:${'b'.repeat(64)}`,
+  };
+  const newer = { ...artifact, commit: 'c'.repeat(40) };
+  const publish = (latest: string) =>
+    writeFile(
+      join(root, 'registry.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        simulations: {
+          [artifact.id]: {
+            latest,
+            versions: Object.fromEntries(
+              [artifact, newer].map((version) => [
+                version.commit,
+                {
+                  ...version,
+                  entrypoint: 'index.html',
+                  publishedAt: '2026-12-01T10:00:00Z',
+                  worldId: first.worldId,
+                  toolchain: 'fixture',
+                  files: { 'index.html': { size: 1 } },
+                },
+              ]),
+            ),
+          },
+        },
+      }),
+    );
+  await publish(artifact.commit);
   const pool = new Pool({ database });
   const app = createApp({
     db: drizzle(pool),
     origin,
     secureCookies: true,
+    simulations: { root, assetsOrigin: 'https://assets.example.invalid' },
     catalog,
   });
   try {
@@ -1013,7 +1047,16 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
       (await create({ ...data, experimentId: second.id })).statusCode,
       409,
     );
-    const created = await create(data);
+    assert.equal(
+      (
+        await create({
+          ...data,
+          artifact: { ...artifact, digest: newer.commit },
+        })
+      ).statusCode,
+      400,
+    );
+    const created = await create({ ...data, artifact, tags: ['orbite'] });
     assert.equal(created.statusCode, 201);
     const entry = created.json();
     assert.equal(entry.visibility, 'private');
@@ -1072,6 +1115,23 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     });
     assert.equal(updated.statusCode, 200);
     assert.equal(updated.json().thumbnail, 'orbit-preview');
+    assert.deepEqual(
+      updated
+        .json()
+        .versions.map((version: { title: string }) => version.title),
+      ['Pièce fictive modifiée', data.title],
+    );
+    const previous = updated.json().versions[1];
+    assert.deepEqual(previous.tags, ['orbite']);
+    assert.deepEqual(previous.artifact, artifact);
+    await publish(newer.commit);
+    const launch = await app.inject({
+      url: `/api/simulations/${artifact.id}/${previous.artifact.commit}/launch?${new URLSearchParams({ digest: previous.artifact.digest })}`,
+      headers: { cookie: a },
+    });
+    assert.equal(launch.statusCode, 200);
+    assert(launch.json().url.includes(`/${artifact.commit}/`));
+    assert(!launch.json().url.includes(`/${newer.commit}/`));
 
     // The second experience has no preset thumbnail even after it becomes available.
     await db
@@ -1116,6 +1176,7 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
   } finally {
     await app.close();
     await pool.end();
+    await rm(root, { recursive: true, force: true });
   }
 });
 
