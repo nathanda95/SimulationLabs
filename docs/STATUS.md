@@ -39,7 +39,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-B | accepted | Utilisateur, 2 décembre 2026 |
 | SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
 | SA-021 | accepted | Utilisateur, 4 décembre 2026 |
-| SA-022 | ready_for_review | Recette API et Chromium réussie |
+| SA-022 | accepted | Utilisateur, 4 décembre 2026, recette en production |
 | SA-023 | pending | — |
 | SA-024 | pending | — |
 | SA-025 | pending | — |
@@ -392,3 +392,11 @@ Le Product Owner confirme l’acceptation de SA-001 à SA-020 et DEP-001 à DEP-
 - **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, 8 tests PostgreSQL, build et `git diff --check` réussis. L’intégration couvre URL, chemin, requêtes intercomptes, révocation, réseau et absence d’attribution automatique. Chromium, API et PostgreSQL isolés : commit officiel enregistré avec chemin, rechargé avec le même SHA, relu après révocation puis retiré. Capture `test-results/sa022-preuve.png`.
 - **Recette** : migrer la base locale, connecter GitHub, ouvrir Mon code sur une expérience et coller un SHA complet du dépôt officiel. Enregistrer, modifier avec un autre SHA, puis vérifier que le QG ne crédite aucun XP et qu’aucune preuve n’apparaît sur une autre expérience. Déconnecter GitHub, revenir à l’atelier et vérifier que le lien reste visible.
 - **État** : prêt pour revue, en attente de validation avant SA-023.
+
+### Ajustements de recette — 4 décembre 2026
+
+Le Product Owner confirme SA-022 en production et choisit le site comme point unique de recette manuelle pour la suite. Les contrôles automatisés continuent en environnement isolé.
+
+- **Paramètres** : réinitialisation de l’avancement avec action rouge, écran intermédiaire et saisie de `RESET`. L’API exige la session locale, l’origine attendue et la confirmation. L’opération efface l’avancement et ses récompenses du seul compte connecté, en transaction. Les données privées et les preuves GitHub sont conservées.
+- **Navigation** : Quêtes est visible dans la navigation principale. Le catalogue UI est accessible depuis Paramètres et propose un retour vers la carte de campagne.
+- **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, 8 tests PostgreSQL, build et `git diff --check`. Chromium vérifie la double confirmation, l’annulation sans appel API et les liens de navigation. PostgreSQL confirme l’isolation des comptes et la conservation du carnet, du musée et des preuves.

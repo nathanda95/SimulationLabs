@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { userRepository } from '../db/repository.ts';
 import { registerCommitProofs } from '../github/proofs.ts';
 import { registerGitHub } from '../github/routes.ts';
 import type { GitHubConfig } from '../github/routes.ts';
@@ -205,6 +207,25 @@ export function registerAuth(
         options.editorial,
       );
     }
+
+    routes.post(
+      '/api/me/reset-advancement',
+      { preHandler: [requireUser, requireOrigin], bodyLimit: 256 },
+      async (request, reply) => {
+        if (
+          !z
+            .strictObject({ confirmation: z.literal('RESET') })
+            .safeParse(request.body).success
+        )
+          return reply.code(400).send({ error: 'Confirmation requise.' });
+        await db.transaction(async (tx) => {
+          const repository = userRepository(tx, request.sessionUser!.id);
+          await repository.lockOwner();
+          await repository.resetAdvancement();
+        });
+        return reply.code(204).send();
+      },
+    );
 
     routes.get(
       '/api/me',

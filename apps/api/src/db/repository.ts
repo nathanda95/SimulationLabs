@@ -16,6 +16,11 @@ export function userRepository(db: NodePgDatabase, userId: string) {
   const ownNote = (id: string) =>
     and(eq(researchNotes.userId, userId), eq(researchNotes.id, id));
   return {
+    resetAdvancement: async () => {
+      await db.delete(rewardEvents).where(eq(rewardEvents.userId, userId));
+      await db.delete(medals).where(eq(medals.userId, userId));
+      await db.delete(progress).where(eq(progress.userId, userId));
+    },
     start: (nodeId: string) =>
       db
         .insert(progress)

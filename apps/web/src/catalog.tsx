@@ -61,11 +61,14 @@ export function Catalog() {
   return (
     <AppShell
       brandHref="/"
-      navigation={sections.map((section, index) => ({
-        ...section,
-        current:
-          activeSection === section.href || (!activeSection && index === 0),
-      }))}
+      navigation={[
+        { href: '/campaign', label: 'Retour à la campagne', symbol: '←' },
+        ...sections.map((section, index) => ({
+          ...section,
+          current:
+            activeSection === section.href || (!activeSection && index === 0),
+        })),
+      ]}
       sidebarFooter={
         <Card>
           <XPBar value={620} max={750} />

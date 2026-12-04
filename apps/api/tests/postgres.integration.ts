@@ -1320,7 +1320,7 @@ test('une preuve de commit est privée, manuelle et indépendante des XP', async
     password,
     displayName: 'Recette A',
   });
-  await createAccount(db, {
+  const second = await createAccount(db, {
     email: emails[1]!,
     password,
     displayName: 'Recette B',
@@ -1445,6 +1445,41 @@ test('une preuve de commit est privée, manuelle et indépendante des XP', async
     assert.equal((await save(a)).statusCode, 403);
     assert.deepEqual(await userRepository(db, first.id).listRewardEvents(), []);
     assert.deepEqual(await userRepository(db, first.id).listProgress(), []);
+    const repoA = userRepository(db, first.id);
+    const repoB = userRepository(db, second.id);
+    await repoA.recordMedal('fixture-experiment-a', 'bronze', 100);
+    await repoB.recordMedal('fixture-experiment-a', 'bronze', 100);
+    await db
+      .insert(researchNotes)
+      .values({ userId: first.id, title: 'Carnet', bodyMd: 'À conserver' });
+    await db.insert(museumItems).values({ userId: first.id, title: 'Musée' });
+    const reset = (confirmation: string, sendOrigin = true) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/me/reset-advancement',
+        headers: sendOrigin ? { cookie, origin } : { cookie },
+        payload: { confirmation },
+      });
+    assert.equal((await reset('RESET', false)).statusCode, 403);
+    assert.equal((await reset('non')).statusCode, 400);
+    assert.equal(await repoA.totalXp(), 100);
+    assert.equal((await reset('RESET')).statusCode, 204);
+    assert.equal(await repoA.totalXp(), 0);
+    assert.deepEqual(await repoA.listMedals(), []);
+    assert.deepEqual(await repoA.listProgress(), []);
+    assert.equal(await repoA.countNotes(), 1);
+    assert.equal(
+      (
+        await db
+          .select()
+          .from(museumItems)
+          .where(eq(museumItems.userId, first.id))
+      ).length,
+      1,
+    );
+    assert.equal(await repoB.totalXp(), 100);
+    assert.equal((await repoB.listMedals()).length, 1);
+    assert.equal((await read()).json().proof.sha, b);
     assert.equal((await remove()).statusCode, 204);
     assert.equal((await read()).json().proof, null);
   } finally {

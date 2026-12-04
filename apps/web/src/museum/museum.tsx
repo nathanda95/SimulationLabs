@@ -11,9 +11,9 @@ import './museum.css';
 const nav = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇', current: true },
-  { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
   settingsNavigation,
 ];
 type Experiment = Pick<Catalog['experiments'][number], 'id' | 'title'>;

@@ -1,0 +1,29 @@
+.settings-reset {
+  min-height: 44px;
+  padding: var(--sa-space-2) var(--sa-space-3);
+  border: 1px solid var(--sa-danger);
+  border-radius: var(--sa-radius-md);
+  color: var(--sa-danger);
+  background: var(--sa-surface);
+  cursor: pointer;
+}
+.settings-reset:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.settings-reset-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: var(--sa-space-5);
+  color: var(--sa-text);
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-md);
+}
+.settings-reset-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.settings-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-2);
+}

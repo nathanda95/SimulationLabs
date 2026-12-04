@@ -14,6 +14,7 @@ const views = {
 const navigation = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/achievements', label: 'Trophées', symbol: '✦', current: true },

@@ -9,6 +9,7 @@ import './dashboard.css';
 const nav = [
   { href: '/dashboard', label: 'QG', symbol: '⌂', current: true },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   settingsNavigation,

@@ -21,7 +21,6 @@ const nav = [
   { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
-  { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
   settingsNavigation,
 ];
 type Data = { catalog: CampaignCatalog; progress: ProgressResponse | null };

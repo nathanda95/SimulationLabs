@@ -1,3 +1,4 @@
+import { ResetAdvancement } from './reset-advancement';
 import { settingsNavigation } from './navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
@@ -11,6 +12,7 @@ type Connection = {
 const navigation = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { ...settingsNavigation, current: true },
@@ -135,6 +137,11 @@ export function SettingsPage() {
             </Button>
           )}
         </Card>
+        <Card>
+          <h2>Outils</h2>
+          <a href="/ui">Catalogue UI Singularity →</a>
+        </Card>
+        {connection && <ResetAdvancement />}
       </div>
     </AppShell>
   );

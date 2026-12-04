@@ -11,9 +11,9 @@ import './journal.css';
 const nav = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
+  { href: '/quests', label: 'Quêtes', symbol: '✧' },
   { href: '/journal', label: 'Carnet', symbol: '▤', current: true },
   { href: '/museum', label: 'Musée', symbol: '◇' },
-  { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
   settingsNavigation,
 ];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
