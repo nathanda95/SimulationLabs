@@ -26,10 +26,14 @@ async function thumbnailData() {
 
 export async function renderSharePage(
   title: string,
-  thumbnail?: boolean,
+  hasOrbitPreview?: boolean,
   frame?: string,
 ) {
-  const source = thumbnail ? await thumbnailData() : undefined;
+  const source =
+    hasOrbitPreview === undefined ? undefined : await thumbnailData();
+  const description = hasOrbitPreview
+    ? 'Aperçu orbital de la pièce'
+    : 'Illustration générique de la pièce';
   const heading = escape(title);
   return `<!doctype html>
 <html lang="fr">
@@ -49,7 +53,7 @@ export async function renderSharePage(
 </head>
 <body><main>
   <h1>${heading}</h1>
-  ${source ? `<img src="${source}" alt="Aperçu orbital de la pièce">` : ''}
+  ${source ? `<img src="${source}" alt="${description}">` : ''}
   ${frame ? `<iframe title="Simulation partagée" src="${escape(frame)}" sandbox="allow-scripts" credentialless referrerpolicy="no-referrer" allowfullscreen></iframe>` : ''}
 </main></body>
 </html>`;

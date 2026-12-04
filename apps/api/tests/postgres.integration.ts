@@ -1312,6 +1312,7 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     assert.equal(page.statusCode, 200);
     assert(page.body.includes(data.title));
     assert(!page.body.includes(updated.json().title));
+    assert(page.body.includes('data:image/png;base64,'));
     assert(!page.body.includes(data.description));
     assert(!page.body.includes('<a '));
     assert(page.body.includes('sandbox="allow-scripts"'));
@@ -1379,6 +1380,27 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     const fallback = await create({ ...data, experimentId: second.id });
     assert.equal(fallback.statusCode, 201);
     assert.equal(fallback.json().thumbnail, null);
+    const fallbackPath = `/api/museum/items/${fallback.json().id}`;
+    const fallbackDetail = await app.inject({
+      url: fallbackPath,
+      headers: { cookie: a },
+    });
+    const thumbnailShare = await app.inject({
+      method: 'POST',
+      url: `${fallbackPath}/shares`,
+      headers: { cookie: a, origin },
+      payload: { versionId: fallbackDetail.json().versions[0].id },
+    });
+    assert.equal(thumbnailShare.statusCode, 201);
+    const thumbnailPage = await app.inject(
+      new URL(thumbnailShare.json().url).pathname,
+    );
+    assert.equal(thumbnailPage.statusCode, 200);
+    assert(thumbnailPage.body.includes('data:image/png;base64,'));
+    assert(
+      thumbnailPage.body.includes('alt="Illustration générique de la pièce"'),
+    );
+
     assert.equal(
       (
         await app.inject({

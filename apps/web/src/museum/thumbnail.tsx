@@ -7,10 +7,14 @@ export function MuseumThumbnail({ kind }: { kind: MuseumPiece['thumbnail'] }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className="museum-thumbnail">
-      {kind === 'orbit-preview' && !failed ? (
+      {!failed ? (
         <img
           src={orbitPreview}
-          alt="Signal cyan sur une orbite elliptique"
+          alt={
+            kind === 'orbit-preview'
+              ? 'Signal cyan sur une orbite elliptique'
+              : 'Illustration générique de la pièce'
+          }
           onError={() => setFailed(true)}
         />
       ) : (

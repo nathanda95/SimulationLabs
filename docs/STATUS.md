@@ -41,15 +41,15 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-021 | accepted | Utilisateur, 4 décembre 2026 |
 | SA-022 | accepted | Utilisateur, 4 décembre 2026, recette en production |
 | SA-023 | accepted | Utilisateur, 4 décembre 2026, recette en production |
-| SA-024 | ready_for_review | Historique, tags, recherche et build épinglé vérifiés |
-| SA-025 | ready_for_review | Reprise, premier parcours et réessais vérifiés |
-| SA-026 | ready_for_review | Résolution des sources et lecteur isolé vérifiés |
-| SA-027 | ready_for_review | Parcours à 390 et 320 px vérifié |
-| SA-028 | ready_for_review | Synchronisation à la demande et isolation vérifiées |
-| SA-029 | ready_for_review | Tentatives, dernier build et isolation vérifiés |
-| SA-030 | ready_for_review | Aperçu, migration et repli testés |
-| SA-031 | ready_for_review | Écarts et données incompatibles vérifiés |
-| SA-032 | blocked | Recette locale réussie. Exceptions Access et activation tunnel requises. |
+| SA-024 | accepted | Validation du Product Owner le 4 décembre 2026. Historique, tags, recherche et build épinglé vérifiés. |
+| SA-025 | accepted | Validation du Product Owner le 4 décembre 2026. Reprise, premier parcours et réessais vérifiés. |
+| SA-026 | accepted | Validation du Product Owner le 4 décembre 2026. Résolution des sources et lecteur isolé vérifiés. |
+| SA-027 | accepted | Validation du Product Owner le 4 décembre 2026. Parcours à 390 et 320 px vérifié. |
+| SA-028 | accepted | Validation du Product Owner le 4 décembre 2026. Synchronisation à la demande et isolation vérifiées. |
+| SA-029 | accepted | Validation du Product Owner le 4 décembre 2026. Tentatives, dernier build et isolation vérifiés. |
+| SA-030 | accepted | Validation du Product Owner le 4 décembre 2026. Aperçu, migration et repli testés. |
+| SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
+| SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 
 ## Journal
 ### Initialisation du kit
@@ -491,3 +491,13 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 
 
 - Le tag `v0.1.1` a validé le catalogue et compilé les deux cibles. Le contrôle a refusé la publication du bundle après constat d’un marqueur de paquet accessible anonymement. Les nouvelles publications regroupent les bundles dans le package privé de releases existant, avec des tags séparés des manifestes de promotion. L’installateur accepte les anciennes références par projet. Reprise avec `sim/exp-001/v0.1.2`.
+
+- **Validation du Product Owner, 4 décembre 2026** : SA-024 à SA-031 sont acceptés. Le tag `sim/exp-001/v0.1.2` a été compilé, publié dans le registre privé partagé, installé automatiquement et lancé dans l’atelier par le Product Owner. SA-032 reste à recetter séparément en accès anonyme.
+
+### Validation SA-032 — 4 décembre 2026
+
+Le Product Owner confirme la recette en production. Le lien s’ouvre en navigation privée et lit le build sélectionné. Les réglages restent propres à chaque lecteur, la version est épinglée, la plateforme privée demande une connexion et le lien révoqué devient indisponible. Les chemins de partage sont activés dans une application Cloudflare Access dédiée et dans le fichier actif `/etc/cloudflared/config.yml`. La miniature du musée reste un défaut connu que le Product Owner reporte.
+
+### Correctif des miniatures du musée
+
+Les pièces sans miniature enregistrée affichent une illustration orbitale générique dans la galerie, le détail et le partage public. Le correctif s’applique aux pièces existantes sans migration ni capture automatique du lecteur. Formatage, lint, typecheck, 70 tests Vitest, build et recette locale avec 9 intégrations PostgreSQL et 3 parcours Chromium réussis.

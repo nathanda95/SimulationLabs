@@ -12,7 +12,9 @@ afterEach(() => {
 
 test('la miniature de secours couvre l’absence de vignette et l’échec du chargement', () => {
   const fallback = render(<MuseumThumbnail kind={null} />);
-  expect(screen.getByText('Miniature indisponible')).toBeTruthy();
+  expect(
+    screen.getByRole('img', { name: 'Illustration générique de la pièce' }),
+  ).toBeTruthy();
   fallback.unmount();
   render(<MuseumThumbnail kind="orbit-preview" />);
   fireEvent.error(screen.getByRole('img'));
@@ -41,6 +43,9 @@ test('la galerie affiche la visibilité privée et la destination du détail', a
   const link = await screen.findByRole('link', { name: 'Pièce fictive' });
   expect(link.getAttribute('href')).toBe('/museum/fixture-piece');
   expect(screen.getByText('Privée')).toBeTruthy();
+  expect(
+    screen.getByRole('img', { name: 'Illustration générique de la pièce' }),
+  ).toBeTruthy();
 });
 
 test('la recherche textuelle et le filtre de tags se combinent', async () => {
