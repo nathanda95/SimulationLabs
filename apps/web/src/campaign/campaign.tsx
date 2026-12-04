@@ -1,3 +1,4 @@
+import { settingsNavigation } from '../settings/navigation';
 import { SessionPrompt } from '../session/session-prompt';
 import { Workshop } from '../workshop/workshop';
 import { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ const nav = [
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
+  settingsNavigation,
 ];
 type Data = { catalog: CampaignCatalog; progress: ProgressResponse | null };
 type LoadState = { data: Data } | { error: string } | null;

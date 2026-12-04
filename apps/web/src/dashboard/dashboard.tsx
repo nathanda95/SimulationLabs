@@ -1,3 +1,4 @@
+import { settingsNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import type { DashboardSummary } from '@simulation-academy/domain';
@@ -10,6 +11,7 @@ const nav = [
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
+  settingsNavigation,
 ];
 type State =
   | { kind: 'loading' | 'anonymous' | 'error' }
@@ -165,9 +167,6 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
           <a href="/journal">Ouvrir le carnet →</a>
           <p>
             <a href="/achievements">Ouvrir la salle des trophées →</a>
-          </p>
-          <p>
-            <a href="/settings">Paramètres du compte →</a>
           </p>
         </Card>
         <Card>

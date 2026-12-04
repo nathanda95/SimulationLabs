@@ -1,3 +1,4 @@
+import { settingsNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
@@ -13,6 +14,7 @@ const nav = [
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇', current: true },
   { href: '/ui', label: 'Catalogue UI', symbol: '◇' },
+  settingsNavigation,
 ];
 type Experiment = Pick<Catalog['experiments'][number], 'id' | 'title'>;
 type State =

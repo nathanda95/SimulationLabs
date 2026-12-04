@@ -253,7 +253,7 @@ Pour recetter la pile Nginx/API/PostgreSQL avec les images de production sur la 
 
 ## Connexion GitHub facultative
 
-Depuis le QG, ouvrir **Paramètres du compte**. Une session locale reste nécessaire. Le parcours manuel et les simulations installées fonctionnent indépendamment de la connexion GitHub.
+Dans la navigation principale, ouvrir **Paramètres**. Une session locale reste nécessaire. Le parcours manuel et les simulations installées fonctionnent indépendamment de la connexion GitHub.
 
 Pour une recette GitHub réelle, enregistrer une GitHub App avec la permission dépôt **Metadata: Read-only**, sans droit de compte, d’organisation ou d’écriture et sans webhook. L’installer sur **Only select repositories**, en sélectionnant uniquement `nathanda95/SimulationLabs`. Autoriser l’URL de retour correspondant à l’instance, par exemple `http://127.0.0.1:5173/api/github/callback` en local.
 

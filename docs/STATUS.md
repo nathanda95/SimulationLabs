@@ -38,7 +38,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-A2 | accepted | Utilisateur, 2 décembre 2026 |
 | SA-020-B | accepted | Utilisateur, 2 décembre 2026 |
 | SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
-| SA-021 | ready_for_review | Recette locale et OAuth simulé réussis |
+| SA-021 | accepted | Utilisateur, 4 décembre 2026 |
 | SA-022 | pending | — |
 | SA-023 | pending | — |
 | SA-024 | pending | — |
@@ -382,3 +382,5 @@ Le Product Owner confirme l’acceptation de SA-001 à SA-020 et DEP-001 à DEP-
 - **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, build, 7 tests d’intégration PostgreSQL, `git diff --check`. Les mocks couvrent notamment origine, états absent/invalide/rejoué ou issu d’une autre session, accès à un autre dépôt, permissions d’écriture, erreur OAuth, absence du jeton dans le retour et révocation sans perte de progression, session locale ou accès au lancement d’une simulation. Le format de log Nginx en place exclut URL et en-têtes.
 - **Recette** : parcours de campagne Chromium réussi sur PostgreSQL isolé, et accès à Paramètres depuis le QG avec GitHub non configuré. Capture `test-results/sa021-parametres.png`. La recette a utilisé des processus locaux car Docker WSL était indisponible. Le premier consentement chez GitHub nécessite la configuration réelle de l’application et reste à vérifier par le Product Owner. Voir les commandes et tests manuels dans le README.
 - **État** : prêt pour revue, en attente de validation avant SA-022.
+
+- **Recette production, 4 décembre 2026** : le Product Owner confirme le fonctionnement de GitHub. Suite à son retour, le lien Paramètres est désormais dans la navigation principale. Correctif vérifié dans Chromium à 1440 et 390 px, formatage, lint, typecheck, 64 tests Vitest et build réussis. En attente de validation du correctif.

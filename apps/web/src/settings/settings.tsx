@@ -1,3 +1,4 @@
+import { settingsNavigation } from './navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
 import { SessionPrompt } from '../session/session-prompt';
@@ -10,7 +11,9 @@ type Connection = {
 const navigation = [
   { href: '/dashboard', label: 'QG', symbol: '⌂' },
   { href: '/campaign', label: 'Campagne', symbol: '◎' },
-  { href: '/settings', label: 'Paramètres', symbol: '⚙', current: true },
+  { href: '/journal', label: 'Carnet', symbol: '▤' },
+  { href: '/museum', label: 'Musée', symbol: '◇' },
+  { ...settingsNavigation, current: true },
 ];
 
 export function SettingsPage() {

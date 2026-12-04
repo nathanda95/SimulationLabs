@@ -1,3 +1,4 @@
+import { settingsNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import type { TrophyCollection, TrophyEntry } from '@simulation-academy/domain';
@@ -16,6 +17,7 @@ const navigation = [
   { href: '/journal', label: 'Carnet', symbol: '▤' },
   { href: '/museum', label: 'Musée', symbol: '◇' },
   { href: '/achievements', label: 'Trophées', symbol: '✦', current: true },
+  settingsNavigation,
 ];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 
