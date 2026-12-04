@@ -1,5 +1,6 @@
 import { catalogIdSchema } from '@simulation-academy/content-schema';
 import type { Catalog } from '@simulation-academy/content-schema';
+import { filterResearchNotes } from '@simulation-academy/domain';
 import type { ResearchNote } from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type {
@@ -24,7 +25,11 @@ const patchShape = noteShape
   .partial()
   .refine((value) => Object.keys(value).length > 0);
 const routeParams = z.strictObject({ id: z.uuid() });
-const filters = z.strictObject({ experimentId: catalogIdSchema.optional() });
+const filters = z.strictObject({
+  experimentId: catalogIdSchema.optional(),
+  q: z.string().max(120).optional(),
+});
+const exportQuery = z.strictObject({ format: z.enum(['markdown', 'json']) });
 const badRequest = { error: 'Note ou identifiant invalide.' };
 const notFound = { error: 'Note introuvable.' };
 const unknownExperiment = { error: 'Expérience inconnue.' };
@@ -65,10 +70,48 @@ export function registerNotes(
   app.get('/api/notes', { preHandler: requireUser }, async (request, reply) => {
     const query = filters.safeParse(request.query);
     if (!query.success) return reply.code(400).send(badRequest);
-    return (await repository(request).listNotes(query.data.experimentId)).map(
-      serializeNote,
-    );
+    const notes = (
+      await repository(request).listNotes(query.data.experimentId)
+    ).map(serializeNote);
+    return query.data.q ? filterResearchNotes(notes, query.data.q) : notes;
   });
+
+  app.get(
+    '/api/notes/export',
+    { preHandler: requireUser },
+    async (request, reply) => {
+      const query = exportQuery.safeParse(request.query);
+      if (!query.success)
+        return reply.code(400).send({ error: 'Format d’export invalide.' });
+      const notes = (await repository(request).listNotes()).map(serializeNote);
+      const json = query.data.format === 'json';
+      reply.header('Cache-Control', 'private, no-store');
+      reply.header(
+        'Content-Disposition',
+        `attachment; filename="carnet-simulationlabs.${json ? 'json' : 'md'}"`,
+      );
+      if (json)
+        return reply
+          .type('application/json; charset=utf-8')
+          .send({ schemaVersion: 1, notes });
+      const markdown = notes.map((note) =>
+        [
+          `## ${note.title.replace(/[\r\n]+/g, ' ')}`,
+          `Note : ${note.id}
+Dernière modification : ${note.updatedAt}
+Expérience : ${note.experimentId ?? '—'}`,
+          note.bodyMd,
+        ].join('\n\n'),
+      );
+      return reply
+        .type('text/markdown; charset=utf-8')
+        .send(
+          ['# Carnet de recherche SimulationLabs', ...markdown].join(
+            '\n\n---\n\n',
+          ) + '\n',
+        );
+    },
+  );
 
   app.get(
     '/api/notes/:id',

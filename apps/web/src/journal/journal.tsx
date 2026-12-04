@@ -2,6 +2,7 @@ import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
+import { filterResearchNotes } from '@simulation-academy/domain';
 import type { NoteDraft, ResearchNote } from '@simulation-academy/domain';
 import { AppShell, Button, Card } from '@simulation-academy/ui';
 import Markdown from 'react-markdown';
@@ -124,6 +125,8 @@ function NoteWorkspace({
     experimentId: experimentId ?? null,
   });
   const [notes, setNotes] = useState(startingNotes);
+  const [query, setQuery] = useState('');
+  const visibleNotes = filterResearchNotes(notes, query);
   const [active, setActive] = useState<ResearchNote | null>(null);
   const [draft, setDraft] = useState(emptyDraft);
   const [busy, setBusy] = useState(false);
@@ -225,11 +228,28 @@ function NoteWorkspace({
         <Button onClick={() => select(null)} disabled={busy}>
           Nouvelle note
         </Button>
+        <label className="journal-search">
+          Rechercher une note
+          <input
+            type="search"
+            value={query}
+            maxLength={120}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+          />
+        </label>
+        {!experimentId && (
+          <div className="journal-actions" aria-label="Export du carnet">
+            <a href="/api/notes/export?format=markdown">Exporter en Markdown</a>
+            <a href="/api/notes/export?format=json">Exporter en JSON</a>
+          </div>
+        )}
         {notes.length === 0 ? (
           <p>Ton carnet est encore vide.</p>
+        ) : visibleNotes.length === 0 ? (
+          <p role="status">Aucune note ne correspond à la recherche.</p>
         ) : (
           <ul aria-label="Notes du carnet">
-            {notes.map((note) => (
+            {visibleNotes.map((note) => (
               <li key={note.id}>
                 <button
                   type="button"
@@ -245,6 +265,15 @@ function NoteWorkspace({
                     </small>
                   )}
                 </button>
+                {!experimentId &&
+                  note.experimentId &&
+                  labels.has(note.experimentId) && (
+                    <a
+                      href={`/lab/${encodeURIComponent(note.experimentId)}?tab=carnet`}
+                    >
+                      Ouvrir l’atelier associé
+                    </a>
+                  )}
               </li>
             ))}
           </ul>

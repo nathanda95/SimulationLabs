@@ -112,3 +112,55 @@ test('un échec d’enregistrement laisse le brouillon intact', async () => {
   );
   expect(title.value).toBe('Brouillon fictif');
 });
+
+test('la recherche conserve le brouillon et les liens ouvrent l’atelier ou l’export complet', async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json([
+        {
+          id: 'fixture-a',
+          title: 'Trajectoire',
+          bodyMd: 'Référence cyan',
+          experimentId: 'fixture-experiment-a',
+          updatedAt: '2026-12-01T10:00:00Z',
+        },
+        {
+          id: 'fixture-b',
+          title: 'Vitesse',
+          bodyMd: 'Mesure fictive',
+          experimentId: null,
+          updatedAt: '2026-12-01T10:00:00Z',
+        },
+      ]),
+    ),
+  );
+  render(
+    <JournalPanel
+      experiments={[
+        { id: 'fixture-experiment-a', title: 'Expérience fictive' },
+      ]}
+    />,
+  );
+  await user.type(await screen.findByLabelText('Titre'), 'Brouillon');
+  await user.type(screen.getByRole('searchbox'), 'REFERENCE');
+  expect(screen.getByRole('button', { name: /Trajectoire/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Vitesse/ })).toBeNull();
+  expect(
+    screen.getByRole<HTMLInputElement>('textbox', { name: 'Titre' }).value,
+  ).toBe('Brouillon');
+  expect(
+    screen
+      .getByRole('link', { name: 'Ouvrir l’atelier associé' })
+      .getAttribute('href'),
+  ).toBe('/lab/fixture-experiment-a?tab=carnet');
+  expect(
+    screen.getByRole('link', { name: 'Exporter en JSON' }).getAttribute('href'),
+  ).toBe('/api/notes/export?format=json');
+  expect(
+    screen
+      .getByRole('link', { name: 'Exporter en Markdown' })
+      .getAttribute('href'),
+  ).toBe('/api/notes/export?format=markdown');
+});

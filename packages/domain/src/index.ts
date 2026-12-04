@@ -188,3 +188,16 @@ export function projectTrophyEntries(
     return { id, title, description, awardedAt: first?.toISOString() ?? null };
   });
 }
+
+export function filterResearchNotes(
+  notes: readonly ResearchNote[],
+  query: string,
+) {
+  const normalize = (value: string) =>
+    value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const term = normalize(query.trim());
+  return notes.filter(
+    ({ title, bodyMd }) =>
+      normalize(title).includes(term) || normalize(bodyMd).includes(term),
+  );
+}

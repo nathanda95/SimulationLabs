@@ -832,6 +832,35 @@ test('carnet CRUD, reconnexion, protection CSRF et isolation des notes par propr
       [],
     );
     assert.deepEqual((await list(b)).json(), []);
+    assert.deepEqual((await list(a, '?q=REPERE')).json(), [note]);
+    assert.deepEqual((await list(b, '?q=REPERE')).json(), []);
+    assert.deepEqual((await list(a, '?q=%25')).json(), []);
+    const exportNotes = (cookie: string, format: string) =>
+      app.inject({
+        url: `/api/notes/export?format=${format}`,
+        headers: { cookie },
+      });
+    const json = await exportNotes(a, 'json');
+    assert.equal(json.statusCode, 200);
+    assert.equal(
+      json.headers['content-disposition'],
+      'attachment; filename="carnet-simulationlabs.json"',
+    );
+    assert.equal(json.headers['cache-control'], 'private, no-store');
+    assert.deepEqual(json.json(), { schemaVersion: 1, notes: [note] });
+    assert.deepEqual((await exportNotes(b, 'json')).json().notes, []);
+    const markdown = await exportNotes(a, 'markdown');
+    assert.equal(markdown.statusCode, 200);
+    assert.equal(
+      markdown.headers['content-type'],
+      'text/markdown; charset=utf-8',
+    );
+    assert(markdown.body.includes('**Repère cyan**'));
+    assert(markdown.body.includes(first.id));
+    assert(!(await exportNotes(b, 'markdown')).body.includes('Repère cyan'));
+    assert.equal((await exportNotes('', 'json')).statusCode, 401);
+    assert.equal((await exportNotes(a, 'csv')).statusCode, 400);
+
     assert.equal(
       (await app.inject({ url: path, headers: { cookie: b } })).statusCode,
       404,

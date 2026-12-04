@@ -61,6 +61,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: var(--sa-space-3);
 }
+.journal-search input,
 .journal-editor input,
 .journal-editor select,
 .journal-editor textarea {
@@ -117,4 +118,10 @@
   .journal-grid .sa-card {
     padding: var(--sa-space-4);
   }
+}
+
+.journal-search {
+  display: grid;
+  gap: var(--sa-space-2);
+  margin-block: var(--sa-space-3);
 }

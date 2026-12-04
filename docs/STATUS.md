@@ -40,7 +40,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-020-C | accepted | Utilisateur, 2 décembre 2026 |
 | SA-021 | accepted | Utilisateur, 4 décembre 2026 |
 | SA-022 | accepted | Utilisateur, 4 décembre 2026, recette en production |
-| SA-023 | pending | — |
+| SA-023 | ready_for_review | Recherche, exports et isolation vérifiés en local |
 | SA-024 | pending | — |
 | SA-025 | pending | — |
 | SA-026 | pending | — |
@@ -401,3 +401,16 @@ Le Product Owner confirme SA-022 en production et choisit le site comme point un
 - **Navigation** : Quêtes est visible dans la navigation principale. Le catalogue UI est accessible depuis Paramètres et propose un retour vers la carte de campagne.
 - **Vérifications** : formatage, lint, typecheck, 64 tests Vitest, 8 tests PostgreSQL, build et `git diff --check`. Chromium vérifie la double confirmation, l’annulation sans appel API et les liens de navigation. PostgreSQL confirme l’isolation des comptes et la conservation du carnet, du musée et des preuves.
 - **Trophées et récupération plateforme** : entrée Trophées dans la navigation principale, vérifiée sous Chromium à 1 440 et 390 px. Complément systemd préparé pour une interrogation GHCR toutes les 30 secondes côté plateforme après le passage précédent. Activation Ubuntu à effectuer lors de la mise en service du correctif. Formatage, lint, typecheck, 64 tests Vitest, build et `git diff --check` réussis.
+
+### SA-023 — 4 décembre 2026
+
+Le Product Owner confirme le correctif Trophées et le réglage de déploiement.
+
+- **Périmètre** : recherche par titre et texte Markdown, insensible à la casse et aux accents, en carnet et atelier. Le filtrage dans l’interface conserve le brouillon. Une note associée à une expérience encore au catalogue donne accès à son atelier. Les anciens identifiants restent lisibles.
+- **Export** : `GET /api/notes/export?format=markdown|json` télécharge toutes les notes enregistrées du compte courant, indépendamment de la recherche. UTF-8, en-têtes privé et sans cache. La liste est limitée aux champs métier de la note. Aucune migration.
+- **Fichiers** : routes Notes Fastify, recherche commune dans Domain, carnet React et feuille de style, recette Vitest et PostgreSQL.
+- **Vérifications** : formatage, lint, typecheck, 65 tests Vitest, 8 tests PostgreSQL, build et `git diff --check`. Chromium avec API et PostgreSQL isolés confirme les deux téléchargements contenant accents, symbole et emoji, le filtre et le retour à l’atelier. Capture `test-results/sa023-carnet.png`. L’intégration vérifie le refus anonyme et l’isolation des exports et de la recherche entre comptes.
+- **Recette production** : créer deux notes, en relier une à une expérience, filtrer avec une recherche sans accent et ouvrir l’atelier associé. Télécharger Markdown et JSON pendant le filtrage et vérifier que les deux notes enregistrées y figurent.
+- **État** : prêt pour revue, en attente de validation de la recette en production avant SA-024.
+
+Le Product Owner autorise le push de chaque lot terminé et vérifié pour la recette sur le site. Attendre sa validation avant de commencer le ticket suivant.
