@@ -10,3 +10,5 @@
 
 /templates/**/build/
 /experiences/
+
+/tooling/simulation/recette-experience-01/build/

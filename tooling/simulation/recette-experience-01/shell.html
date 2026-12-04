@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulation fictive – recette</title>
+  <style>
+    body {
+      margin: 0;
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      background: #080d16;
+      color: #f1f5f9;
+    }
+    canvas {
+      width: min(100%, 720px);
+      height: auto;
+    }
+  </style>
+  <canvas id="canvas" tabindex="0" aria-label="Simulation technique"></canvas>
+  <script>
+    var Module = { canvas: document.getElementById('canvas') };
+  </script>
+  {{{ SCRIPT }}}
+</html>
