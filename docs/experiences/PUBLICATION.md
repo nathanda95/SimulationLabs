@@ -82,3 +82,9 @@ Pour associer un projet personnel, renseigner `SIMULATION_BINDINGS_PATH=/var/lib
 ```
 
 L’association est chargée au démarrage de l’API. Une installation ultérieure est lue directement dans le registre sans redémarrage. Le chargement de la page HTML dans l’iframe ne certifie pas la réussite de l’initialisation propre au bundle. Les commandes internes restent celles du bundle et aucun canal de messages n’est activé.
+
+### Historique des builds dans l’atelier
+
+Dans Simulation → Ma simulation, ouvrir Historique des builds. Les versions Web installées viennent du registre local. Les tentatives récentes viennent des jobs par projet du workflow Simulations du dépôt officiel, sur `main`. Les deux états restent indépendants. Une compilation réussie peut apparaître avant l’installation de son bundle. Le lecteur continue de proposer le dernier Web installé si une tentative échoue.
+
+La lecture des huit derniers runs utilise le dépôt public côté serveur. Les réponses GitHub sont mises en cache deux minutes. Le serveur réutilise les jobs terminés tant que le run et son numéro de tentative restent identiques. En cas d’erreur, une nouvelle lecture est possible après quinze secondes. Les tentatives plus anciennes peuvent être consultées dans GitHub Actions. [API des jobs GitHub Actions](https://docs.github.com/en/rest/actions/workflow-jobs).

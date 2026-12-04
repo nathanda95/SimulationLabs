@@ -132,6 +132,23 @@ export type WorkshopSimulations = {
   personal: WorkshopSimulation;
 };
 
+export type BuildAttempt = {
+  runId: number;
+  commit: string;
+  createdAt: string;
+  target: 'web' | 'native';
+  state: 'running' | 'built' | 'failed' | 'cancelled';
+};
+
+export type BuildHistory = {
+  projectId: string;
+  ciAvailable: boolean;
+  latest: string | null;
+  versions: { commit: string; digest: string; publishedAt: string }[];
+  attempts: BuildAttempt[];
+  proof: { commit: string; url: string } | null;
+};
+
 export type MuseumVersion = Pick<
   MuseumPiece,
   'title' | 'description' | 'thumbnail'

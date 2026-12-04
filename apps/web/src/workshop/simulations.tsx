@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@simulation-academy/ui';
 import type { WorkshopSimulations } from '@simulation-academy/domain';
+import { SimulationBuildHistory } from '../simulations/build-history';
 import { SimulationPlayer } from '../simulations/player';
 import { OrbitSimulation } from './orbit-simulation';
 
@@ -97,6 +98,7 @@ export function WorkshopSimulationPanel({
           )}
         </>
       )}
+      {selection === 'personal' && <SimulationBuildHistory nodeId={nodeId} />}
     </>
   );
 }

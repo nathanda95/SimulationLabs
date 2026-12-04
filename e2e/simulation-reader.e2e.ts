@@ -28,6 +28,31 @@ test('le lecteur lance un WASM isolé, relance le dernier build et se démonte',
   await page.route('**/api/lab/fixture-experiment-a/simulations', (route) =>
     route.fulfill({ json: { demo: source(first), personal: source(latest) } }),
   );
+  let historyUnavailable = false;
+  await page.route('**/api/lab/fixture-experiment-a/builds', (route) =>
+    route.fulfill({
+      json: {
+        projectId: id,
+        ciAvailable: !historyUnavailable,
+        latest: first,
+        proof: null,
+        versions: [
+          { commit: first, digest, publishedAt: '2026-12-01T10:00:00Z' },
+        ],
+        attempts: historyUnavailable
+          ? []
+          : [
+              {
+                runId: 1,
+                commit: next,
+                target: 'web',
+                state: 'failed',
+                createdAt: '2026-12-01T10:00:00Z',
+              },
+            ],
+      },
+    }),
+  );
   await page.route('**/api/simulations/*/*/launch?*', (route) => {
     const commit = new URL(route.request().url()).pathname.split('/')[4];
     return unavailable
@@ -60,6 +85,16 @@ test('le lecteur lance un WASM isolé, relance le dernier build et se démonte',
   await page.goto('/lab/fixture-experiment-a?tab=simulation');
   const picker = page.getByLabel('Source de la simulation');
   await picker.selectOption('personal');
+  await page.getByText('Historique des builds').click();
+  await expect(page.getByText('Échec', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dernier build fonctionnel')).toBeVisible();
+  historyUnavailable = true;
+  await page.getByRole('button', { name: 'Actualiser les builds' }).click();
+  await expect(
+    page.getByText('Le suivi des builds est momentanément indisponible.'),
+  ).toBeVisible();
+  await expect(page.getByText('Dernier build fonctionnel')).toBeVisible();
+
   await page.getByRole('button', { name: 'Lancer la simulation' }).click();
   const personal = page.locator('iframe[title="Ma simulation"]');
   await expect(personal).toHaveAttribute('src', new RegExp(first));

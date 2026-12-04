@@ -1,3 +1,4 @@
+import { registerBuildHistory } from '../simulations/build-history.ts';
 import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
 import { registerCommitProofs } from '../github/proofs.ts';
@@ -209,6 +210,14 @@ export function registerAuth(
       canReadSimulation,
     );
     if (options.catalog) {
+      registerBuildHistory(
+        routes,
+        db,
+        requireUser,
+        options.simulationBindings ?? [],
+        options.simulations?.root,
+        options.githubFetch,
+      );
       registerWorkshopSimulations(
         routes,
         requireUser,

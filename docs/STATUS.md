@@ -46,7 +46,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-026 | ready_for_review | Résolution des sources et lecteur isolé vérifiés |
 | SA-027 | ready_for_review | Parcours à 390 et 320 px vérifié |
 | SA-028 | ready_for_review | Synchronisation à la demande et isolation vérifiées |
-| SA-029 | pending | — |
+| SA-029 | ready_for_review | Tentatives, dernier build et isolation vérifiés |
 | SA-030 | pending | — |
 | SA-031 | pending | — |
 | SA-032 | pending | — |
@@ -454,3 +454,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Le bouton de l’onglet Mon code vérifie le SHA enregistré dans le dépôt officiel. La migration `0006_github_proof_sync` conserve le résultat confirmé ou introuvable. Une répétition du même résultat ne réécrit pas la ligne. Les échecs réseau et la déconnexion conservent le SHA et son état précédent. Seule la route privée sortante est utilisée.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). PostgreSQL couvre requêtes intercomptes, origine, répétition, 404 GitHub, panne, déconnexion et absence d’XP. Depuis l’extérieur, `/api/me` répondait 302 vers la protection Access.
 - Recette en production : avec GitHub connecté et une preuve existante dans Mon code, cliquer deux fois sur Synchroniser avec GitHub. Vérifier la confirmation, le même SHA et le même total d’XP. Déconnecter GitHub depuis Paramètres, puis rouvrir Mon code. La preuve reste consultable et le bouton de synchronisation disparaît.
+
+### SA-029 — Historique des builds
+
+- L’atelier lit les versions installées depuis le registre et les tentatives par projet depuis les huit derniers runs du workflow Simulations. La route est limitée au projet personnel explicitement associé au compte. Le succès de compilation et l’installation sont affichés séparément. Le dernier build Web fonctionnel reste lançable pendant une panne GitHub ou un échec.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Les fixtures couvrent projet étranger, requête non authentifiée, tentative native en cours, build Web échoué, dernier build installé et indisponibilité GitHub. Le serveur lit GitHub sans secret et met en cache les réponses pendant deux minutes.
+- Recette en production : après association et installation d’un projet, ouvrir Simulation → Ma simulation → Historique des builds. Vérifier le SHA et le digest du dernier build installé. Après une tentative en échec, actualiser la liste et vérifier que le dernier build fonctionnel reste lançable. Le registre de production doit contenir au moins une version pour la recette complète.

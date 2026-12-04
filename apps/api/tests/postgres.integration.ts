@@ -1003,6 +1003,40 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
   await publish(artifact.commit);
   const pool = new Pool({ database });
   const app = createApp({
+    githubFetch: async (input) => {
+      const url = new URL(String(input));
+      assert.equal(url.origin, 'https://api.github.com');
+      if (url.pathname.endsWith('/simulations.yml/runs'))
+        return Response.json({
+          workflow_runs: [newer, artifact].map((version, index) => ({
+            id: index + 10,
+            status: index === 0 ? 'in_progress' : 'completed',
+            run_attempt: 1,
+            head_sha: version.commit,
+            created_at: '2026-12-01T10:00:00Z',
+          })),
+        });
+      assert.match(url.pathname, /\/runs\/1[01]\/jobs$/);
+      return Response.json({
+        jobs: [
+          {
+            name: `${artifact.id} / web (ready)`,
+            status: 'completed',
+            conclusion: 'failure',
+          },
+          {
+            name: `${artifact.id} / native (ready)`,
+            status: 'in_progress',
+            conclusion: null,
+          },
+          {
+            name: 'another-project / web (ready)',
+            status: 'completed',
+            conclusion: 'success',
+          },
+        ],
+      });
+    },
     db: drizzle(pool),
     origin,
     secureCookies: true,
@@ -1169,6 +1203,25 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     assert.deepEqual((await sources(a, second.id)).json().personal, {
       state: 'native-only',
     });
+    const builds = (cookie: string) =>
+      app.inject({
+        url: `/api/lab/${first.id}/builds`,
+        headers: { cookie },
+      });
+    assert.equal((await builds('')).statusCode, 401);
+    assert.equal((await builds(b)).statusCode, 404);
+    const history = (await builds(a)).json();
+    assert.equal(history.latest, artifact.commit);
+    assert(
+      history.versions.some(
+        (version: { digest: string }) => version.digest === artifact.digest,
+      ),
+    );
+    assert.deepEqual(
+      history.attempts.map((attempt: { state: string }) => attempt.state),
+      ['failed', 'running', 'failed', 'running'],
+    );
+    assert.equal(history.attempts[0].commit, newer.commit);
     await publish(newer.commit);
     assert.deepEqual((await sources(a)).json(), {
       demo: { state: 'available', artifact },
