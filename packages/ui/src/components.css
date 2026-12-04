@@ -413,7 +413,8 @@
     position: fixed;
     inset: auto 0 0;
     z-index: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
     gap: var(--sa-space-1);
     padding: var(--sa-space-2) var(--sa-space-2)
       max(var(--sa-space-2), env(safe-area-inset-bottom));
@@ -421,12 +422,12 @@
     background: var(--sa-sidebar);
   }
   .sa-nav a {
-    flex: 1;
     flex-direction: column;
     justify-content: center;
     gap: 0;
     padding-inline: var(--sa-space-1);
     text-align: center;
+    overflow-wrap: anywhere;
     font-size: 0.6875rem;
   }
   .sa-nav a[aria-current] {
@@ -434,9 +435,9 @@
   }
   .sa-main {
     padding: var(--sa-space-4) var(--sa-space-4)
-      calc(5rem + env(safe-area-inset-bottom));
+      calc(8rem + env(safe-area-inset-bottom));
   }
-  :where(.sa-main a, .sa-main button, .sa-main section) {
-    scroll-margin-bottom: 5rem;
+  :where(.sa-main :is(a, button, input, select, textarea, iframe, [tabindex])) {
+    scroll-margin-bottom: calc(8rem + env(safe-area-inset-bottom));
   }
 }

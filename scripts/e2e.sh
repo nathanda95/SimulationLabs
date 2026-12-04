@@ -16,7 +16,7 @@ dc config --quiet </dev/null
 dc up --build --wait --wait-timeout 120 </dev/null
 dc exec -T api pnpm --filter @simulation-academy/api db:migrate </dev/null
 dc exec -T api pnpm --filter @simulation-academy/api db:test </dev/null
-for actor in a b; do
+for actor in a b c; do
   printf '%s' "$E2E_PASSWORD" | dc exec -T api pnpm --filter @simulation-academy/api auth:create-account "e2e-$actor@example.invalid" "Compte fictif E2E $actor"
 done
 pnpm exec playwright test "$@"

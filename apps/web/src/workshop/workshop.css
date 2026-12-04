@@ -156,8 +156,9 @@
 
 .workshop-simulation-source select {
   max-inline-size: 100%;
+  min-height: 44px;
   padding: var(--sa-space-2);
   background: var(--sa-surface);
   color: var(--sa-text);
-  border: 1px solid var(--sa-border);
+  border: 1px solid var(--sa-muted);
 }

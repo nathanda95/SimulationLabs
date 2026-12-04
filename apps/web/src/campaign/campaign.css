@@ -285,3 +285,12 @@
     padding: var(--sa-space-4);
   }
 }
+
+.campaign-selection-link {
+  align-self: center;
+  padding: var(--sa-space-2);
+}
+
+.campaign-map-scroll:focus-visible {
+  outline-offset: -3px;
+}

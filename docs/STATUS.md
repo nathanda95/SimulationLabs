@@ -44,7 +44,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-024 | ready_for_review | Historique, tags, recherche et build épinglé vérifiés |
 | SA-025 | ready_for_review | Reprise, premier parcours et réessais vérifiés |
 | SA-026 | ready_for_review | Résolution des sources et lecteur isolé vérifiés |
-| SA-027 | pending | — |
+| SA-027 | ready_for_review | Parcours à 390 et 320 px vérifié |
 | SA-028 | pending | — |
 | SA-029 | pending | — |
 | SA-030 | pending | — |
@@ -442,3 +442,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Le lecteur isolé est partagé avec le musée. La démo suit un SHA éditorial explicite, la simulation personnelle suit le dernier build du projet associé au compte via le fichier serveur documenté. Les preuves GitHub ne pilotent aucune sélection. Un autre compte peut uniquement lire le build de démo explicitement épinglé lorsqu’un projet est associé à un propriétaire.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 2 scénarios Chromium réussis via `E2E_WEB_PORT=15174 E2E_API_PORT=15002 pnpm test:e2e` (1 scénario éditorial ignoré par sa configuration). La recette du lecteur utilise un module WASM minimal fictif et deux SHA de test. Vérifiés : changement de latest, isolation du DOM, fermeture, relance, reprise après 503, Canvas et accès au carnet.
 - Recette en production : dans Simulation, basculer entre Démo du cours et Ma simulation. Sans build, vérifier l’état vide et le carnet. Avec un projet personnel installé et associé, lancer, fermer et repromouvoir une version, puis relancer pour voir le nouveau SHA. La démo reste sur son SHA. Le registre de production était vide lors de la vérification serveur. Le lancement Raylib avec les deux sessions Access reste à tester dès qu’un bundle est installé. L’iframe ne dispose d’aucun bridge pour confirmer l’initialisation interne du bundle.
+
+### SA-027 — Accessibilité et petits écrans
+
+- La navigation basse tient sur plusieurs lignes et réserve la place nécessaire aux contrôles. La carte défilante est nommée et accessible au clavier. Un lien permet d’atteindre le détail du nœud sélectionné. La liste reste la vue initiale sur mobile. Le sélecteur du lecteur dispose d’une cible de 44 px.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Le test à 390 px utilise Tab, Entrée, Espace et les flèches jusqu’au Canvas, puis vérifie la largeur à 320 px et les transitions en mouvement réduit. Axe-core 4.11.1 n’a signalé aucune violation WCAG A/AA sur les états parcourus. Contrastes des paires vérifiées : texte/surface 16,22:1, texte secondaire/panneau 6,07:1, cyan/surface 10,50:1, violet/surface 6,53:1. L’audit porte sur les écrans et états testés.
+- Recette : en production, émuler 390×844, atteindre le contenu avec Tab, passer entre Carte et Liste, sélectionner une activité, suivre le lien vers son détail et ouvrir l’atelier. Utiliser les flèches sur les onglets et le curseur Canvas si disponible. Vérifier la lisibilité à 320 px et l’accès à tous les onglets de navigation. Capture locale `test-results/**/atelier-390.png`.

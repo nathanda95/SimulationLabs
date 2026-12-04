@@ -65,9 +65,19 @@ export function CampaignGraph({
         <Button aria-pressed={view === 'list'} onClick={() => setView('list')}>
           Liste
         </Button>
+        {!worldLinks && selectedId && (
+          <a className="campaign-selection-link" href="#campaign-selection">
+            Voir le détail de l’activité
+          </a>
+        )}
       </div>
       {view === 'map' ? (
-        <div className="campaign-map-scroll">
+        <div
+          className="campaign-map-scroll"
+          role="region"
+          aria-label="Carte planétaire défilante"
+          tabIndex={0}
+        >
           <div
             className="campaign-map"
             style={{ '--campaign-rows': rows } as CSSProperties}

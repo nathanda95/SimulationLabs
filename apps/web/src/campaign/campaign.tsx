@@ -190,7 +190,9 @@ function WorldDetail({
               aria-labelledby="campaign-selection"
             >
               <div className="sa-eyebrow">{selected.kindLabel}</div>
-              <h2 id="campaign-selection">{selected.title}</h2>
+              <h2 id="campaign-selection" tabIndex={-1}>
+                {selected.title}
+              </h2>
               <p>{selected.summary}</p>
               <p data-status={status} className="campaign-inspector-state">
                 <span aria-hidden="true">●</span>{' '}
