@@ -4,15 +4,18 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client, DatabaseError, Pool } from 'pg';
+import { createCatalogSchema } from '@simulation-academy/content-schema';
+import { planCatalogMigration } from '../src/content/catalog-migration.ts';
 import { loadCatalog } from '../src/progression/catalog.ts';
 import { createApp } from '../src/app.ts';
 import { createAccount } from '../src/auth/accounts.ts';
 import { migrateDatabase } from '../src/db/migrate.ts';
 import { userRepository } from '../src/db/repository.ts';
 import {
+  commitProofs,
   credentials,
   githubConnections,
   sessions,
@@ -1731,4 +1734,117 @@ test('une preuve de commit est privée, manuelle et indépendante des XP', async
   } finally {
     await app.close();
   }
+});
+
+test('prévisualise, refuse les collisions et renomme un ID sans perdre ses données', async () => {
+  const raw = await loadCatalog('fixture');
+  const original = 'fixture-id-source';
+  const renamed = 'fixture-id-target';
+  const schema = createCatalogSchema('fixture');
+  const active = schema.parse(
+    JSON.parse(
+      JSON.stringify(raw).replaceAll(raw.experiments[0]!.id, original),
+    ),
+  );
+  const candidate = schema.parse(
+    JSON.parse(JSON.stringify(active).replaceAll(original, renamed)),
+  );
+  const owner = randomUUID();
+  await db.insert(users).values({
+    id: owner,
+    email: 'catalog-rename@example.invalid',
+    displayName: 'Recette fictive catalogue',
+  });
+  await userRepository(db, owner).recordMedal(original, 'bronze', 100);
+  await db.insert(researchNotes).values({
+    userId: owner,
+    experimentId: original,
+    title: 'Note fictive',
+    bodyMd: 'Observation intacte',
+  });
+  await db
+    .insert(museumItems)
+    .values({ userId: owner, experimentId: original, title: 'Pièce fictive' });
+  await db
+    .insert(commitProofs)
+    .values({ userId: owner, nodeId: original, sha: 'a'.repeat(40) });
+  const mappings = [{ from: original, to: renamed }];
+  const optionless = await planCatalogMigration(
+    client,
+    active,
+    candidate,
+    [],
+    false,
+  );
+  assert.deepEqual(optionless.blockers, [original]);
+  const preview = await planCatalogMigration(
+    client,
+    active,
+    candidate,
+    mappings,
+    false,
+  );
+  assert.deepEqual(preview.blockers, []);
+  assert.equal(preview.removed[0]?.affected.research_notes, 1);
+  assert.equal(
+    (await userRepository(db, owner).listMedals())[0]?.experimentId,
+    original,
+  );
+  assert.equal(await userRepository(db, owner).totalXp(), 100);
+
+  await db
+    .insert(progress)
+    .values({ userId: owner, nodeId: renamed, status: 'available' });
+  await assert.rejects(
+    planCatalogMigration(client, active, candidate, mappings, true),
+    /Migration bloquée/,
+  );
+  assert.equal(
+    (await userRepository(db, owner).listMedals())[0]?.experimentId,
+    original,
+  );
+  await db
+    .delete(progress)
+    .where(and(eq(progress.userId, owner), eq(progress.nodeId, renamed)));
+  const applied = await planCatalogMigration(
+    client,
+    active,
+    candidate,
+    mappings,
+    true,
+  );
+  assert.equal(applied.applied, true);
+  assert.equal(
+    (await userRepository(db, owner).listMedals())[0]?.experimentId,
+    renamed,
+  );
+  const event = (await userRepository(db, owner).listRewardEvents())[0];
+  assert.equal(event?.sourceId, renamed);
+  assert.equal(event?.rewardKey, `medal:bronze:${renamed}`);
+  assert.equal(await userRepository(db, owner).totalXp(), 100);
+  assert.equal(
+    (
+      await db
+        .select()
+        .from(researchNotes)
+        .where(eq(researchNotes.userId, owner))
+    )[0]?.bodyMd,
+    'Observation intacte',
+  );
+  assert.equal(
+    (
+      await db.select().from(museumItems).where(eq(museumItems.userId, owner))
+    )[0]?.experimentId,
+    renamed,
+  );
+  assert.equal(
+    (
+      await db.select().from(commitProofs).where(eq(commitProofs.userId, owner))
+    )[0]?.nodeId,
+    renamed,
+  );
+  assert.deepEqual(
+    (await planCatalogMigration(client, active, candidate, [], false)).blockers,
+    [],
+  );
 });

@@ -51,7 +51,21 @@ class ContentDeploymentTests(unittest.TestCase):
             }}}
             args = argparse.Namespace(state_dir=storage, editorial_storage=storage,
                                       env_file=storage / ".env", project="test",
-                                      digest="sha256:" + "b" * 64)
+                                      digest="sha256:" + "b" * 64, preview=False)
+            with patch.object(content.subprocess, "check_output", return_value=json.dumps(config)), \
+                 patch.object(content, "compose") as command, patch.object(content, "restart") as start:
+                args.preview = True
+                content.deploy(args)
+                self.assertEqual((storage / "active").readlink().name, previous)
+                self.assertFalse(start.called)
+                self.assertNotIn("--check-activation", command.call_args.args)
+                args.preview = False
+                command.side_effect = subprocess.CalledProcessError(1, ["catalog-plan"])
+                with self.assertRaises(subprocess.CalledProcessError):
+                    content.deploy(args)
+                self.assertEqual((storage / "active").readlink().name, previous)
+                self.assertFalse(start.called)
+
             call_log = []
 
             def restart(*_):

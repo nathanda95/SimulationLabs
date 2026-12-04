@@ -47,7 +47,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-027 | ready_for_review | Parcours à 390 et 320 px vérifié |
 | SA-028 | ready_for_review | Synchronisation à la demande et isolation vérifiées |
 | SA-029 | ready_for_review | Tentatives, dernier build et isolation vérifiés |
-| SA-030 | pending | — |
+| SA-030 | ready_for_review | Aperçu, migration et repli testés |
 | SA-031 | pending | — |
 | SA-032 | pending | — |
 
@@ -460,3 +460,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - L’atelier lit les versions installées depuis le registre et les tentatives par projet depuis les huit derniers runs du workflow Simulations. La route est limitée au projet personnel explicitement associé au compte. Le succès de compilation et l’installation sont affichés séparément. Le dernier build Web fonctionnel reste lançable pendant une panne GitHub ou un échec.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Les fixtures couvrent projet étranger, requête non authentifiée, tentative native en cours, build Web échoué, dernier build installé et indisponibilité GitHub. Le serveur lit GitHub sans secret et met en cache les réponses pendant deux minutes.
 - Recette en production : après association et installation d’un projet, ouvrir Simulation → Ma simulation → Historique des builds. Vérifier le SHA et le digest du dernier build installé. Après une tentative en échec, actualiser la liste et vérifier que le dernier build fonctionnel reste lançable. Le registre de production doit contenir au moins une version pour la recette complète.
+
+### SA-030 — Aperçu éditorial et migrations d’identifiants
+
+- L’aperçu opérateur valide le candidat avec le runtime, présente le plan et peut afficher les documents d’une expérience. La promotion refuse un candidat qui retire un ID encore référencé. Les renommages explicites du même type s’appliquent en transaction sous verrou après contrôle des collisions. Ils conservent les montants XP, les textes et les liens historiques.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 14 tests Python de production, 9 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). La recette couvre l’aperçu en lecture seule, l’échec avant activation, le retour au pointeur précédent, la collision SQL et le renommage réussi.
+- Recette : utiliser `deploy-content.py --preview` sur un candidat autorisé ou `catalog-plan.js --candidate /var/lib/simulation-labs/content/active` en lecture seule dans la pile active. Vérifier la liste de leçons et l’absence de changement sur le site. Aucun nouveau candidat ni aucun renommage réel n’a été appliqué. La procédure de restauration coordonnée est dans [CATALOG_MIGRATION](content/CATALOG_MIGRATION.md).

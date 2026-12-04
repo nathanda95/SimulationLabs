@@ -61,6 +61,7 @@ def deploy(args):
         active = storage / "active"
         pending = args.state_dir / "content-pending.json"
         if pending.exists():
+            require(not args.preview, "Une activation éditoriale interrompue doit être reprise avant l’aperçu.")
             recovery = json.loads(pending.read_text())["previous"]
             require(re.fullmatch(r"sha256-[a-f0-9]{64}", recovery)
                     and (storage / recovery / "catalog.json").is_file(), "Repli éditorial invalide.")
@@ -101,8 +102,13 @@ def deploy(args):
                         and archive.stat().st_size <= 256 * 1024 * 1024, "Archive éditoriale invalide.")
                 extract(archive, candidate)
                 candidate.rename(version)
-        compose(args, release, "run", "--rm", "--no-deps", "--pull", "never", "api",
-                "node", "apps/api/dist/commands/check-editorial.js", f"{STORAGE}/{name}", "production")
+        command = ["node", "apps/api/dist/commands/catalog-plan.js",
+                   "--candidate", f"{STORAGE}/{name}"]
+        if not args.preview:
+            command.append("--check-activation")
+        compose(args, release, "run", "--rm", "--no-deps", "--pull", "never", "api", *command)
+        if args.preview:
+            return
         state_write(pending, {"previous": previous})
         switch(storage, name)
         try:
@@ -123,6 +129,7 @@ def restart(args, release):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--digest", required=True)
+    parser.add_argument("--preview", action="store_true")
     parser.add_argument("--project", required=True)
     for option in ("env-file", "state-dir", "editorial-storage"):
         parser.add_argument("--" + option, required=True, type=Path)
