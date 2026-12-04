@@ -13,6 +13,7 @@ import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
 import { SessionPrompt } from '../session/session-prompt';
 import { MuseumThumbnail } from './thumbnail';
 export { MuseumThumbnail } from './thumbnail';
+import { MuseumSharePanel } from './share-panel';
 import { MuseumComparison } from './comparison';
 import { MeasurementFields } from './measurements';
 import type { MeasurementField } from './measurements';
@@ -357,6 +358,13 @@ function PieceDetail({
       </div>
       {piece.versions?.length > 1 && (
         <MuseumComparison versions={piece.versions} />
+      )}
+      {version && (
+        <MuseumSharePanel
+          itemId={piece.id}
+          selected={version}
+          versions={piece.versions}
+        />
       )}
     </>
   );

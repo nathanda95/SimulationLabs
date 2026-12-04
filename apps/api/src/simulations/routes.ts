@@ -7,18 +7,18 @@ import { z } from 'zod';
 import { catalogIdSchema } from '@simulation-academy/content-schema';
 
 const commitSchema = z.string().regex(/^[a-f0-9]{40}$/);
-const assetPath = z
+export const simulationAssetPath = z
   .string()
   .regex(/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/);
 const versionSchema = z.object({
   commit: commitSchema,
   digest: z.string().regex(/^sha256:[a-f0-9]{64}$/),
-  entrypoint: assetPath,
+  entrypoint: simulationAssetPath,
   publishedAt: z.iso.datetime({ offset: true }),
   worldId: catalogIdSchema,
   toolchain: z.string(),
   files: z.record(
-    assetPath,
+    simulationAssetPath,
     z.object({ size: z.number().int().nonnegative() }),
   ),
 });
@@ -35,7 +35,7 @@ const registrySchema = z.object({
 const location = z.object({ id: catalogIdSchema, commit: commitSchema });
 const assetRequest = location.extend({
   token: z.string().regex(/^\d{10}\.[0-9a-f]{64}$/),
-  '*': assetPath,
+  '*': simulationAssetPath,
 });
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -81,6 +81,29 @@ export async function loadSimulationRegistry(
 export async function findSimulation(root: string, id: string) {
   const simulations = await loadSimulationRegistry(root);
   return Object.hasOwn(simulations, id) ? simulations[id] : undefined;
+}
+
+export async function openSimulationFile(
+  root: string,
+  id: string,
+  commit: string,
+  file: string,
+  expectedDigest?: string,
+) {
+  const version = (await findSimulation(root, id))?.versions[commit];
+  if (
+    !version ||
+    !Object.hasOwn(version.files, file) ||
+    (expectedDigest !== undefined && expectedDigest !== version.digest)
+  )
+    return;
+  const path = join(root, id, commit, 'files', file);
+  const info = await stat(path).catch(() => undefined);
+  if (!info?.isFile() || info.size !== version.files[file]?.size) return;
+  return {
+    type: types.get(extname(file).toLowerCase()) ?? 'application/octet-stream',
+    stream: createReadStream(path),
+  };
 }
 
 export function registerSimulations(
@@ -198,21 +221,14 @@ export function registerSimulations(
       !timingSafeEqual(Buffer.from(signature, 'hex'), sign(id, commit, expiry))
     )
       return reply.code(403).send();
-    const version = (await findSimulation(root, id))?.versions[commit];
-    if (!version || !Object.hasOwn(version.files, file))
-      return reply.code(404).send();
-    const path = join(root, id, commit, 'files', file);
-    const info = await stat(path).catch(() => undefined);
-    if (!info?.isFile() || info.size !== version.files[file]?.size)
-      return reply.code(404).send();
+    const resource = await openSimulationFile(root, id, commit, file);
+    if (!resource) return reply.code(404).send();
     return reply
       .header('Content-Security-Policy', policy)
       .header('Referrer-Policy', 'no-referrer')
       .header('X-Content-Type-Options', 'nosniff')
       .header('Cross-Origin-Resource-Policy', 'same-origin')
-      .type(
-        types.get(extname(file).toLowerCase()) ?? 'application/octet-stream',
-      )
-      .send(createReadStream(path));
+      .type(resource.type)
+      .send(resource.stream);
   });
 }

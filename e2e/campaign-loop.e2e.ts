@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { exercisePublicShare } from './public-share';
 
 async function login(page: Page, actor: 'a' | 'b') {
   await page.goto('/dashboard');
@@ -262,4 +263,7 @@ test('boucle du compte A et isolation du compte B', async ({
   } finally {
     await restored.close();
   }
+  await test.step('partage temporaire d’une version et révocation', async () => {
+    await exercisePublicShare(page, browser, baseURL);
+  });
 });

@@ -141,6 +141,26 @@ export const museumVersions = pgTable(
   ],
 );
 
+export const museumShares = pgTable(
+  'museum_shares',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    itemId: uuid('item_id').notNull(),
+    versionId: uuid('version_id').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: instant('created_at').defaultNow().notNull(),
+    expiresAt: instant('expires_at').notNull(),
+    revokedAt: instant('revoked_at'),
+  },
+  (table) => [
+    foreignKey({
+      name: 'museum_shares_own_version_fk',
+      columns: [table.itemId, table.versionId],
+      foreignColumns: [museumVersions.itemId, museumVersions.id],
+    }).onDelete('cascade'),
+  ],
+);
+
 export const credentials = pgTable('credentials', {
   userId: uuid('user_id')
     .primaryKey()

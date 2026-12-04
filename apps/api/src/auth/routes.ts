@@ -1,3 +1,4 @@
+import { registerMuseumShares } from '../museum/shares.ts';
 import { registerBuildHistory } from '../simulations/build-history.ts';
 import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
@@ -200,6 +201,15 @@ export function registerAuth(
         canRead: canReadSimulation,
       });
     registerNotes(routes, db, options.catalog, requireUser, requireOrigin);
+    registerMuseumShares(
+      routes,
+      db,
+      requireUser,
+      requireOrigin,
+      origin,
+      options.simulations,
+      canReadSimulation,
+    );
     registerMuseum(
       routes,
       db,

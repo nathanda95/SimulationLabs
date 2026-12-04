@@ -49,7 +49,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-029 | ready_for_review | Tentatives, dernier build et isolation vérifiés |
 | SA-030 | ready_for_review | Aperçu, migration et repli testés |
 | SA-031 | ready_for_review | Écarts et données incompatibles vérifiés |
-| SA-032 | pending | — |
+| SA-032 | blocked | Recette locale réussie. Exceptions Access et activation tunnel requises. |
 
 ## Journal
 ### Initialisation du kit
@@ -472,3 +472,10 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - Chaque instantané peut conserver jusqu’à 16 paramètres ou mesures saisis avec une valeur et une unité. La comparaison présente deux aperçus et les métadonnées, calcule les écarts entre données du même type et indique les unités incompatibles, les projets différents ou les données absentes. Aucune conversion automatique ni télémétrie du lecteur n’est utilisée.
 - Vérifications : formatage, lint, typecheck, 68 tests Vitest, build, 9 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Les tests couvrent valeurs anciennes conservées, droits d’accès, noms répétés, écart numérique et unités incompatibles.
 - Recette en production : éditer une pièce et ajouter un paramètre Rayon, 12 m. Enregistrer, modifier cette valeur à 15 m et enregistrer à nouveau. Dans Comparer des versions, choisir les deux versions correspondantes et vérifier +3 m. Créer une version avec une autre unité, puis vérifier le message d’incompatibilité sans modification des instantanés.
+
+### SA-032 — Liens de partage temporaires
+
+- Une version privée peut être partagée explicitement par son propriétaire. Les identifiants sont aléatoires et conservés sous forme d’empreintes. Le titre et la miniature sont issus de l’instantané. Le lecteur opaque reçoit uniquement les fichiers indexés de cet artefact, sans stockage persistant. La page et ses ressources vérifient l’expiration et la révocation à chaque requête.
+- Vérifications : formatage, lint, typecheck, 68 tests Vitest, build, 9 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). La recette WASM vérifie deux visiteurs indépendants, stockage inaccessible, réinitialisation au rechargement, refus de navigation, validation propriétaire et invalidation des ressources. La configuration Nginx passe `nginx -t`.
+- Activation publique bloquée : le test distant renvoie 302 vers Access. Une copie éphémère du YAML serveur a passé `cloudflared tunnel ingress validate` et les trois correspondances de chemin attendues. La configuration active nécessite les exceptions Access et un redémarrage avec les droits administrateur. Procédure et recette dans [PUBLIC_SHARES](deployment/PUBLIC_SHARES.md).
+- Contrôle séparé de SA-030 en production : aperçu en lecture seule du catalogue officiel `1.0.0`, 69 expériences, 0 blocage, aucune migration appliquée.

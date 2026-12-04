@@ -25,5 +25,6 @@ COPY --from=build /workspace/apps/api/dist/ apps/api/dist/
 COPY --from=build /workspace/packages/domain/dist/ packages/domain/dist/
 COPY --from=build /workspace/packages/content-schema/dist/ packages/content-schema/dist/
 COPY apps/api/drizzle/ apps/api/drizzle/
+COPY apps/web/src/museum/orbit-preview.png apps/api/dist/museum/orbit-preview.png
 USER node
 CMD ["node", "apps/api/dist/server.js"]

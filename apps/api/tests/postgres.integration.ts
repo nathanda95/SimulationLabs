@@ -22,6 +22,7 @@ import {
   medals,
   museumItems,
   museumVersions,
+  museumShares,
   progress,
   researchNotes,
   rewardEvents,
@@ -212,7 +213,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 7);
+  assert.equal(journal.rows[0].count, 8);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -976,7 +977,10 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
   for (const { id, commit } of [artifact, newer]) {
     const directory = join(root, id, commit, 'files');
     await mkdir(directory, { recursive: true });
-    await writeFile(join(directory, 'index.html'), 'x');
+    await writeFile(
+      join(directory, 'index.html'),
+      commit === artifact.commit ? 'x' : 'y',
+    );
   }
   const publish = (latest: string) =>
     writeFile(
@@ -1279,6 +1283,94 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     assert.equal(launch.statusCode, 200);
     assert(launch.json().url.includes(`/${artifact.commit}/`));
     assert(!launch.json().url.includes(`/${newer.commit}/`));
+    const shares = `${path}/shares`;
+    const share = (cookie: string, versionId = previous.id, from = origin) =>
+      app.inject({
+        method: 'POST',
+        url: shares,
+        headers: { cookie, origin: from },
+        payload: { versionId },
+      });
+    assert.equal((await app.inject(`/s/${'z'.repeat(43)}`)).statusCode, 404);
+    assert.deepEqual(
+      (await app.inject({ url: shares, headers: { cookie: a } })).json(),
+      [],
+    );
+    assert.equal((await share(b)).statusCode, 404);
+    assert.equal((await share(a, randomUUID())).statusCode, 404);
+    assert.equal(
+      (await share(a, previous.id, 'https://other.example.invalid')).statusCode,
+      403,
+    );
+    const published = await share(a);
+    assert.equal(published.statusCode, 201);
+    const { id: shareId, url } = published.json();
+    const publicPath = new URL(url).pathname;
+    const token = publicPath.split('/').at(-1)!;
+    const assetPath = publicPath + '/files/index.html';
+    const page = await app.inject(publicPath);
+    assert.equal(page.statusCode, 200);
+    assert(page.body.includes(data.title));
+    assert(!page.body.includes(updated.json().title));
+    assert(!page.body.includes(data.description));
+    assert(!page.body.includes('<a '));
+    assert(page.body.includes('sandbox="allow-scripts"'));
+    assert.equal(page.headers['cache-control'], 'private, no-store');
+    const sharedAsset = await app.inject({
+      url: assetPath,
+      headers: { origin: 'null' },
+    });
+    assert.equal(sharedAsset.statusCode, 200);
+    assert.equal(sharedAsset.body, 'x');
+    assert.equal(sharedAsset.headers['access-control-allow-origin'], 'null');
+    assert.equal(
+      (await app.inject(publicPath + '/files/unlisted.wasm')).statusCode,
+      404,
+    );
+    assert.equal(
+      (await app.inject({ method: 'POST', url: publicPath })).statusCode,
+      404,
+    );
+    assert.equal(
+      (
+        await app.inject({
+          url: '/api/museum',
+          headers: { authorization: `Bearer ${token}` },
+        })
+      ).statusCode,
+      401,
+    );
+    const [stored] = await db
+      .select()
+      .from(museumShares)
+      .where(eq(museumShares.id, shareId));
+    assert.match(stored!.tokenHash, /^[a-f0-9]{64}$/);
+    assert(
+      !JSON.stringify(
+        (await app.inject({ url: shares, headers: { cookie: a } })).json(),
+      ).includes(token),
+    );
+    const revoke = (cookie: string) =>
+      app.inject({
+        method: 'DELETE',
+        url: `${shares}/${shareId}`,
+        headers: { cookie, origin },
+      });
+    assert.equal((await revoke(b)).statusCode, 404);
+    assert.equal((await revoke(a)).statusCode, 204);
+    assert.equal((await app.inject(publicPath)).statusCode, 404);
+    assert.equal((await app.inject(assetPath)).statusCode, 404);
+    const expiring = (await share(a)).json();
+    await db
+      .update(museumShares)
+      .set({ expiresAt: new Date(0) })
+      .where(eq(museumShares.id, expiring.id));
+    const expiredPath = new URL(expiring.url).pathname;
+    assert.equal((await app.inject(expiredPath)).statusCode, 404);
+    assert.equal(
+      (await app.inject(expiredPath + '/files/index.html')).statusCode,
+      404,
+    );
 
     // The second experience has no preset thumbnail even after it becomes available.
     await db
