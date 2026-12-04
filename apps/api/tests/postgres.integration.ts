@@ -209,7 +209,7 @@ test('migration fraîche concurrente, contraintes, isolation et réexécution', 
   const journal = await client.query(
     'SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations',
   );
-  assert.equal(journal.rows[0].count, 6);
+  assert.equal(journal.rows[0].count, 7);
 });
 
 test('sessions persistantes, expiration, logout, CSRF et isolation', async () => {
@@ -1579,6 +1579,38 @@ test('une preuve de commit est privée, manuelle et indépendante des XP', async
     assert.equal((await read(other)).json().proof, null);
     assert.equal((await save(b, null, other)).statusCode, 403);
     assert.equal((await remove(other)).statusCode, 204);
+    const sync = (actor = cookie, from = origin) =>
+      app.inject({
+        method: 'POST',
+        url: path + '/sync',
+        headers: { cookie: actor, origin: from },
+      });
+    const beforeSync = calls;
+    assert.equal((await sync('', origin)).statusCode, 401);
+    assert.equal((await sync(other)).statusCode, 403);
+    assert.equal(
+      (await sync(cookie, 'https://other.example.invalid')).statusCode,
+      403,
+    );
+    assert.equal(calls, beforeSync);
+    await db.insert(githubConnections).values({
+      userId: second.id,
+      githubUserId: '45',
+      login: 'autre-compte-fictif',
+    });
+    assert.equal((await sync(other)).statusCode, 404);
+    assert.deepEqual((await sync()).json(), { githubState: 'confirmed' });
+    mode = 'missing';
+    assert.deepEqual((await sync()).json(), { githubState: 'missing' });
+    const missing = (await read()).json().proof;
+    assert.equal(missing.githubState, 'missing');
+    assert.equal(missing.sha, a);
+    assert.deepEqual((await sync()).json(), { githubState: 'missing' });
+    assert.deepEqual((await read()).json().proof, missing);
+    mode = 'network';
+    assert.equal((await sync()).statusCode, 502);
+    assert.deepEqual((await read()).json().proof, missing);
+
     assert.equal((await read()).json().proof.sha, a);
     mode = 'missing';
     assert.equal((await save(b)).statusCode, 422);
@@ -1602,6 +1634,7 @@ test('une preuve de commit est privée, manuelle et indépendante des XP', async
       204,
     );
     assert.equal((await read()).json().proof.sha, b);
+    assert.equal((await sync()).statusCode, 403);
     assert.equal((await save(a)).statusCode, 403);
     assert.deepEqual(await userRepository(db, first.id).listRewardEvents(), []);
     assert.deepEqual(await userRepository(db, first.id).listProgress(), []);

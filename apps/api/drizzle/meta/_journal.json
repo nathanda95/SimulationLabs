@@ -43,6 +43,13 @@
       "when": 1796409249036,
       "tag": "0005_museum_history",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796410377803,
+      "tag": "0006_github_proof_sync",
+      "breakpoints": true
     }
   ]
 }

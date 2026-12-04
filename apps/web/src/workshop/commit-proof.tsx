@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@simulation-academy/ui';
 
-type Proof = { sha: string; url: string; projectPath: string | null };
+type GitHubState = 'confirmed' | 'missing';
+type Proof = {
+  sha: string;
+  url: string;
+  projectPath: string | null;
+  githubState: GitHubState;
+};
+const syncLabel = {
+  confirmed: 'Commit confirmé par GitHub.',
+  missing: 'Commit introuvable sur GitHub. La preuve est conservée.',
+};
 type ProofState = { proof: Proof | null; linked: boolean; projectPath: string };
 
 export function CommitProof({ nodeId }: { nodeId: string }) {
@@ -75,6 +85,29 @@ export function CommitProof({ nodeId }: { nodeId: string }) {
     }
   }
 
+  async function sync() {
+    if (!state?.proof || busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const response = await fetch(`${endpoint}/sync`, { method: 'POST' });
+      const data = await response.json();
+      if (response.status === 403) setState({ ...state, linked: false });
+      if (!response.ok) {
+        setError(data.error ?? 'Synchronisation indisponible.');
+        return;
+      }
+      const githubState = data.githubState as GitHubState;
+      setState({ ...state, proof: { ...state.proof, githubState } });
+      setMessage(syncLabel[githubState]);
+    } catch {
+      setError('Synchronisation indisponible. La preuve est conservée.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="workshop-block">
       <h3>Preuve GitHub facultative</h3>
@@ -91,6 +124,14 @@ export function CommitProof({ nodeId }: { nodeId: string }) {
             </>
           )}
         </p>
+      )}
+      {state?.proof && message !== syncLabel[state.proof.githubState] && (
+        <p>{syncLabel[state.proof.githubState]}</p>
+      )}
+      {state?.proof && state.linked && (
+        <Button disabled={busy} onClick={() => void sync()}>
+          Synchroniser avec GitHub
+        </Button>
       )}
       {state?.linked ? (
         <form

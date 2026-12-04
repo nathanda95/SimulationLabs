@@ -1,0 +1,2 @@
+CREATE TYPE "public"."commit_proof_state" AS ENUM('confirmed', 'missing');--> statement-breakpoint
+ALTER TABLE "commit_proofs" ADD COLUMN "github_state" "commit_proof_state" DEFAULT 'confirmed' NOT NULL;

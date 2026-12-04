@@ -170,6 +170,11 @@ export const githubAuthorizations = pgTable('github_authorizations', {
   expiresAt: instant('expires_at').notNull(),
 });
 
+export const commitProofState = pgEnum('commit_proof_state', [
+  'confirmed',
+  'missing',
+]);
+
 export const commitProofs = pgTable(
   'commit_proofs',
   {
@@ -177,6 +182,9 @@ export const commitProofs = pgTable(
     nodeId: text('node_id').notNull(),
     sha: text('sha').notNull(),
     projectPath: text('project_path'),
+    githubState: commitProofState('github_state')
+      .default('confirmed')
+      .notNull(),
   },
   (table) => [
     unique('commit_proofs_user_node_unique').on(table.userId, table.nodeId),

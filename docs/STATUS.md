@@ -45,7 +45,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-025 | ready_for_review | Reprise, premier parcours et réessais vérifiés |
 | SA-026 | ready_for_review | Résolution des sources et lecteur isolé vérifiés |
 | SA-027 | ready_for_review | Parcours à 390 et 320 px vérifié |
-| SA-028 | pending | — |
+| SA-028 | ready_for_review | Synchronisation à la demande et isolation vérifiées |
 | SA-029 | pending | — |
 | SA-030 | pending | — |
 | SA-031 | pending | — |
@@ -448,3 +448,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - La navigation basse tient sur plusieurs lignes et réserve la place nécessaire aux contrôles. La carte défilante est nommée et accessible au clavier. Un lien permet d’atteindre le détail du nœud sélectionné. La liste reste la vue initiale sur mobile. Le sélecteur du lecteur dispose d’une cible de 44 px.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Le test à 390 px utilise Tab, Entrée, Espace et les flèches jusqu’au Canvas, puis vérifie la largeur à 320 px et les transitions en mouvement réduit. Axe-core 4.11.1 n’a signalé aucune violation WCAG A/AA sur les états parcourus. Contrastes des paires vérifiées : texte/surface 16,22:1, texte secondaire/panneau 6,07:1, cyan/surface 10,50:1, violet/surface 6,53:1. L’audit porte sur les écrans et états testés.
 - Recette : en production, émuler 390×844, atteindre le contenu avec Tab, passer entre Carte et Liste, sélectionner une activité, suivre le lien vers son détail et ouvrir l’atelier. Utiliser les flèches sur les onglets et le curseur Canvas si disponible. Vérifier la lisibilité à 320 px et l’accès à tous les onglets de navigation. Capture locale `test-results/**/atelier-390.png`.
+
+### SA-028 — Synchronisation GitHub à la demande
+
+- Le bouton de l’onglet Mon code vérifie le SHA enregistré dans le dépôt officiel. La migration `0006_github_proof_sync` conserve le résultat confirmé ou introuvable. Une répétition du même résultat ne réécrit pas la ligne. Les échecs réseau et la déconnexion conservent le SHA et son état précédent. Seule la route privée sortante est utilisée.
+- Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 8 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). PostgreSQL couvre requêtes intercomptes, origine, répétition, 404 GitHub, panne, déconnexion et absence d’XP. Depuis l’extérieur, `/api/me` répondait 302 vers la protection Access.
+- Recette en production : avec GitHub connecté et une preuve existante dans Mon code, cliquer deux fois sur Synchroniser avec GitHub. Vérifier la confirmation, le même SHA et le même total d’XP. Déconnecter GitHub depuis Paramètres, puis rouvrir Mon code. La preuve reste consultable et le bouton de synchronisation disparaît.
