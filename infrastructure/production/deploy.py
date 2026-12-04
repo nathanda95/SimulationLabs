@@ -67,8 +67,9 @@ def checked_release(value, channel, sequence):
             for name, image in value["images"].items()), "Images de plateforme invalides.")
     else:
         require(isinstance(value["bundles"], list) and all(
-            matching(SLUG, bundle.get("id")) and bundle["id"] not in RESERVED and matching(
-                re.escape(NAMESPACE + bundle["id"] + "@") + DIGEST, bundle.get("ref"))
+            matching(SLUG, bundle.get("id")) and bundle["id"] not in RESERVED and any(
+                matching(re.escape(NAMESPACE + name + "@") + DIGEST, bundle.get("ref"))
+                for name in (bundle["id"], "simulations-releases"))
             for bundle in value["bundles"]), "Bundle invalide.")
     return value
 

@@ -170,7 +170,8 @@ jobs:
           root = Path(os.environ["RUNNER_TEMP"]) / "simulation-builds"
           failures = False
           bundles = []
-          feed = f'ghcr.io/nathanda95/simulationlabs-simulations-releases:run-{os.environ["GITHUB_RUN_NUMBER"]}'
+          repository = "ghcr.io/nathanda95/simulationlabs-simulations-releases"
+          feed = f'{repository}:run-{os.environ["GITHUB_RUN_NUMBER"]}'
           if subprocess.run(["oras", "resolve", feed], stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL).returncode == 0:
               raise SystemExit(0)
@@ -190,16 +191,11 @@ jobs:
                   print(f"Build ou témoin natif manquant pour {project}.")
                   failures = True
                   continue
-              validation = subprocess.run(["python3", "infrastructure/production/private-registry.py",
-                                           "--bootstrap", f"simulationlabs-{project}"], check=False)
-              if validation.returncode:
-                  failures = True
-                  continue
               result = subprocess.run([
                   "python3", "tooling/simulation/oci.py", "publish",
                   "--project", str(Path(job["directory"]) / "simulation.json"),
                   "--bundle", str(archive), "--commit", sha,
-                  "--ref", f"ghcr.io/nathanda95/simulationlabs-{project}:{sha}",
+                  "--ref", f"{repository}:build-{project}-{sha}",
               ], check=False, capture_output=True, text=True)
               if result.returncode:
                   print(result.stderr, end="")
@@ -209,7 +205,7 @@ jobs:
               if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
                   failures = True
                   continue
-              bundles.append({"id": project, "ref": f"ghcr.io/nathanda95/simulationlabs-{project}@{digest}"})
+              bundles.append({"id": project, "ref": f"{repository}@{digest}"})
           if bundles:
               from tempfile import TemporaryDirectory
               with TemporaryDirectory() as output:

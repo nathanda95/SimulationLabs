@@ -488,3 +488,6 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 
 
 - Premier tag fictif `sim/exp-001/v0.1.0` : plan de publication bloqué par le digest éditorial introuvable dans GHCR. La CI valide désormais l’identité des projets contre une projection versionnée du catalogue 1.0.0 actif, sans exporter les documents du cours. Le test de reprise utilise `sim/exp-001/v0.1.1`.
+
+
+- Le tag `v0.1.1` a validé le catalogue et compilé les deux cibles. Le contrôle a refusé la publication du bundle après constat d’un marqueur de paquet accessible anonymement. Les nouvelles publications regroupent les bundles dans le package privé de releases existant, avec des tags séparés des manifestes de promotion. L’installateur accepte les anciennes références par projet. Reprise avec `sim/exp-001/v0.1.2`.

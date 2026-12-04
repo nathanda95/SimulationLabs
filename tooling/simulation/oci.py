@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 
 ARTIFACT = "application/vnd.simulationlabs.web.v1"
+RELEASE_REPO = "ghcr.io/nathanda95/simulationlabs-simulations-releases"
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 SHA = r"[a-f0-9]{40}"
 DIGEST = r"sha256:[a-f0-9]{64}"
@@ -114,8 +115,11 @@ def publish(args):
         require(separator and location and tag, "Fournir le chemin du layout et un tag.")
         args.ref = f"{Path(location).resolve()}:{tag}"
     else:
-        require(not args.fixture and args.ref ==
-                f"ghcr.io/nathanda95/simulationlabs-{value['id']}:{value['commit']}",
+        allowed = {
+            f"ghcr.io/nathanda95/simulationlabs-{value['id']}:{value['commit']}",
+            f"{RELEASE_REPO}:build-{value['id']}-{value['commit']}",
+        }
+        require(not args.fixture and args.ref in allowed,
                 "Destination GHCR ou éligibilité invalide.")
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
@@ -171,7 +175,7 @@ def install(args):
     repo, sep, digest = args.ref.rpartition("@")
     require(sep and matches(DIGEST, digest), "Une référence OCI par digest est obligatoire.")
     flags = ["--oci-layout"] if args.layout else []
-    require(args.layout or repo == f"ghcr.io/nathanda95/simulationlabs-{args.id}",
+    require(args.layout or repo in {RELEASE_REPO, f"ghcr.io/nathanda95/simulationlabs-{args.id}"},
             "Dépôt OCI non autorisé.")
     reference = str(Path(repo).resolve()) + "@" + digest if args.layout else args.ref
     args.root.mkdir(parents=True, exist_ok=True)

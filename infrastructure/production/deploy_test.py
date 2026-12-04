@@ -36,6 +36,18 @@ class DeploymentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             deploy.checked_release(candidate, "platform", 4)
 
+    def test_simulations_accept_shared_private_registry_and_legacy_refs(self):
+        digest = "@sha256:" + "b" * 64
+        bundle = {"id": "exp-001", "ref": deploy.NAMESPACE + "exp-001" + digest}
+        candidate = {"schemaVersion": 1, "channel": "simulations", "sequence": 4,
+                     "commit": "a" * 40, "bundles": [bundle]}
+        self.assertEqual(deploy.checked_release(candidate, "simulations", 4), candidate)
+        bundle["ref"] = deploy.NAMESPACE + "simulations-releases" + digest
+        self.assertEqual(deploy.checked_release(candidate, "simulations", 4), candidate)
+        bundle["ref"] = deploy.NAMESPACE + "exp-002" + digest
+        with self.assertRaises(ValueError):
+            deploy.checked_release(candidate, "simulations", 4)
+
     def test_running_channel_excludes_second_process(self):
         with (self.path.parent / "simulations.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

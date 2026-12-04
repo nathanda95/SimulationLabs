@@ -16,7 +16,7 @@ Paramétrer la rétention locale et GHCR ; protéger le dernier bon, les version
 
 ## Contrat et exploitation de DEP-008
 
-Le job `publish` utilise ORAS 1.3.0 et des droits GitHub séparés des builds. La publication d’un projet ready est déclenchée par un tag de simulation porté par un commit de `main`, avec le bundle Web et le témoin natif réussi quand le natif est activé. Chaque résultat est traité indépendamment. Le package porte le nom `ghcr.io/nathanda95/simulationlabs-<id>`, le tag est le SHA complet et le digest affiché par le job est la référence d’installation. Vérifier que le package GHCR reste privé. Un projet draft est limité à la recette OCI locale.
+Le job `publish` utilise ORAS 1.3.0 et des droits GitHub séparés des builds. La publication d’un projet ready est déclenchée par un tag de simulation porté par un commit de `main`, avec le bundle Web et le témoin natif réussi quand le natif est activé. Chaque résultat est traité indépendamment. Le package privé `ghcr.io/nathanda95/simulationlabs-simulations-releases` stocke les bundles sous `build-<id>-<sha-complet>`. Le digest affiché par le job est la référence d’installation. Les références historiques par projet restent lisibles. Vérifier que le package GHCR reste privé. Un projet draft est limité à la recette OCI locale.
 
 L’opérateur sélectionne le digest issu du job autorisé. L’installateur fait une récupération sortante par digest, vérifie le manifeste OCI brut, ses annotations de provenance et le contenu du bundle. Les annotations sont des métadonnées et la confiance provient du digest approuvé issu du job autorisé. La récupération périodique sera branchée par DEP-002. L’installateur ne contient aucune compilation. [Commandes ORAS](https://oras.land/docs/1.3/commands/use_oras_cli/).
 
