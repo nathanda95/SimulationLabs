@@ -1127,7 +1127,23 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
       ).statusCode,
       400,
     );
-    const created = await create({ ...data, artifact, tags: ['orbite'] });
+    const measurement = {
+      kind: 'parameter',
+      name: 'Rayon',
+      unit: 'm',
+      value: 12,
+    };
+    const repeated = [measurement, { ...measurement, name: 'rayon' }];
+    assert.equal(
+      (await create({ ...data, measurements: repeated })).statusCode,
+      400,
+    );
+    const created = await create({
+      ...data,
+      artifact,
+      tags: ['orbite'],
+      measurements: [measurement],
+    });
     assert.equal(created.statusCode, 201);
     const entry = created.json();
     assert.equal(entry.visibility, 'private');
@@ -1182,7 +1198,10 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
       method: 'PATCH',
       url: path,
       headers: { cookie: a, origin },
-      payload: { title: 'Pièce fictive modifiée' },
+      payload: {
+        title: 'Pièce fictive modifiée',
+        measurements: [{ ...measurement, value: 15 }],
+      },
     });
     assert.equal(updated.statusCode, 200);
     assert.equal(updated.json().thumbnail, 'orbit-preview');
@@ -1194,6 +1213,8 @@ test('musée CRUD privé, miniature contrôlée et persistance après reconnexio
     );
     const previous = updated.json().versions[1];
     assert.deepEqual(previous.tags, ['orbite']);
+    assert.deepEqual(previous.measurements, [measurement]);
+    assert.equal(updated.json().versions[0].measurements[0].value, 15);
     assert.deepEqual(previous.artifact, artifact);
     const sources = (cookie: string, id = first.id) =>
       app.inject({ url: `/api/lab/${id}/simulations`, headers: { cookie } });

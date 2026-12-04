@@ -151,3 +151,36 @@
   flex-wrap: wrap;
   gap: var(--sa-space-4);
 }
+
+.museum-comparison-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sa-space-4);
+  margin-block: var(--sa-space-4);
+}
+
+.museum-comparison-table {
+  overflow-x: auto;
+  margin-block-start: var(--sa-space-4);
+}
+
+.museum-comparison-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.museum-comparison-table :is(th, td, caption),
+.museum-measurements fieldset {
+  padding: var(--sa-space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--sa-border);
+}
+
+.museum-measurements fieldset {
+  margin-block: var(--sa-space-3);
+}
+
+.museum-measurements summary,
+.museum-comparison summary {
+  cursor: pointer;
+}

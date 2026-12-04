@@ -48,7 +48,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-028 | ready_for_review | Synchronisation à la demande et isolation vérifiées |
 | SA-029 | ready_for_review | Tentatives, dernier build et isolation vérifiés |
 | SA-030 | ready_for_review | Aperçu, migration et repli testés |
-| SA-031 | pending | — |
+| SA-031 | ready_for_review | Écarts et données incompatibles vérifiés |
 | SA-032 | pending | — |
 
 ## Journal
@@ -466,3 +466,9 @@ Le Product Owner autorise le push de chaque lot terminé et vérifié pour la re
 - L’aperçu opérateur valide le candidat avec le runtime, présente le plan et peut afficher les documents d’une expérience. La promotion refuse un candidat qui retire un ID encore référencé. Les renommages explicites du même type s’appliquent en transaction sous verrou après contrôle des collisions. Ils conservent les montants XP, les textes et les liens historiques.
 - Vérifications : formatage, lint, typecheck, 67 tests Vitest, build, 14 tests Python de production, 9 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). La recette couvre l’aperçu en lecture seule, l’échec avant activation, le retour au pointeur précédent, la collision SQL et le renommage réussi.
 - Recette : utiliser `deploy-content.py --preview` sur un candidat autorisé ou `catalog-plan.js --candidate /var/lib/simulation-labs/content/active` en lecture seule dans la pile active. Vérifier la liste de leçons et l’absence de changement sur le site. Aucun nouveau candidat ni aucun renommage réel n’a été appliqué. La procédure de restauration coordonnée est dans [CATALOG_MIGRATION](content/CATALOG_MIGRATION.md).
+
+### SA-031 — Comparaison de versions du musée
+
+- Chaque instantané peut conserver jusqu’à 16 paramètres ou mesures saisis avec une valeur et une unité. La comparaison présente deux aperçus et les métadonnées, calcule les écarts entre données du même type et indique les unités incompatibles, les projets différents ou les données absentes. Aucune conversion automatique ni télémétrie du lecteur n’est utilisée.
+- Vérifications : formatage, lint, typecheck, 68 tests Vitest, build, 9 intégrations PostgreSQL et 3 scénarios Chromium réussis (1 scénario éditorial ignoré par sa configuration). Les tests couvrent valeurs anciennes conservées, droits d’accès, noms répétés, écart numérique et unités incompatibles.
+- Recette en production : éditer une pièce et ajouter un paramètre Rayon, 12 m. Enregistrer, modifier cette valeur à 15 m et enregistrer à nouveau. Dans Comparer des versions, choisir les deux versions correspondantes et vérifier +3 m. Créer une version avec une autre unité, puis vérifier le message d’incompatibilité sans modification des instantanés.

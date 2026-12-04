@@ -149,6 +149,19 @@ export type BuildHistory = {
   proof: { commit: string; url: string } | null;
 };
 
+export type MuseumMeasurement = {
+  kind: 'parameter' | 'metric';
+  name: string;
+  unit: string;
+  value: number;
+};
+
+export function museumMeasurementKey(
+  measurement: Pick<MuseumMeasurement, 'kind' | 'name'>,
+) {
+  return `${measurement.kind}:${measurement.name.normalize('NFKC').toLocaleLowerCase('fr')}`;
+}
+
 export type MuseumVersion = Pick<
   MuseumPiece,
   'title' | 'description' | 'thumbnail'
@@ -157,6 +170,7 @@ export type MuseumVersion = Pick<
   sequence: number;
   createdAt: string;
   tags: string[];
+  measurements: MuseumMeasurement[];
   artifact: MuseumArtifact | null;
 };
 

@@ -2,14 +2,20 @@ import { settingsNavigation, trophiesNavigation } from '../settings/navigation';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
+import { museumMeasurementKey } from '@simulation-academy/domain';
 import type {
   MuseumArtifact,
   MuseumDetail,
+  MuseumMeasurement,
   MuseumPiece,
 } from '@simulation-academy/domain';
 import { AppShell, Badge, Button, Card } from '@simulation-academy/ui';
 import { SessionPrompt } from '../session/session-prompt';
-import orbitPreview from './orbit-preview.png';
+import { MuseumThumbnail } from './thumbnail';
+export { MuseumThumbnail } from './thumbnail';
+import { MuseumComparison } from './comparison';
+import { MeasurementFields } from './measurements';
+import type { MeasurementField } from './measurements';
 import './museum.css';
 import { MuseumBuild, MuseumBuildPicker } from './version';
 
@@ -28,25 +34,6 @@ type State =
   | { kind: 'gallery'; entries: MuseumPiece[] }
   | { kind: 'detail'; entry: MuseumDetail };
 const formatDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
-
-export function MuseumThumbnail({ kind }: { kind: MuseumPiece['thumbnail'] }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="museum-thumbnail">
-      {kind === 'orbit-preview' && !failed ? (
-        <img
-          src={orbitPreview}
-          alt="Signal cyan sur une orbite elliptique"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="museum-thumbnail-fallback">
-          <span aria-hidden="true">◇</span> Miniature indisponible
-        </span>
-      )}
-    </div>
-  );
-}
 
 export function MuseumPage({ itemId }: { itemId?: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
@@ -338,6 +325,7 @@ function PieceDetail({
           <h2>Modifier la pièce</h2>
           <PieceForm
             initial={piece}
+            initialMeasurements={piece.versions?.[0]?.measurements}
             submitLabel="Enregistrer"
             valid
             save={async (fields) => {
@@ -367,6 +355,9 @@ function PieceDetail({
           {error && <p role="alert">{error}</p>}
         </Card>
       </div>
+      {piece.versions?.length > 1 && (
+        <MuseumComparison versions={piece.versions} />
+      )}
     </>
   );
 }
@@ -374,15 +365,18 @@ function PieceDetail({
 type PieceFields = Pick<MuseumPiece, 'title' | 'description'> & {
   tags?: string[];
   artifact?: MuseumArtifact | null;
+  measurements?: MuseumMeasurement[];
 };
 function PieceForm({
   initial,
+  initialMeasurements,
   save,
   submitLabel,
   valid,
   children,
 }: {
   initial?: PieceFields;
+  initialMeasurements?: MuseumMeasurement[];
   save: (fields: PieceFields) => Promise<void>;
   submitLabel: string;
   valid: boolean;
@@ -391,6 +385,13 @@ function PieceForm({
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [tags, setTags] = useState(initial?.tags?.join(', ') ?? '');
+  const [rows, setRows] = useState<MeasurementField[]>(() =>
+    (initialMeasurements ?? []).map((row, index) => ({
+      ...row,
+      id: String(index),
+      value: String(row.value),
+    })),
+  );
   const [artifact, setArtifact] = useState<MuseumArtifact | null>();
   const labels = tags
     .split(',')
@@ -409,7 +410,23 @@ function PieceForm({
     setBusy(true);
     setFeedback(undefined);
     try {
-      await save({ title, description, tags: labels, artifact });
+      if (rows.some(({ value }) => !value.trim()))
+        throw new Error('Renseigne la valeur de chaque donnée.');
+      const measurements = rows.map(({ kind, name, unit, value }) => ({
+        kind,
+        name: name.trim(),
+        unit: unit.trim(),
+        value: Number(value),
+      }));
+      if (
+        measurements.some((row) => !row.name || !Number.isFinite(row.value)) ||
+        new Set(measurements.map(museumMeasurementKey)).size !==
+          measurements.length
+      )
+        throw new Error(
+          'Renseigne un nom distinct et une valeur valide pour chaque donnée.',
+        );
+      await save({ title, description, tags: labels, artifact, measurements });
       setFeedback({ error: false, message: 'Enregistré.' });
     } catch (error) {
       setFeedback({
@@ -456,6 +473,7 @@ function PieceForm({
         </small>
       </label>
       <MuseumBuildPicker onChange={setArtifact} />
+      <MeasurementFields rows={rows} onChange={setRows} />
       <Button
         type="submit"
         variant="primary"

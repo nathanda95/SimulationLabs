@@ -10,6 +10,7 @@ import type {
 import { z } from 'zod';
 import { userRepository } from '../db/repository.ts';
 import { findSimulation } from '../simulations/routes.ts';
+import { measurementsSchema } from './measurements.ts';
 import { museumArtifactSchema } from './artifact.ts';
 import { museumRepository } from './repository.ts';
 
@@ -23,10 +24,12 @@ const options = fields.extend({
     .max(12)
     .transform((tags) => [...new Set(tags)]),
   artifact: museumArtifactSchema.nullable(),
+  measurements: measurementsSchema,
 });
 const create = options.extend({
   tags: options.shape.tags.default([]),
   artifact: options.shape.artifact.default(null),
+  measurements: measurementsSchema.default([]),
   description: fields.shape.description.default(''),
   experimentId: catalogIdSchema,
 });
@@ -90,7 +93,7 @@ export function registerMuseum(
   app.post('/api/museum/items', write, async (request, reply) => {
     const body = create.safeParse(request.body);
     if (!body.success) return reply.code(400).send(invalid);
-    const { artifact, ...draft } = body.data;
+    const { artifact, measurements, ...draft } = body.data;
     const reference = await resolveArtifact(request.sessionUser!.id, artifact);
     if (reference === undefined) return reply.code(422).send(unavailable);
     const experiment = catalog?.experiments.find(
@@ -111,6 +114,7 @@ export function registerMuseum(
         draft,
         experiment.workshop?.demo ?? null,
         reference,
+        measurements,
       );
     });
     if (!item)
@@ -125,7 +129,7 @@ export function registerMuseum(
     const params = identifier.safeParse(request.params);
     const body = edit.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send(invalid);
-    const { artifact, ...patch } = body.data;
+    const { artifact, measurements, ...patch } = body.data;
     const id = params.data.id;
     const userId = request.sessionUser!.id;
     const updated = await db.transaction(async (tx) => {
@@ -136,7 +140,7 @@ export function registerMuseum(
           ? undefined
           : await resolveArtifact(request.sessionUser!.id, artifact);
       if (artifact !== undefined && reference === undefined) return null;
-      return (await repo.update(id, patch, reference))
+      return (await repo.update(id, patch, reference, measurements))
         ? repo.get(id, true)
         : undefined;
     });

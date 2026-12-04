@@ -2,10 +2,12 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type {
   MuseumDraft,
+  MuseumMeasurement,
   MuseumPiece,
   MuseumVersion,
 } from '@simulation-academy/domain';
 import { museumItems, museumVersions } from '../db/schema.ts';
+import { readMeasurements } from './measurements.ts';
 import { parseMuseumArtifact } from './artifact.ts';
 
 type Fields = Pick<MuseumPiece, 'title' | 'description' | 'tags'>;
@@ -73,13 +75,14 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
     previewAsset: string | null,
     artifactRef: string | null,
     sequence: number,
+    measurements: MuseumMeasurement[],
   ) {
     return db.insert(museumVersions).values({
       itemId,
       sequence,
       previewAsset,
       artifactRef,
-      metadataJson: { title, description, tags },
+      metadataJson: { title, description, tags, measurements },
     });
   }
 
@@ -107,6 +110,7 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
           : [],
         thumbnail: thumbnail(value.previewAsset),
         artifact: parseMuseumArtifact(value.artifactRef),
+        measurements: readMeasurements(value.metadataJson),
       }));
       return { ...item, versions: snapshots };
     },
@@ -114,18 +118,20 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
       draft: MuseumDraft & { tags: string[] },
       previewAsset: MuseumPiece['thumbnail'],
       artifactRef: string | null,
+      measurements: MuseumMeasurement[],
     ) => {
       const [item] = await db
         .insert(museumItems)
         .values({ ...draft, userId })
         .returning();
-      await append(item!.id, draft, previewAsset, artifactRef, 1);
+      await append(item!.id, draft, previewAsset, artifactRef, 1, measurements);
       return serialize({ ...item!, previewAsset });
     },
     update: async (
       id: string,
       patch: Partial<Fields>,
       artifactRef: string | null | undefined,
+      measurements?: MuseumMeasurement[],
     ) => {
       const [item] = await db
         .select()
@@ -151,6 +157,7 @@ export function museumRepository(db: NodePgDatabase, userId: string) {
           ? (previous?.artifactRef ?? null)
           : artifactRef,
         (previous?.sequence ?? 0) + 1,
+        measurements ?? readMeasurements(previous?.metadataJson ?? {}),
       );
       return true;
     },
