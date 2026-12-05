@@ -22,3 +22,9 @@ Calculer hors ligne une projection de sphère 3D avec des matières procédurale
 Le résultat répartit le coût sur le temps de génération et le décodage du monde sélectionné, sans dépendance de rendu en production. En contrepartie, l’atlas est plus lourd qu’un portrait, limite le nombre d’images et exclut une orientation interactive arbitraire. VIS-002 pourra déplacer la scène autour des portraits avec ses propres transitions. Un besoin de caméra volumétrique justifierait de rouvrir cette décision.
 
 Voir [architecture du rendu](../visual/RENDERING_ARCHITECTURE.md) et [provenance des assets](../visual/ASSET_LICENSES.md).
+
+## Itération artistique après recette en production
+
+La première version combinait un portrait à 360 px, une image d’atlas à 192 px, des matières échantillonnées directement à la résolution finale et une exposition ambiante très faible. En agrandissant les représentations, les bords fins et les surfaces devenaient crénelés ou flous. Les faces nocturnes perdaient leur relief. Les anneaux et les nuages étaient composés en une couche peu modulée.
+
+La nouvelle génération sépare les contributions de lumière en espace linéaire et ajoute un relief directionnel, des reflets, des ombres de nuages et une diffusion au limbe. Un maître filtré de 1200 px produit les variantes fixes. Les cellules de 240 px sont suréchantillonnées. L’animation de détail est une oscillation de 48 images, ce qui garde la taille décodée proche de l’atlas précédent. La pose, l’éclairage et la caméra restent précalculés. Un futur rendu shader en temps réel permettrait la réorientation libre et une rotation continue à résolution native. Le changement de moteur n’est pas requis pour cette itération.

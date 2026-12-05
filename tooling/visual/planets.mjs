@@ -1,346 +1,312 @@
-/* global document */
+/* global document, window */
 import { Buffer } from 'node:buffer';
 import { log } from 'node:console';
+import { argv } from 'node:process';
 import { URL } from 'node:url';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { renderPlanet } from './planet-renderer.mjs';
 
 const worlds = [
   {
     id: 'world-01',
     type: 'cells',
-    colors: ['101f50', '276994', '82f5ed'],
-    glow: '80e8ff',
-    seed: 11,
+    colors: ['15264b', '34759d', 'a4eee4'],
+    air: '82dfff',
+    seed: 1369,
+    radius: 0.397,
+    axis: 0.16,
+    spin: 0.4,
+    sun: [-0.62, -0.45, 0.64],
+    haze: 0.71,
+    airFalloff: 22,
+    relief: 0.39,
   },
   {
     id: 'world-02',
     type: 'bands',
-    colors: ['6c3549', 'd7834a', 'ffe0a2'],
-    glow: 'ffc27a',
-    seed: 21,
-    ring: 0.3,
+    colors: ['66343f', 'bf7953', 'ffe4b6'],
+    air: 'f4b77a',
+    seed: 7672,
+    radius: 0.276,
+    axis: 0.19,
+    spin: 0,
+    sun: [-0.71, -0.48, 0.52],
+    haze: 0.66,
+    airFalloff: 21,
+    relief: 0.12,
+    flatten: 0.89,
+    ring: {
+      tilt: 0.39,
+      open: 0.46,
+      inner: 1.18,
+      outer: 1.79,
+      gap: 0.61,
+      opacity: 1.1,
+    },
   },
   {
     id: 'world-03',
     type: 'veins',
-    colors: ['362044', 'b63772', 'f7bb8b'],
-    glow: 'f582b8',
-    seed: 31,
+    colors: ['322136', '9e4c69', 'eab38d'],
+    air: 'f194ad',
+    seed: 3468,
+    radius: 0.388,
+    axis: -0.18,
+    spin: -0.57,
+    sun: [-0.67, -0.55, 0.5],
+    haze: 0.58,
+    airFalloff: 24,
+    relief: 1.45,
+    flatten: 0.96,
   },
   {
     id: 'world-04',
     type: 'network',
-    colors: ['161640', '5c46b0', 'b4edff'],
-    glow: '9c87ff',
-    seed: 41,
+    colors: ['27224b', '6962a6', 'c5d8ff'],
+    air: 'b6a2ff',
+    seed: 5344,
+    radius: 0.392,
+    axis: 0.28,
+    spin: 0.43,
+    sun: [-0.46, -0.67, 0.58],
+    haze: 0.78,
+    airFalloff: 17,
+    relief: 0.48,
+    aurora: true,
   },
   {
     id: 'world-05',
     type: 'facets',
-    colors: ['462241', 'bd4241', 'ffd06d'],
-    glow: 'ff986b',
-    seed: 51,
+    edge: 'faceted',
+    colors: ['652f42', 'c26349', 'ffdb9c'],
+    air: 'ffa06c',
+    seed: 2590,
+    radius: 0.382,
+    axis: -0.3,
+    spin: -0.47,
+    sun: [-0.66, -0.49, 0.57],
+    haze: 0.54,
+    airFalloff: 28,
+    relief: 0.62,
+    flatten: 0.94,
   },
   {
     id: 'world-06',
     type: 'blocks',
-    colors: ['15363b', '369a88', 'e3e3a9'],
-    glow: 'a6eed9',
-    seed: 61,
-    moon: true,
+    colors: ['173e43', '4f9a89', 'dcebaf'],
+    air: '97e1bd',
+    seed: 9602,
+    radius: 0.34,
+    axis: 0.24,
+    spin: 0.31,
+    sun: [-0.53, -0.57, 0.63],
+    haze: 0.51,
+    airFalloff: 26,
+    relief: 0.8,
+    flatten: 0.97,
+    center: [-0.19, 0.09],
+    moons: [
+      [1.34, -0.79, 0.22],
+      [1.5, -0.41, 0.087],
+    ],
   },
   {
     id: 'world-07',
     type: 'channels',
-    colors: ['1b3353', '5188ac', 'ecdbb9'],
-    glow: '81c0ed',
-    seed: 71,
+    colors: ['283e50', '688d9b', 'c4b998'],
+    air: '9dcbe2',
+    seed: 4329,
+    radius: 0.393,
+    axis: -0.33,
+    spin: -0.53,
+    sun: [-0.52, -0.58, 0.63],
+    haze: 0.52,
+    airFalloff: 24,
+    relief: 1.15,
   },
   {
     id: 'world-08',
     type: 'forest',
-    colors: ['172d2a', '3b825c', 'c5d886'],
-    glow: 'aadca5',
-    seed: 81,
-    clouds: 0.55,
+    colors: ['1a3538', '458867', 'b7d591'],
+    air: 'a7e6bc',
+    seed: 828,
+    radius: 0.392,
+    axis: 0.33,
+    spin: 1.15,
+    sun: [-0.63, -0.47, 0.62],
+    haze: 0.74,
+    airFalloff: 18,
+    relief: 1.05,
+    clouds: 0.77,
   },
   {
     id: 'world-09',
     type: 'cities',
-    colors: ['2c282c', '795a5a', 'ffde9e'],
-    glow: 'ffcda2',
-    seed: 91,
-    ring: -0.37,
+    colors: ['31283a', '855e66', 'fac98b'],
+    air: 'eebcaa',
+    seed: 9307,
+    radius: 0.294,
+    axis: -0.4,
+    spin: 0.67,
+    sun: [-0.74, -0.5, 0.45],
+    haze: 0.6,
+    airFalloff: 19,
+    relief: 1.02,
+    flatten: 0.96,
+    ring: {
+      tilt: -0.55,
+      open: 0.25,
+      inner: 1.26,
+      outer: 1.71,
+      gap: 0.38,
+      opacity: 0.81,
+    },
   },
   {
     id: 'world-10',
     type: 'ocean',
-    colors: ['11224a', '126c94', '89fff0'],
-    glow: '75e8ff',
-    seed: 101,
-    clouds: 0.85,
+    colors: ['172d60', '258dac', 'a1f5ee'],
+    air: '7cdef8',
+    seed: 5749,
+    radius: 0.398,
+    axis: -0.26,
+    spin: 0.62,
+    sun: [-0.67, -0.42, 0.61],
+    haze: 0.85,
+    airFalloff: 18,
+    relief: 0.24,
+    clouds: 0.88,
   },
   {
     id: 'world-11',
     type: 'ridges',
-    colors: ['333549', '806f83', 'fff3df'],
-    glow: 'e0d9fa',
-    seed: 111,
-    moon: true,
+    edge: 'ridge',
+    colors: ['424455', '9590a2', 'f2eee3'],
+    air: 'bbcced',
+    seed: 25991,
+    radius: 0.329,
+    axis: 0.28,
+    spin: -0.39,
+    sun: [-0.73, -0.48, 0.48],
+    haze: 0.4,
+    airFalloff: 29,
+    relief: 1.74,
+    flatten: 0.97,
+    center: [0.2, 0.08],
+    moons: [[-1.28, -0.85, 0.29]],
   },
   {
     id: 'world-12',
     type: 'biomes',
-    colors: ['262641', '906553', 'e7d29f'],
-    glow: 'c1aff3',
-    seed: 121,
-    clouds: 0.38,
+    colors: ['2f3d54', '937c58', 'dbd09a'],
+    air: 'b9b8fa',
+    seed: 24302,
+    radius: 0.398,
+    axis: -0.21,
+    spin: 1.1,
+    sun: [-0.56, -0.51, 0.65],
+    haze: 0.7,
+    airFalloff: 20,
+    relief: 1.1,
+    clouds: 0.53,
+    aurora: true,
   },
 ];
 
-const output = new URL(
+const artDirectory = new URL(
   '../../apps/web/public/visual/planets/',
   import.meta.url,
 );
-await mkdir(output, { recursive: true });
+const reviewDirectory = new URL('../../docs/recette/vis-001/', import.meta.url);
+await Promise.all([
+  mkdir(artDirectory, { recursive: true }),
+  mkdir(reviewDirectory, { recursive: true }),
+]);
+const requested = argv.slice(2);
+const selected = requested.length
+  ? worlds.filter(({ id }) => requested.includes(id))
+  : worlds;
+if (requested.some((id) => !selected.some((world) => world.id === id))) {
+  throw new Error('Unknown world ID');
+}
+
 const browser = await chromium.launch();
+
 try {
   const page = await browser.newPage();
-  for (const world of worlds) {
+  await page.addScriptTag({
+    content: 'window.renderPlanet = ' + renderPlanet.toString(),
+  });
+  for (const world of selected) {
     const images = await page.evaluate((world) => {
-      const color = (hex) => hex.match(/../g).map((part) => parseInt(part, 16));
-      const [dark, mid, light] = world.colors.map(color);
-      const glow = color(world.glow);
-      const clamp = (x) => Math.min(1, Math.max(0, x));
-      const fract = (x) => x - Math.floor(x);
-      const mix = (a, b, weight) => a.map((v, i) => v + (b[i] - v) * weight);
-      const hash = (x, y, z) =>
-        fract(
-          Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + world.seed) * 43758.5453,
-        );
-      const fade = (x) => x * x * (3 - 2 * x);
-      const lerp = (a, b, t) => a + (b - a) * t;
-      function noise(x, y, z) {
-        const a = Math.floor(x);
-        const b = Math.floor(y);
-        const c = Math.floor(z);
-        const u = fade(fract(x));
-        const v = fade(fract(y));
-        const w = fade(fract(z));
-        const plane = (k) =>
-          lerp(
-            lerp(hash(a, b, k), hash(a + 1, b, k), u),
-            lerp(hash(a, b + 1, k), hash(a + 1, b + 1, k), u),
-            v,
-          );
-        return lerp(plane(c), plane(c + 1), w);
-      }
-      function terrain(x, y, z) {
-        const sample = (scale) => noise(x * scale, y * scale, z * scale);
-        return (
-          0.58 * sample(3) +
-          0.26 * sample(8) +
-          0.11 * sample(21) +
-          0.05 * sample(63)
-        );
-      }
-      function material(x, y, z, longitude, latitude) {
-        const t = terrain(x, y, z);
-        const grain = noise(x * 105, y * 105, z * 105);
-        const u = (longitude / (2 * Math.PI) + 1) * 44;
-        const v = (latitude / Math.PI + 0.5) * 24;
-        const cell = hash(Math.floor(u), Math.floor(v), 4);
-        const seam = Math.min(fract(u), fract(v));
-        const wave = (value) => 0.5 + 0.5 * Math.sin(value);
-        let value = t;
-        let emission = 0;
-        let tint;
-        switch (world.type) {
-          case 'cells':
-            value = t * 0.65 + cell * 0.28;
-            emission = cell > 0.84 && seam > 0.13 ? 0.54 : 0;
-            break;
-          case 'bands':
-            value = 0.18 + 0.58 * wave(y * 33 + t * 8) + 0.22 * t;
-            break;
-          case 'veins':
-            value = t * 0.7 + 0.25 * wave(t * 41);
-            emission =
-              Math.max(0, 0.85 - Math.abs(wave(t * 29) - 0.97) * 17) * 0.42;
-            break;
-          case 'network':
-            value = t * 0.8;
-            emission =
-              seam < 0.038 && t > 0.42
-                ? 0.55
-                : cell > 0.92 && seam < 0.2
-                  ? 0.76
-                  : 0;
-            break;
-          case 'facets':
-            value =
-              Math.floor((fract(u / 4) + fract(v / 3) + t) * 3) / 7 + t * 0.25;
-            emission =
-              Math.abs(fract(u / 4) + fract(v / 3) - 1) < 0.024 ? 0.32 : 0;
-            break;
-          case 'blocks':
-            value =
-              0.2 +
-              t * 0.45 +
-              Math.floor(cell * 5) * 0.1 -
-              (seam < 0.08 ? 0.25 : 0);
-            break;
-          case 'channels':
-            value = wave(y * 27 + t * 3) * 0.44 + t * 0.52;
-            tint = value < 0.36 ? [21, 61, 93] : undefined;
-            emission = value > 0.58 && seam < 0.07 ? 0.38 : 0;
-            break;
-          case 'forest':
-            value = t > 0.44 ? 0.45 + t * 0.48 : t * 0.48;
-            tint = t < 0.44 ? [15, 54, 72] : undefined;
-            break;
-          case 'cities':
-            value = t * 0.82;
-            emission =
-              t > 0.42 && cell > 0.63 && seam > 0.19 ? (cell - 0.46) * 0.9 : 0;
-            break;
-          case 'ocean':
-            value = t * 0.58 + wave(t * 31 + y * 17) * 0.14;
-            emission = t > 0.58 ? (t - 0.58) * 1.9 : 0;
-            break;
-          case 'ridges':
-            value =
-              0.15 +
-              0.62 * Math.pow(1 - Math.abs(2 * wave(t * 28) - 1), 3) +
-              0.15 * t;
-            break;
-          case 'biomes':
-            value = 0.37 + t * 0.43;
-            tint =
-              t < 0.39
-                ? [27, 47, 92]
-                : Math.abs(y) > 0.77
-                  ? [199, 205, 217]
-                  : t > 0.58
-                    ? [75, 122, 91]
-                    : t > 0.48
-                      ? [165, 104, 73]
-                      : undefined;
-            break;
-        }
-        value = clamp(value + (grain - 0.5) * 0.18);
-        return {
-          pigment:
-            tint ??
-            (value < 0.5
-              ? mix(dark, mid, value * 2)
-              : mix(mid, light, value * 2 - 1)),
-          emission,
-        };
-      }
-      function draw(size, angle) {
+      function resize(source, size) {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = size;
         const ctx = canvas.getContext('2d');
-        const image = ctx.createImageData(size, size);
-        const radius = (world.ring ? 0.28 : world.moon ? 0.32 : 0.37) * size;
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        const tilt = world.ring ?? 0;
-        for (let row = 0; row < size; row++) {
-          for (let column = 0; column < size; column++) {
-            const x = (column + 0.5 - size / 2) / radius;
-            const y = (row + 0.5 - size / 2) / radius;
-            const r = Math.hypot(x, y);
-            const ringY = (y - tilt * x) / 0.34;
-            const ringR = Math.hypot(x, ringY);
-            let rgb = glow;
-            let alpha = 0;
-            if (tilt && ringR > 1.18 && ringR < 1.68 && (r > 1 || ringY > 0)) {
-              const dust = 0.5 + 0.5 * Math.sin(ringR * 101 + world.seed);
-              rgb = mix(mid, light, dust * 0.8);
-              alpha = (0.25 + 0.55 * dust) * (x < 0 ? 1 : 0.69);
-            } else if (r <= 1) {
-              const z = Math.sqrt(1 - r * r);
-              const tx = x * cos + z * sin;
-              const tz = z * cos - x * sin;
-              const { pigment, emission } = material(
-                tx,
-                y,
-                tz,
-                Math.atan2(tx, tz),
-                Math.asin(y),
-              );
-              const illumination = clamp(-0.57 * x - 0.48 * y + 0.66 * z);
-              const day = 0.045 + 0.96 * Math.pow(illumination, 0.78);
-              const rim = (1 - z) ** 2.7 * (0.14 + 0.57 * illumination);
-              const cloud = world.clouds
-                ? clamp((noise(tx * 7, y * 18, tz * 7) - 0.56) * 4) *
-                  world.clouds
-                : 0;
-              const base = mix(pigment, [204, 221, 234], cloud);
-              rgb = base.map(
-                (value, i) =>
-                  value * day + glow[i] * (rim + emission * (0.7 + 0.3 * day)),
-              );
-              alpha = clamp((1 - r) * radius + 0.5);
-            } else if (r < 1.24) {
-              alpha = Math.exp((1 - r) * 18) * clamp(0.23 - 0.1 * x - 0.09 * y);
-            }
-            if (world.moon) {
-              const moonX = (x - 1.15) / 0.19;
-              const moonY = (y + 0.77) / 0.19;
-              const moonR = Math.hypot(moonX, moonY);
-              if (moonR < 1) {
-                const sun = clamp(
-                  -moonX * 0.56 -
-                    moonY * 0.45 +
-                    Math.sqrt(1 - moonR ** 2) * 0.65,
-                );
-                rgb = mix(
-                  [35, 40, 56],
-                  light,
-                  sun * (0.68 + noise(moonX * 4, moonY * 4, 2) * 0.32),
-                );
-                alpha = clamp((1 - moonR) * radius * 0.19 + 0.5);
-              }
-            }
-            const i = (row * size + column) * 4;
-            image.data.set([...rgb, alpha * 255], i);
-          }
-        }
-        ctx.putImageData(image, 0, 0);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(source, 0, 0, size, size);
         return canvas;
       }
-      const thumb = draw(144, 0).toDataURL('image/webp', 0.86);
-      const portrait = draw(360, 0).toDataURL('image/webp', 0.9);
-      const frameSize = 192;
-      const frameCount = 72;
+
+      function webp(canvas, quality, budget) {
+        let data;
+        do {
+          data = canvas.toDataURL('image/webp', quality);
+          quality -= 0.04;
+        } while (data.length * 0.75 > budget && quality >= 0.5);
+        if (
+          !data.startsWith('data:image/webp,') &&
+          !data.startsWith('data:image/webp;')
+        ) {
+          throw new Error('Chromium did not encode WebP');
+        }
+        if (data.length * 0.75 > budget)
+          throw new Error('WebP exceeds its delivery budget');
+        return data;
+      }
+
+      const render = (size, angle, background = false) =>
+        window.renderPlanet({ world, size, angle, background });
+      const master = render(1200, 0);
+      const thumb = webp(resize(master, 208), 0.84, 15000);
+      const portrait = webp(resize(master, 640), 0.88, 125000);
+      const review = webp(render(1200, 0, true), 0.96, 450000);
+
+      const frameSize = 240;
+      const frameCount = 48;
       const columns = 8;
-      const atlas = document.createElement('canvas');
-      atlas.width = frameSize * columns;
-      atlas.height = frameSize * Math.ceil(frameCount / columns);
-      const ctx = atlas.getContext('2d');
+      const sheet = document.createElement('canvas');
+      sheet.width = frameSize * columns;
+      sheet.height = frameSize * Math.ceil(frameCount / columns);
+      const ctx = sheet.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
       for (let i = 0; i < frameCount; i++) {
+        const angle = 0.43 * Math.sin((i / frameCount) * Math.PI * 2);
         ctx.drawImage(
-          draw(frameSize, (i / frameCount) * Math.PI * 2),
+          render(312, angle),
           (i % columns) * frameSize,
           Math.floor(i / columns) * frameSize,
+          frameSize,
+          frameSize,
         );
       }
-      return { thumb, portrait, atlas: atlas.toDataURL('image/webp', 0.79) };
+
+      return { thumb, portrait, atlas: webp(sheet, 0.81, 575000), review };
     }, world);
-    const { id } = world;
+
     await Promise.all(
       Object.entries(images).map(([name, data]) =>
         writeFile(
-          new URL(id + '-' + name + '.webp', output),
+          new URL(
+            world.id + '-' + name + '.webp',
+            name === 'review' ? reviewDirectory : artDirectory,
+          ),
           Buffer.from(data.split(',')[1], 'base64'),
         ),
       ),
     );
-    log(id);
+    log(world.id);
   }
 } finally {
   await browser.close();

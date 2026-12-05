@@ -18,3 +18,16 @@ Chaque ligne correspond à un échantillon de deux secondes, après décodage de
 La rotation est cadencée à 12 images/s et la page conserve les trames indiquées ci-dessus. L’atlas le plus lourd pèse 530 900 octets encodés. Un atlas décodé à 4 octets/pixel représente environ 10,1 Mio, estimation qui ne comprend ni les images statiques, ni les copies internes du navigateur. Les chiffres de tas JS ne couvrent pas les images. Il reste à évaluer la consommation GPU, la latence sur réseau mobile et les performances sur un téléphone physique.
 
 Contrôles instrumentés séparés dans Chromium : 25 dessins en environ deux secondes avec une fiche visible, zéro après masquage simulé du document. Trois cycles de défilement hors écran, retour et sortie de la fiche ont confirmé la pause, la reprise et la disparition du Canvas. La perte du contexte, Canvas absent, l’échec réseau de l’atlas et le mouvement réduit laissent le portrait statique. La carte et la liste ne demandent aucun atlas.
+
+## Itération artistique après recette en production
+
+Nouvel échantillon de deux secondes dans Chromium 159.0.8154.6 sur le même poste WSL, avec Vite en développement, réponses locales et mêmes largeurs. Les mesures de trame indiquent l’intervalle du navigateur, distinct de la cadence de dessin de la planète. Les poids sont ceux des WebP encodés.
+
+| Scénario | Images, octets | Trame p95, ms | Canvas visibles |
+| --- | ---: | ---: | ---: |
+| Carte ordinateur, 12 mondes | 146 880 | 16,7 | 0 |
+| Fiche monde 01 animée | 583 300 | 16,7 | 1 |
+| Carte mobile émulée, 12 mondes | 146 880 | 16,8 | 0 |
+| Fiche monde 10 mobile émulée | 70 286 | 16,7 | 0 |
+
+La carte reçoit environ 51 ko de plus que la première livraison pour des miniatures de 208 px, contre 144 auparavant. Le plus gros atlas passe de 530 900 à 512 152 octets malgré des cellules de 240 px, contre 192 auparavant. Sa surface décodée correspond à environ 10,55 Mio en RGBA, contre 10,13 Mio. La fiche du monde 01 reçoit environ 106 ko de plus qu’avant en combinant le portrait 640 px et l’atlas. Le profil de chargement reste à une seule séquence, uniquement dans le détail animé. Le contrôle automatique mobile confirme l’absence de requête d’atlas. Les portraits de 1200 px restent dans les preuves de recette. Les mesures de cette itération ne couvrent pas de téléphone physique ni de réseau mobile.

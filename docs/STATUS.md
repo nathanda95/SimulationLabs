@@ -50,7 +50,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-030 | accepted | Validation du Product Owner le 4 décembre 2026. Aperçu, migration et repli testés. |
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
-| VIS-001 | ready_for_review | Recette locale terminée le 5 décembre 2026, validation artistique attendue |
+| VIS-001 | ready_for_review | Itération artistique recettée en local, validation en production attendue |
 | VIS-002 | pending | En attente de demande explicite |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
@@ -525,3 +525,14 @@ Recette locale : formatage, lint, typecheck, 70 tests Vitest, build, 9 tests Pos
 - **Décision**. Projection sphérique 3D procédurale précalculée, statique sur carte et liste, atlas Canvas 2D différé pour une seule fiche visible. Portrait statique en mouvement réduit, sur petit écran ou en cas d’échec. La comparaison des moteurs GPU est qualitative. Catalogue officiel 1.0.0 consulté localement.
 - **Commandes et résultats**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `pnpm simulation:validate --demo`, `pnpm simulation:validate --catalog <copie-locale-1.0.0>` et `git diff --check` réussis. Le port E2E par défaut a été refusé par Windows. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a réussi (9 intégrations PostgreSQL et 5 Chromium, dont lecteur WASM isolé). Le parcours éditorial exclu par défaut a ensuite réussi seul avec `EDITORIAL_RECETTE=1`, `CATALOG_PATH=/workspace/content/editorial-fixture/catalog.json` et `EDITORIAL_ROOT=/workspace/content/editorial-fixture`.
 - **Recette et limites**. Les 12 fiches directes ont été ouvertes sur fixture navigateur, avec contrôle du clavier, du repli, des états, du mouvement réduit, de la pause hors écran et après masquage. [Planche et captures](recette/vis-001/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL avec mobile émulé. Qualité artistique à valider par le Product Owner. Aucun push ni déploiement.
+
+### VIS-001 — Retour de recette en production, 5 décembre 2026
+
+Le Product Owner confirme la base technique et la différenciation des mondes. Il demande une itération sur l’échelle, les textures, le relief, les atmosphères, la lumière et les silhouettes.
+
+### VIS-001 — Itération artistique, 5 décembre 2026
+
+- **Fichiers**. Générateur et calcul des matières sous `tooling/visual/`, dimensions et présentation dans `apps/web/src/campaign/planet.*`, 36 WebP régénérés, deux E2E actualisés, documentation et captures de recette.
+- **Rendu**. Planètes agrandies, maîtres de 1200 px, portraits filtrés, diffusion et éclairage retravaillés, faces nocturnes lisibles, anneaux striés, satellites ombrés, nuages, silhouettes facettées et relief directionnel. La fiche animée utilise un atlas de 48 images de 240 px à 12 images/s. Le fond commun des douze portraits HD est réservé à la recette. Les règles et connexions de la campagne sont inchangées.
+- **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check` et recette Chromium des douze fiches. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a validé 9 intégrations PostgreSQL et 5 parcours Chromium, dont les replis planétaires et le lecteur WASM isolé. Le parcours éditorial dédié est exclu de cette exécution par sa configuration habituelle.
+- **Recette**. [Douze portraits HD, planche et intégration](recette/vis-001/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL et vue mobile émulée. Afficher la campagne, comparer les mondes, ouvrir une fiche et vérifier le rendu fixe en mouvement réduit. Validation artistique du Product Owner attendue en production.

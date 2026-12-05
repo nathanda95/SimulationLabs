@@ -17,11 +17,15 @@ const officialWorlds = new Set([
   'world-12',
 ]);
 
-const frameSize = 192;
+const frameSize = 240;
 const columns = 8;
-const frameCount = 72;
+const frameCount = 48;
 const frameInterval = 1000 / 12;
 const artRoot = import.meta.env.BASE_URL + 'visual/planets/';
+
+function planetImage(id: string, variant: 'thumb' | 'portrait' | 'atlas') {
+  return `${artRoot}${id}-${variant}.webp?v=2`;
+}
 
 function PlanetRotation({ id }: { id: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -56,7 +60,7 @@ function PlanetRotation({ id }: { id: string }) {
       if (!atlas) {
         atlas = new Image();
         atlas.onload = sync;
-        atlas.src = artRoot + id + '-atlas.webp';
+        atlas.src = planetImage(id, 'atlas');
       }
 
       const image = atlas;
@@ -134,10 +138,10 @@ export function Planet({
     >
       {id && (
         <img
-          src={artRoot + id + (detail ? '-portrait.webp' : '-thumb.webp')}
+          src={planetImage(id, detail ? 'portrait' : 'thumb')}
           alt=""
-          width={detail ? 360 : 144}
-          height={detail ? 360 : 144}
+          width={detail ? 640 : 208}
+          height={detail ? 640 : 208}
           decoding="async"
           onError={(event) => {
             event.currentTarget.hidden = true;

@@ -4,8 +4,8 @@ Les 36 WebP sous `apps/web/public/visual/planets/` sont des illustrations procé
 
 | Suffixe | Fonction | Format et contraintes |
 | --- | --- | --- |
-| `-thumb` | Carte et liste | WebP transparent, 144 × 144 |
-| `-portrait` | Fiche et repli | WebP transparent, 360 × 360 |
-| `-atlas` | Rotation de la fiche | WebP transparent, 1536 × 1728 en 72 cellules, chargement à la demande |
+| `-thumb` | Carte et liste | WebP transparent, 208 × 208 |
+| `-portrait` | Fiche et repli | WebP transparent, 640 × 640 |
+| `-atlas` | Rotation de la fiche | WebP transparent, 1920 × 1440 en 48 cellules, chargement à la demande |
 
-Avec l’outillage pnpm du dépôt et Chromium Playwright disponible, lancer `node tooling/visual/planets.mjs` depuis la racine. Le script encode avec le navigateur et réécrit ces trois variantes pour chacun des douze IDs. Les graines, matériaux, palettes et géométries sont versionnés dans ce script. Les choix artistiques sont détaillés dans [l’atlas](PLANET_ART_BIBLE.md).
+Avec l’outillage pnpm du dépôt et Chromium Playwright disponible, lancer `node tooling/visual/planets.mjs` depuis la racine. Le script encode avec le navigateur et réécrit ces trois variantes pour chacun des douze IDs. Les graines, palettes et géométries sont versionnées dans ce script. Le calcul de la matière se trouve dans `tooling/visual/planet-renderer.mjs`. La commande produit aussi les douze portraits de recette 1200 × 1200 sur fond stellaire commun, hors du dossier servi. Ajouter les IDs à la commande pour régénérer uniquement certains mondes. Les choix artistiques sont détaillés dans [l’atlas](PLANET_ART_BIBLE.md).
