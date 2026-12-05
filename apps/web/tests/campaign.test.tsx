@@ -67,6 +67,7 @@ test('un nœud verrouillé peut être inspecté mais son démarrage est désacti
           catalogMode: 'fixture',
           catalogVersion: fixture.version,
           nodes: [
+            { nodeId: fixture.worlds[0]!.id, status: 'available' },
             { nodeId: first.id, status: 'available' },
             { nodeId: second.id, status: 'locked' },
           ],
@@ -106,7 +107,7 @@ test('une session anonyme laisse la carte consultable et affiche la connexion', 
   ).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Se connecter' })).toBeTruthy();
   expect(
-    screen.getByRole('link', {
+    screen.getByRole('button', {
       name: /Monde fictif(?! suivant).*Session requise/,
     }),
   ).toBeTruthy();

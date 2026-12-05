@@ -19,6 +19,6 @@ Les images du voyage montrent une séquence de première découverte. Le parcour
 ## Reproduire localement
 
 - Démarrer l’environnement isolé selon le [README racine](../../../README.md). Ouvrir `/campaign`. Utiliser les boutons de zoom, puis les flèches quand la carte est focalisée, le panoramique à la souris ou le glissement sur écran tactile.
-- Choisir une destination dans le sélecteur. « Centrer la destination » rapproche la caméra, « Ouvrir en orbite » ouvre immédiatement la fiche, et « Voyager » lance la séquence si le monde est accessible. Les planètes restent des liens directs.
+- Choisir une destination dans le sélecteur. « Centrer la destination » rapproche la caméra, « Ouvrir en orbite » ouvre immédiatement la fiche, et « Voyager » lance la séquence si le monde est accessible. Un clic ou Entrée sur une planète accessible lance aussi le voyage. Les clics modifiés gardent l’ouverture native du lien. Un monde verrouillé reste sélectionnable pour inspection, et son URL directe affiche le verrouillage sans donner accès à l’orbite ni à l’atelier.
 - En recette isolée, afficher le monde suivant verrouillé avant de valider le boss. Recharger la carte avec le même compte pour constater la découverte. Passer la transition, revenir à la carte, rejouer puis annuler avec Échap. Refaire en mouvement réduit et avec la préférence Cinématiques désactivée.
 - Lancer `pnpm test:e2e` ou choisir des ports libres avec `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e`. Le parcours accessibilité inclut la validation métier du boss de la fixture.

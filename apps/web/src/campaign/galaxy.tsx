@@ -245,6 +245,7 @@ export function Galaxy({
   }, [reduced, trip]);
 
   function travel(target: ChartPoint, first: boolean, source: HTMLElement) {
+    if (!isAccessible(target.status)) return;
     acknowledge(target.id);
     if (!cinema || reduced) {
       location.assign(worldLink(target.id));
@@ -261,21 +262,38 @@ export function Galaxy({
     });
   }
 
-  function link(node: MapNode) {
+  function destinationControl(node: ChartPoint) {
+    const props = {
+      className: 'galaxy-node',
+      'data-selected': selected?.id === node.id,
+      onFocus: () => setSelectedId(node.id),
+    };
+    if (!isAccessible(node.status)) {
+      return (
+        <button {...props} type="button" onClick={() => setSelectedId(node.id)}>
+          <WorldLabel node={node} />
+        </button>
+      );
+    }
     return (
       <a
-        className="galaxy-node"
-        data-selected={selected?.id === node.id}
+        {...props}
         href={worldLink(node.id)}
-        onFocus={() => setSelectedId(node.id)}
         onClick={(event) => {
           if (
-            !event.metaKey &&
-            !event.ctrlKey &&
-            !event.shiftKey &&
-            !event.altKey
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
           )
-            acknowledge(node.id);
+            return;
+          event.preventDefault();
+          travel(
+            node,
+            Boolean(survey?.pending.includes(node.id)),
+            event.currentTarget,
+          );
         }}
       >
         <WorldLabel node={node} />
@@ -435,7 +453,7 @@ export function Galaxy({
                     top: `${(node.y / chartHeight) * 100}%`,
                   }}
                 >
-                  {link(node)}
+                  {destinationControl(node)}
                 </div>
               ))}
             </div>
@@ -444,7 +462,7 @@ export function Galaxy({
       ) : (
         <ul className="galaxy-list" aria-label="Liste des mondes">
           {chart.points.map((node) => (
-            <li key={node.id}>{link(node)}</li>
+            <li key={node.id}>{destinationControl(node)}</li>
           ))}
         </ul>
       )}
@@ -478,27 +496,36 @@ export function Galaxy({
                 Centrer la destination
               </Button>
             )}
-            <a
-              className="galaxy-primary"
-              href={worldLink(selected.id)}
-              onClick={() => acknowledge(selected.id)}
-            >
-              Ouvrir en orbite
-            </a>
-            {isAccessible(selected.status) && (
-              <Button
-                onClick={(event) =>
-                  travel(
-                    selected,
-                    Boolean(survey?.pending.includes(selected.id)),
-                    event.currentTarget,
-                  )
-                }
-              >
-                Voyager
-              </Button>
+            {isAccessible(selected.status) ? (
+              <>
+                <a
+                  className="galaxy-primary"
+                  href={worldLink(selected.id)}
+                  onClick={() => acknowledge(selected.id)}
+                >
+                  Ouvrir en orbite
+                </a>
+                <Button
+                  onClick={(event) =>
+                    travel(
+                      selected,
+                      Boolean(survey?.pending.includes(selected.id)),
+                      event.currentTarget,
+                    )
+                  }
+                >
+                  Voyager
+                </Button>
+              </>
+            ) : (
+              <span role="status">
+                {selected.status === 'locked'
+                  ? 'Termine les prérequis pour accéder à ce monde.'
+                  : 'Connecte-toi pour vérifier les accès.'}
+              </span>
             )}
-            {survey?.discovered.includes(selected.id) &&
+            {isAccessible(selected.status) &&
+              survey?.discovered.includes(selected.id) &&
               !survey.pending.includes(selected.id) && (
                 <Button
                   onClick={(event) =>

@@ -6,9 +6,26 @@ export async function exerciseGalaxy(page: Page, baseURL: string) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/campaign');
   const map = page.getByRole('region', { name: 'Carte galactique défilante' });
+  const locked = { name: /Monde fictif suivant Verrouillé/ };
+  await map.getByRole('button', locked).click();
   await expect(
-    map.getByRole('link', { name: /Monde fictif suivant Verrouillé/ }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Ouvrir en orbite' }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/campaign$/);
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  await page
+    .getByRole('list', { name: 'Liste des mondes' })
+    .getByRole('button', locked)
+    .press('Enter');
+  await expect(page).toHaveURL(/\/campaign$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/campaign/fixture-world-next');
+  await expect(page.getByText('Verrouillé', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Boss fictif/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Ouvrir l’atelier' }),
+  ).toHaveCount(0);
+  await page.goto('/campaign');
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -39,7 +56,11 @@ export async function exerciseGalaxy(page: Page, baseURL: string) {
   await expect(
     page.locator('[data-target="fixture-world-next"]'),
   ).toHaveAttribute('data-route', 'open');
-  await page.getByRole('button', { name: 'Découvrir la destination' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Découvrir la destination' }),
+  ).toBeVisible();
+  const accessible = { name: /Monde fictif suivant Disponible/ };
+  await map.getByRole('link', accessible).click();
   const dialog = page.getByRole('dialog', { name: 'Monde fictif suivant' });
   await expect(dialog.getByText('Première découverte')).toBeVisible();
   await dialog.getByRole('link', { name: 'Passer la transition' }).click();
@@ -58,8 +79,16 @@ export async function exerciseGalaxy(page: Page, baseURL: string) {
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(replay).toBeFocused();
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  const listLink = page
+    .getByRole('list', { name: 'Liste des mondes' })
+    .getByRole('link', accessible);
+  await listLink.press('Enter');
+  await expect(dialog.getByText('Voyage interplanétaire')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(listLink).toBeFocused();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await replay.click();
+  await listLink.press('Enter');
   await expect(page).toHaveURL(/\/campaign\/fixture-world-next$/);
   await expect(dialog).toHaveCount(0);
 }

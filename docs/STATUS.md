@@ -51,7 +51,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 | VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
-| VIS-002 | ready_for_review | Carte, voyages et découvertes recettés en local le 5 décembre 2026 |
+| VIS-002 | ready_for_review | Clic avec voyage et verrouillage recettés le 5 décembre 2026 |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
 
@@ -555,3 +555,9 @@ Le Product Owner demande une nouvelle itération. Il valide la différenciation 
 - **Décisions**. Carte 2D à couches avec zoom et panoramique natifs, liens directs, liste par défaut sur mobile et panneau de destination. Les courbes dérivent des prérequis officiels. Les voyages durent 2,4 s, ou 4,5 s en première découverte, et prennent fin immédiatement sur passage ou annulation. Le journal de présentation est propre au navigateur, au compte et à la version de catalogue. Aucune modification du moteur métier.
 - **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check`. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussi, avec 9 intégrations PostgreSQL et 5 parcours Chromium. Le parcours accessibilité utilise un boss fictif validé par l’API avant de vérifier l’annonce, le passage, le retour, le rejeu et l’annulation. Le parcours éditorial dédié est exclu de la configuration E2E standard.
 - **Recette**. [Carte complète, zoom, vues orbitales, séquence et captures mobiles](recette/vis-002/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL et mobile émulé. Pas de mode plein écran dédié. En l’absence d’un état verrouillé observé sur ce navigateur, la carte affiche l’état courant sans reconstituer de découverte passée. Validation artistique attendue.
+
+### VIS-002 — Clic sur les destinations et verrouillage
+
+Le clic normal ou Entrée sur un monde accessible déclenche le voyage, y compris la première découverte. Le mouvement réduit et la préférence Cinématiques désactivée conservent l’accès immédiat. Les mondes verrouillés restent inspectables sur la carte et la liste. Une URL directe affiche les prérequis, sans charger l’orbite ni ses activités. Une session non vérifiée ne donne pas accès à l’orbite.
+
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check` et `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussis. La recette vérifie carte, liste, URL directe, déblocage serveur, voyage au clic et au clavier, passage, annulation et mouvement réduit. Attente du verdict du Product Owner.

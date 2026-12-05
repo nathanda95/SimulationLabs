@@ -6,6 +6,7 @@ import type { Catalog } from '@simulation-academy/content-schema';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import { CampaignGraph } from './graph';
 import { Galaxy } from './galaxy';
+import { isAccessible } from './galaxy-model';
 import { OrbitMedals } from './orbit-medals';
 import { Planet } from './planet';
 import { catalogActivities, requirementMet, statusLabels } from './model';
@@ -247,11 +248,6 @@ function WorldDetail({
                 labels={labels}
                 statuses={statuses}
               />
-              {worldStatus === 'locked' && (
-                <p>
-                  Termine les prérequis du monde pour accéder à ses activités.
-                </p>
-              )}
               {'tiers' in selected && (
                 <div
                   className="campaign-medals"
@@ -464,6 +460,28 @@ function LoadedCampaign({
           <a href="/campaign">Retour à la carte</a>
         </Card>
       );
+    const worldStatus = statuses.get(worldId) ?? 'unknown';
+    if (!isAccessible(worldStatus)) {
+      return (
+        <Card>
+          <h1>{world.title}</h1>
+          <Badge tone="locked">{statusLabels[worldStatus]}</Badge>
+          <p>
+            {worldStatus === 'locked'
+              ? 'Termine les prérequis pour accéder à ce monde.'
+              : 'Connecte-toi pour vérifier les accès.'}
+          </p>
+          {worldStatus === 'locked' && world.prerequisites.length > 0 && (
+            <PrerequisiteList
+              ids={world.prerequisites}
+              labels={labels}
+              statuses={statuses}
+            />
+          )}
+          <a href={`/campaign?destination=${world.id}`}>← Carte des mondes</a>
+        </Card>
+      );
+    }
     return (
       <WorldDetail
         key={worldId}

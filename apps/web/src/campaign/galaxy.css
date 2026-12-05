@@ -190,6 +190,17 @@
   cursor: pointer;
 }
 
+button.galaxy-node {
+  font: inherit;
+  background: transparent;
+}
+
+button.galaxy-node[data-selected='true'],
+button.galaxy-node:hover,
+button.galaxy-node:focus-visible {
+  background: #10284764;
+}
+
 .galaxy-node > span:not(.campaign-planet),
 .galaxy-node small {
   max-width: 100%;
