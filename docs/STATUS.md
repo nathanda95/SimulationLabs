@@ -50,7 +50,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-030 | accepted | Validation du Product Owner le 4 décembre 2026. Aperçu, migration et repli testés. |
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
-| VIS-001 | ready_for_review | Itération artistique recettée en local, validation en production attendue |
+| VIS-001 | ready_for_review | Douze portraits illustrés et recette locale terminés, validation en production attendue |
 | VIS-002 | pending | En attente de demande explicite |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
@@ -536,3 +536,14 @@ Le Product Owner confirme la base technique et la différenciation des mondes. I
 - **Rendu**. Planètes agrandies, maîtres de 1200 px, portraits filtrés, diffusion et éclairage retravaillés, faces nocturnes lisibles, anneaux striés, satellites ombrés, nuages, silhouettes facettées et relief directionnel. La fiche animée utilise un atlas de 48 images de 240 px à 12 images/s. Le fond commun des douze portraits HD est réservé à la recette. Les règles et connexions de la campagne sont inchangées.
 - **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check` et recette Chromium des douze fiches. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a validé 9 intégrations PostgreSQL et 5 parcours Chromium, dont les replis planétaires et le lecteur WASM isolé. Le parcours éditorial dédié est exclu de cette exécution par sa configuration habituelle.
 - **Recette**. [Douze portraits HD, planche et intégration](recette/vis-001/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL et vue mobile émulée. Afficher la campagne, comparer les mondes, ouvrir une fiche et vérifier le rendu fixe en mouvement réduit. Validation artistique du Product Owner attendue en production.
+
+### VIS-001 — Deuxième retour de recette
+
+Le Product Owner demande une nouvelle itération. Il valide la différenciation minimale et demande une silhouette, une matière et un signe distinctif plus forts par monde.
+
+### VIS-001 — Portraits illustrés après le deuxième retour de recette
+
+- **Livraison**. Douze illustrations originales préparées avec ImageGen intégré, maîtres de revue et miniatures, portraits ordinateur et mobile, planche neutre et intégration dans la campagne. Les prompts, le pivot de rendu et les limites sont documentés dans `docs/visual/` et l’ADR-0009.
+- **Rendu**. Portraits composés autour d’un motif par monde, animation CSS de faible amplitude en détail, pause hors écran ou lorsque l’onglet est masqué, et portrait fixe sur mobile ou avec mouvement réduit. L’atlas de rotation et son Canvas sont retirés. Une erreur de chargement laisse le repli statique.
+- **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check`. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a validé 9 intégrations PostgreSQL et 5 parcours Chromium, dont les replis planétaires et le lecteur WASM. La recette éditoriale reste hors du parcours E2E par défaut.
+- **Recette**. [Comparaison des douze maîtres et intégration ordinateur/mobile](recette/vis-001/README.md), vérification des douze fiches sur le catalogue officiel 1.0.0 et progression fictive. [Mesures](visual/PERFORMANCE.md) sur WSL et mobile émulé. Attente du verdict artistique du Product Owner.

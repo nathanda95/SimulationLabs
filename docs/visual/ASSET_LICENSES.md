@@ -1,11 +1,14 @@
 # Provenance des assets visuels
 
-Les 36 WebP sous `apps/web/public/visual/planets/` sont des illustrations procédurales originales de SimulationLabs. Elles sont mises à disposition pour l’usage du projet. Aucune image, texture ni police tierce ne participe à leur génération. Les captures de recette documentent l’interface et les illustrations du projet.
+Les douze illustrations planétaires originales ont été créées pour SimulationLabs avec l’outil intégré imagegen, une génération par monde. Aucun asset de jeu existant n’a été utilisé comme entrée. Les inspirations de genre portent sur l’éclairage, l’échelle et le traitement de la matière. Les illustrations sont intégrées pour l’usage du projet. Les captures documentent leur présentation dans le produit.
 
 | Suffixe | Fonction | Format et contraintes |
 | --- | --- | --- |
-| `-thumb` | Carte et liste | WebP transparent, 208 × 208 |
-| `-portrait` | Fiche et repli | WebP transparent, 640 × 640 |
-| `-atlas` | Rotation de la fiche | WebP transparent, 1920 × 1440 en 48 cellules, chargement à la demande |
+| `-thumb` | Carte et liste | WebP transparent, 208 × 208, plafond 17 000 octets |
+| `-mobile` | Portrait mobile | WebP transparent, 384 × 384, plafond 62 000 octets |
+| `-portrait` | Portrait ordinateur | WebP transparent, 720 × 720, plafond 145 000 octets |
+| `-review` | Maître et revue rapprochée | WebP transparent, 1024 × 1024, hors des ressources servies |
 
-Avec l’outillage pnpm du dépôt et Chromium Playwright disponible, lancer `node tooling/visual/planets.mjs` depuis la racine. Le script encode avec le navigateur et réécrit ces trois variantes pour chacun des douze IDs. Les graines, palettes et géométries sont versionnées dans ce script. Le calcul de la matière se trouve dans `tooling/visual/planet-renderer.mjs`. La commande produit aussi les douze portraits de recette 1200 × 1200 sur fond stellaire commun, hors du dossier servi. Ajouter les IDs à la commande pour régénérer uniquement certains mondes. Les choix artistiques sont détaillés dans [l’atlas](PLANET_ART_BIBLE.md).
+Avec Chromium Playwright disponible, lancer `node tooling/visual/planets.mjs` depuis la racine pour créer les dérivés à partir des maîtres versionnés. Pour importer un nouveau jeu de sources PNG transparentes, lancer la même commande avec le dossier des douze sources nommées `world-01.png` à `world-12.png`. Le script recadre le contenu visible avec une marge commune et conserve l’alpha.
+
+Les prompts exacts sont consignés dans [PROMPTS_VIS_001.md](PROMPTS_VIS_001.md).

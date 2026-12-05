@@ -1,6 +1,6 @@
 # Recette VIS-001 — Atlas planétaire
 
-Les captures de l’application utilisent les titres du catalogue approuvé 1.0.0 avec des états de progression fictifs injectés en navigateur. Aucun compte réel n’a été utilisé. Les douze portraits individuels font 1200 × 1200 px sur un fond commun.
+Les captures de l’application utilisent les titres du catalogue approuvé 1.0.0 avec des états de progression fictifs injectés en navigateur. Aucun compte réel n’a été utilisé. Les douze portraits individuels font 1024 × 1024 px. La planche rassemble les portraits sur un fond neutre commun.
 
 - [Planche comparative des douze planètes](planche.png)
 - [Carte ordinateur](campagne-1440.png), [carte à 390 px](campagne-390.png), [liste mobile par défaut](liste-390.png)

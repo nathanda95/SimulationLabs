@@ -31,3 +31,16 @@ Nouvel échantillon de deux secondes dans Chromium 159.0.8154.6 sur le même pos
 | Fiche monde 10 mobile émulée | 70 286 | 16,7 | 0 |
 
 La carte reçoit environ 51 ko de plus que la première livraison pour des miniatures de 208 px, contre 144 auparavant. Le plus gros atlas passe de 530 900 à 512 152 octets malgré des cellules de 240 px, contre 192 auparavant. Sa surface décodée correspond à environ 10,55 Mio en RGBA, contre 10,13 Mio. La fiche du monde 01 reçoit environ 106 ko de plus qu’avant en combinant le portrait 640 px et l’atlas. Le profil de chargement reste à une seule séquence, uniquement dans le détail animé. Le contrôle automatique mobile confirme l’absence de requête d’atlas. Les portraits de 1200 px restent dans les preuves de recette. Les mesures de cette itération ne couvrent pas de téléphone physique ni de réseau mobile.
+
+## Portraits illustrés
+
+Mesures dans Chromium Playwright 159.0.8154.6 sur le même poste WSL, avec Vite en développement, catalogue officiel 1.0.0 et réponses de progression fictives. Échantillon de deux secondes après décodage, 1440 × 900 sur ordinateur et 390 × 844 avec émulation tactile et DPR 2 sur mobile.
+
+| Scénario | Images précédentes, octets | Images illustrées, octets | Trame p95, ms |
+| --- | ---: | ---: | ---: |
+| Carte ordinateur, 12 mondes | 146 880 | 190 204 | 16,7 |
+| Fiche monde 01 sur ordinateur | 583 300 | 138 226 | 16,7 |
+| Carte mobile émulée, 12 mondes | 146 880 | 190 204 | 16,7 |
+| Fiche monde 10 sur mobile émulé | 70 286 | 53 184 | 16,7 |
+
+La carte ajoute environ 43 ko encodés pour les douze illustrations. Le détail ordinateur du monde 01 économise environ 445 ko avec le retrait de l’atlas. Le détail mobile du monde 10 économise environ 17 ko grâce à sa source dédiée. Il n’y a plus de décodage d’atlas ni de Canvas planétaire en production. Une transformation CSS anime au plus une image visible. Les versions de revue restent hors du build web. Les mesures ne couvrent pas de téléphone physique, de réseau mobile ni la consommation GPU.

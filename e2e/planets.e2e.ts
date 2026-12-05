@@ -28,7 +28,7 @@ async function usePlanetFixture(page: Page) {
   );
 }
 
-test('la fiche anime uniquement le globe visible et respecte le mouvement réduit', async ({
+test('la fiche anime uniquement le portrait visible et respecte le mouvement réduit', async ({
   page,
 }) => {
   await usePlanetFixture(page);
@@ -39,39 +39,49 @@ test('la fiche anime uniquement le globe visible et respecte le mouvement rédui
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp('/campaign/' + worldId + '$'));
 
-  const planet = page.locator('.campaign-world-heading .campaign-planet');
-  const canvas = planet.locator('canvas');
-  await expect(canvas).toBeVisible();
-  await expect(canvas).toHaveJSProperty('width', 240);
-  await canvas.dispatchEvent('contextlost');
-  await expect(canvas).toBeHidden();
-  await expect(planet.locator('img')).toBeVisible();
-  await canvas.dispatchEvent('contextrestored');
-  await expect(canvas).toBeVisible();
-
+  const portrait = page.locator('.campaign-world-heading .campaign-planet img');
+  await expect
+    .poll(() =>
+      portrait.evaluate((image) => (image as HTMLImageElement).currentSrc),
+    )
+    .toContain('-portrait.webp');
+  await expect(portrait).toHaveJSProperty('complete', true);
+  await expect(portrait).toHaveCSS('animation-play-state', 'running');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {
+      value: true,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(portrait).toHaveCSS('animation-play-state', 'paused');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(canvas).toBeHidden();
-  await expect(planet.locator('img')).toBeVisible();
+  await expect(portrait).toHaveCSS('animation-name', 'none');
   await page.goBack();
   await expect(link).toBeVisible();
-  await expect(page.locator('.campaign-planet canvas')).toHaveCount(0);
 });
 
-test('la fiche mobile conserve le portrait sans demander un atlas', async ({
+test('la fiche mobile conserve un portrait fixe et le repli en cas d’erreur', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await usePlanetFixture(page);
-  const atlases: string[] = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname.endsWith('-atlas.webp')) {
-      atlases.push(request.url());
-    }
-  });
   await page.goto('/campaign/' + worldId);
   const planet = page.locator('.campaign-world-heading .campaign-planet');
-  await expect(planet.locator('img')).toBeVisible();
-  await expect(planet.locator('img')).toHaveJSProperty('naturalWidth', 640);
-  await expect(planet.locator('canvas')).toBeHidden();
-  expect(atlases).toEqual([]);
+  await expect(planet.locator('img')).toHaveJSProperty('complete', true);
+  await expect(planet.locator('img')).toHaveCSS('animation-name', 'none');
+  await expect
+    .poll(() =>
+      planet
+        .locator('img')
+        .evaluate((image) => (image as HTMLImageElement).currentSrc),
+    )
+    .toContain('-mobile.webp');
+  await page.route(/-(mobile|portrait)\.webp/, (route) => route.abort());
+  await page.reload();
+  await expect(planet.locator('img')).toBeHidden();
+  await expect(planet).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Monde fictif', exact: true }),
+  ).toBeVisible();
 });

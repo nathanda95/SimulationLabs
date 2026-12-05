@@ -8,8 +8,7 @@
 }
 
 .campaign-planet::before,
-.campaign-planet img,
-.campaign-planet canvas {
+.campaign-planet picture {
   grid-area: 1 / 1;
 }
 
@@ -30,15 +29,15 @@
   visibility: hidden;
 }
 
-.campaign-planet img,
-.campaign-planet canvas {
+.campaign-planet picture {
+  width: 100%;
+}
+
+.campaign-planet img {
+  vertical-align: middle;
   width: 100%;
   height: auto;
   filter: var(--planet-filter, none);
-}
-
-.campaign-planet:has(canvas:not([hidden])) img {
-  visibility: hidden;
 }
 
 .campaign-planet::after {
@@ -77,12 +76,12 @@
 
 .campaign-map:has(.campaign-planet) {
   --orb-size: clamp(5.35rem, 11vw, 9.5rem);
-  min-height: max(330px, calc(var(--campaign-rows) * 210px));
+  min-height: max(330px, calc(var(--campaign-rows) * 224px));
 }
 
 .campaign-world-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(6.75rem, 28vw, 19rem);
+  grid-template-columns: minmax(0, 1fr) clamp(6.75rem, 30vw, 21rem);
   align-items: center;
   gap: clamp(0.5rem, 2vw, 1.5rem);
   margin-block: 0.75rem 1rem;
@@ -110,13 +109,23 @@
   --planet-filter: brightness(0.93) saturate(0.92);
 }
 
-@media (prefers-reduced-motion: reduce), (max-width: 639px) {
-  .campaign-planet canvas {
-    display: none;
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .campaign-planet[data-detail] img {
+    animation: planet-drift 12s ease-in-out infinite alternate;
+    animation-play-state: paused;
   }
 
-  .campaign-planet:has(canvas:not([hidden])) img {
-    visibility: visible;
+  .campaign-planet[data-in-motion] img {
+    animation-play-state: running;
+  }
+}
+
+@keyframes planet-drift {
+  from {
+    transform: translateY(0) rotate(-1deg);
+  }
+  to {
+    transform: translateY(-2%) rotate(1deg);
   }
 }
 
