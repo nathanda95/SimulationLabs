@@ -40,3 +40,5 @@ Comparer aux pages du prototype à 1440x900 et 390x844 : hiérarchie, palette, d
 ## Beyond the Stars
 
 VIS-001 applique la [direction artistique](visual/VISUAL_DIRECTION.md) et [l’atlas planétaire](visual/PLANET_ART_BIBLE.md). Les signaux orbitaux ont un libellé d’état et le portrait fixe accompagne la carte, la liste et la fiche avec mouvement réduit. Le prototype demeure la référence de hiérarchie et de palette.
+
+VIS-002 étend Singularity avec un champ stellaire traversé par une nébuleuse en diagonale, des routes courbes à intensité variable et des contrôles de caméra en HTML. La carte et la fiche orbitale conservent les douze illustrations approuvées. Le fond, les trajectoires et les signaux se superposent à des labels textuels stables. Sur mobile, la liste est présentée en premier.

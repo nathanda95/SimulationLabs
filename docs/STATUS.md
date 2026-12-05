@@ -50,8 +50,8 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-030 | accepted | Validation du Product Owner le 4 décembre 2026. Aperçu, migration et repli testés. |
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
-| VIS-001 | ready_for_review | Douze portraits illustrés et recette locale terminés, validation en production attendue |
-| VIS-002 | pending | En attente de demande explicite |
+| VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
+| VIS-002 | ready_for_review | Carte, voyages et découvertes recettés en local le 5 décembre 2026 |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
 
@@ -547,3 +547,11 @@ Le Product Owner demande une nouvelle itération. Il valide la différenciation 
 - **Rendu**. Portraits composés autour d’un motif par monde, animation CSS de faible amplitude en détail, pause hors écran ou lorsque l’onglet est masqué, et portrait fixe sur mobile ou avec mouvement réduit. L’atlas de rotation et son Canvas sont retirés. Une erreur de chargement laisse le repli statique.
 - **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check`. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a validé 9 intégrations PostgreSQL et 5 parcours Chromium, dont les replis planétaires et le lecteur WASM. La recette éditoriale reste hors du parcours E2E par défaut.
 - **Recette**. [Comparaison des douze maîtres et intégration ordinateur/mobile](recette/vis-001/README.md), vérification des douze fiches sur le catalogue officiel 1.0.0 et progression fictive. [Mesures](visual/PERFORMANCE.md) sur WSL et mobile émulé. Attente du verdict artistique du Product Owner.
+
+### VIS-002 — Carte galactique, 5 décembre 2026
+
+- **Pré-requis**. VIS-001 accepté après retour explicite du Product Owner et revue de la recette technique. Le prototype et les douze portraits approuvés restent à l’identique.
+- **Fichiers**. Carte, caméra, préférences, voyages et volet des médailles dans `apps/web/src/campaign/`. Fond original dans `apps/web/public/visual/galaxy/`. Recette du déblocage serveur intégrée au parcours accessibilité de `e2e/`. Documentation et captures dans `docs/`.
+- **Décisions**. Carte 2D à couches avec zoom et panoramique natifs, liens directs, liste par défaut sur mobile et panneau de destination. Les courbes dérivent des prérequis officiels. Les voyages durent 2,4 s, ou 4,5 s en première découverte, et prennent fin immédiatement sur passage ou annulation. Le journal de présentation est propre au navigateur, au compte et à la version de catalogue. Aucune modification du moteur métier.
+- **Vérifications**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check`. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussi, avec 9 intégrations PostgreSQL et 5 parcours Chromium. Le parcours accessibilité utilise un boss fictif validé par l’API avant de vérifier l’annonce, le passage, le retour, le rejeu et l’annulation. Le parcours éditorial dédié est exclu de la configuration E2E standard.
+- **Recette**. [Carte complète, zoom, vues orbitales, séquence et captures mobiles](recette/vis-002/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL et mobile émulé. Pas de mode plein écran dédié. En l’absence d’un état verrouillé observé sur ce navigateur, la carte affiche l’état courant sans reconstituer de découverte passée. Validation artistique attendue.

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { exerciseGalaxy } from './galaxy';
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
@@ -72,7 +73,7 @@ test('parcours mobile et clavier du QG au Canvas', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'Carte', exact: true }).press('Enter');
   await expect(
-    page.getByRole('region', { name: 'Carte planétaire défilante' }),
+    page.getByRole('region', { name: 'Carte galactique défilante' }),
   ).toBeVisible();
   await audit();
   await page.getByRole('button', { name: 'Liste', exact: true }).press('Enter');
@@ -112,4 +113,6 @@ test('parcours mobile et clavier du QG au Canvas', async ({
   });
   await page.setViewportSize({ width: 320, height: 700 });
   await audit();
+  await test.step('Découvrir un monde débloqué par la validation du boss', () =>
+    exerciseGalaxy(page, baseURL!));
 });

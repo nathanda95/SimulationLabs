@@ -115,3 +115,13 @@ Les artefacts éditoriaux sont promus séparément des images et des bundles WAS
 ## Rendu planétaire de la campagne
 
 VIS-001 ajoute des ressources planétaires originales et un lecteur de rotation indépendant de la progression. Le graphe, les liens, l’état de publication et les indicateurs continuent d’utiliser les données existantes. Voir [ADR-0009](adr/0009-rendu-planetaire.md) et [architecture du rendu](visual/RENDERING_ARCHITECTURE.md).
+
+## Exploration galactique VIS-002
+
+La carte superpose fond raster, tracés SVG et liens HTML. Douze coordonnées artistiques de référence sont associées aux IDs des mondes validés, avec disposition de repli pour une fixture ou un nouvel ID. Les arêtes proviennent exclusivement des prérequis de boss projetés sur leur monde d’origine. La caméra utilise le défilement natif et la surface redimensionnée, avec boutons de zoom, recentrage, panoramique et vue liste. Le même graphe métier reste utilisable sans animation.
+
+Les voyages sont des présentations à durée bornée avant une navigation par lien direct. La sonde suit une trajectoire canonique cadrée sur l’origine et la destination. Le départ existe lorsqu’une arête canonique fournit son origine, et le cas initial prend la forme d’une approche depuis l’espace. L’annulation, le passage immédiat, la sortie de page et le mouvement réduit arrêtent la séquence. Aucun événement de transition n’est envoyé au moteur de progression.
+
+La découverte compare une observation verrouillée et un état accessible fourni par le serveur. Le journal de présentation est local au navigateur et indexé par compte, mode et version de catalogue. Un navigateur sans observation préalable initialise son état sans annoncer les mondes déjà ouverts. Le rejeu est explicite et réutilisable après consommation de l’annonce. Le choix des cinématiques est conservé dans le navigateur. Les médailles de la vue orbitale sont lues dans l’API de trophées à l’ouverture du volet.
+
+Voir [recette et captures](recette/vis-002/README.md), [performances](visual/PERFORMANCE.md) et [ressources](visual/ASSET_LICENSES.md).

@@ -44,3 +44,18 @@ Mesures dans Chromium Playwright 159.0.8154.6 sur le même poste WSL, avec Vite 
 | Fiche monde 10 sur mobile émulé | 70 286 | 53 184 | 16,7 |
 
 La carte ajoute environ 43 ko encodés pour les douze illustrations. Le détail ordinateur du monde 01 économise environ 445 ko avec le retrait de l’atlas. Le détail mobile du monde 10 économise environ 17 ko grâce à sa source dédiée. Il n’y a plus de décodage d’atlas ni de Canvas planétaire en production. Une transformation CSS anime au plus une image visible. Les versions de revue restent hors du build web. Les mesures ne couvrent pas de téléphone physique, de réseau mobile ni la consommation GPU.
+
+## VIS-002 — Carte galactique et voyages
+
+Même poste WSL, Chromium Playwright 159.0.8154.6, Vite local et catalogue officiel 1.0.0 avec progression de recette. Carte à 1600 × 1000, voyages à 1440 × 900 et 390 × 844. Mesure p95 des intervalles `requestAnimationFrame` après rendu, sur des échantillons d’environ une seconde. Le mobile est émulé.
+
+| Scénario | Trame p95 | Ressources |
+| --- | ---: | --- |
+| Carte ordinateur au repos | 16,7–16,8 ms | 228 896 octets pour le fond et les douze vignettes |
+| Carte mobile en mouvement réduit | 16,7 ms | 228 896 octets, même carte et aucune impulsion animée |
+| Première découverte et approche | 16,7–16,8 ms | Le portrait de destination se charge à l’ouverture du voyage. Le fond et les vignettes sont réutilisables par le navigateur. |
+| Deux trajets ordinaires ordinateur | 16,7 ms chacun | Sonde et trajectoire SVG, animations CSS |
+| Deux trajets ordinaires mobile | 16,7 et 16,8 ms | Même séquence, avec portrait mobile |
+| Accès orbital sans cinématique | 16,8 ms | 171 780 octets mesurés pour le fond et le portrait de Geometry Dash sur ordinateur |
+
+Le coût d’image propre à la carte augmente de 38 692 octets par rapport à VIS-001, soit le fond. Le fond ne se charge pas si l’utilisateur reste en vue liste. Le zoom agrandit l’espace et modérément les portraits dans les limites des miniatures. En simulation locale, la perte de visibilité suspend l’impulsion, Échap ferme les deux trajets testés, et le retour navigateur ne déclenche aucune cinématique restante. Aucun contexte WebGL, atlas ou moteur d’animation externe. Ces observations ne mesurent ni la consommation GPU ni les performances sur téléphone physique.

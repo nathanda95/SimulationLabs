@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import { CampaignGraph } from './graph';
+import { Galaxy } from './galaxy';
+import { OrbitMedals } from './orbit-medals';
 import { Planet } from './planet';
 import { catalogActivities, requirementMet, statusLabels } from './model';
 import type {
@@ -91,6 +93,7 @@ function WorldDetail({
   labels,
   publication,
   onReload,
+  signedIn,
 }: {
   world: Catalog['worlds'][number];
   activities: Activity[];
@@ -98,6 +101,7 @@ function WorldDetail({
   labels: ReadonlyMap<string, string>;
   publication: NonNullable<CampaignCatalog['publication']>;
   onReload: () => void;
+  signedIn: boolean;
 }) {
   const [selectedId, setSelectedId] = useState(
     () =>
@@ -117,6 +121,13 @@ function WorldDetail({
         ? 'À venir'
         : undefined;
   const worldStatus = statuses.get(world.id);
+  const boss = activities.find(({ kind }) => kind === 'boss');
+  const available = activities.filter(
+    ({ id, kind }) =>
+      kind === 'experience' &&
+      statuses.get(id) === 'available' &&
+      (!publication[id] || publication[id] === 'published'),
+  );
   const nodes: MapNode[] = activities.map(
     ({ id, title, kind, prerequisites }, index) => ({
       id,
@@ -156,9 +167,10 @@ function WorldDetail({
 
   return (
     <>
-      <a href="/campaign">← Carte des mondes</a>
-      <header className="campaign-world-heading">
+      <a href={`/campaign?destination=${world.id}`}>← Carte des mondes</a>
+      <header className="campaign-world-heading campaign-orbit-heading">
         <div>
+          <span className="sa-eyebrow">Vue orbitale</span>
           <h1>{world.title}</h1>
           <p className="campaign-description">{world.summary}</p>
           <p
@@ -167,6 +179,25 @@ function WorldDetail({
           >
             <span>{statusLabels[worldStatus ?? 'unknown']}</span>
           </p>
+          {nodes.length > 0 && (
+            <div className="campaign-orbit-links">
+              <a href="#campaign-activities">
+                Activités · {available.length} disponibles
+              </a>
+              {boss && (
+                <a
+                  href="#campaign-selection"
+                  onClick={() => {
+                    setSelectedId(boss.id);
+                    setError('');
+                  }}
+                >
+                  Boss · {boss.title}
+                </a>
+              )}
+              {signedIn && <OrbitMedals worldId={world.id} />}
+            </div>
+          )}
         </div>
         <Planet worldId={world.id} status={worldStatus ?? 'unknown'} detail />
       </header>
@@ -185,7 +216,7 @@ function WorldDetail({
           <p>Aucune activité dans ce monde.</p>
         </Card>
       ) : (
-        <div className="campaign-detail">
+        <div className="campaign-detail" id="campaign-activities">
           <CampaignGraph
             nodes={nodes}
             selectedId={selectedId}
@@ -283,6 +314,14 @@ export function CampaignPage({
     );
     return () => controller.abort();
   }, [attempt]);
+
+  useEffect(() => {
+    const refresh = (event: PageTransitionEvent) => {
+      if (event.persisted) setAttempt((value) => value + 1);
+    };
+    window.addEventListener('pageshow', refresh);
+    return () => window.removeEventListener('pageshow', refresh);
+  }, []);
 
   return (
     <AppShell
@@ -435,22 +474,28 @@ function LoadedCampaign({
         statuses={statuses}
         labels={labels}
         publication={catalog.publication ?? {}}
+        signedIn={Boolean(progress)}
         onReload={onReload}
       />
     );
   }
 
-  const nodes: MapNode[] = catalog.worlds.map(
-    ({ id, title, prerequisites }, index) => ({
+  const nodes = catalog.worlds.map(
+    ({ id, title, summary, prerequisites }, index) => ({
       id,
       title,
-      kind: 'world',
+      summary,
+      kind: 'world' as const,
       number: ordinal(index),
       status: statuses.get(id) ?? 'unknown',
-      prerequisites: prerequisites.flatMap((bossId) => {
-        const world = bossWorlds.get(bossId);
-        return world ? [world] : [];
-      }),
+      prerequisites: [
+        ...new Set(
+          prerequisites.flatMap((bossId) => {
+            const world = bossWorlds.get(bossId);
+            return world && world !== id ? [world] : [];
+          }),
+        ),
+      ],
     }),
   );
   return (
@@ -462,7 +507,11 @@ function LoadedCampaign({
         · {catalog.experiments.length} expériences · {catalog.bosses.length}{' '}
         boss
       </p>
-      <CampaignGraph nodes={nodes} worldLinks />
+      <Galaxy
+        nodes={nodes}
+        signedIn={Boolean(progress)}
+        scope={`${catalog.mode}:${catalog.version}`}
+      />
     </>
   );
 }

@@ -294,3 +294,42 @@
 .campaign-map-scroll:focus-visible {
   outline-offset: -3px;
 }
+
+.campaign-orbit-heading {
+  isolation: isolate;
+  position: relative;
+  min-height: 15rem;
+  padding-block: 0.9rem;
+  overflow: hidden;
+  background: #0a1626 url('/visual/galaxy/survey.webp') 66% 38% / cover
+    no-repeat;
+  border-inline-start: 2px solid #3884a0;
+}
+
+.campaign-orbit-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #091323 10%, #091323d9 48%, #09132342);
+}
+
+.campaign-orbit-links {
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+}
+
+.campaign-orbit-links a,
+.campaign-orbit-links summary {
+  color: #b6ecfa;
+  cursor: pointer;
+}
+
+.campaign-orbit-medals {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
