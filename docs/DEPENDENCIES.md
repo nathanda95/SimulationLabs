@@ -35,3 +35,19 @@ DEP-001 prépare l’infrastructure hors exposition ; DEP-008 déploie des bundl
 - SA-032 requiert une décision de visibilité distincte ; le domaine de production actuel reste privé.
 
 Les dépendances détaillées par ticket figurent au [backlog](BACKLOG.md). Elles complètent les lots historiques du PDD.
+
+## V1.1 — Beyond the Stars
+
+```mermaid
+flowchart TD
+  V1[Simulation Academy V1.0 acceptée] --> V1A[VIS-001]
+  V1A --> V2[VIS-002]
+  V1A --> V3[VIS-003]
+  V2 --> V3
+  V1A --> V4[VIS-004]
+  V2 --> V4
+```
+
+Le manifeste officiel approuvé est une entrée de VIS-001 pour les fiches et les identités finales, puis de chaque ticket pour les éléments du cursus qui lui sont propres. La version utilisée doit être consignée. Le candidat éditorial 1.1.0 suit sa validation indépendante.
+
+La [roadmap](ROADMAP.md) place VIS-003 avant VIS-004. VIS-004 consomme le rendu et la navigation de VIS-001/002. Chaque lancement requiert une demande explicite et les dépendances acceptées dans [STATUS](STATUS.md).

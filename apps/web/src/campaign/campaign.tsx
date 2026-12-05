@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { Catalog } from '@simulation-academy/content-schema';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import { CampaignGraph } from './graph';
+import { Planet } from './planet';
 import { catalogActivities, requirementMet, statusLabels } from './model';
 import type {
   Activity,
@@ -156,8 +157,19 @@ function WorldDetail({
   return (
     <>
       <a href="/campaign">← Carte des mondes</a>
-      <h1>{world.title}</h1>
-      <p className="campaign-description">{world.summary}</p>
+      <header className="campaign-world-heading">
+        <div>
+          <h1>{world.title}</h1>
+          <p className="campaign-description">{world.summary}</p>
+          <p
+            className="campaign-inspector-state"
+            data-status={worldStatus ?? 'unknown'}
+          >
+            <span>{statusLabels[worldStatus ?? 'unknown']}</span>
+          </p>
+        </div>
+        <Planet worldId={world.id} status={worldStatus ?? 'unknown'} detail />
+      </header>
       {world.prerequisites.length > 0 && (
         <Card className="campaign-world-requirements">
           <h2>Accès au monde</h2>

@@ -9,3 +9,14 @@
 - F — SA-028 à SA-032 : synchronisation et suivi des builds, contenu, comparaison et partage soumis à décision.
 
 La première mise en ligne n’intervient qu’en DEP-002 après restauration réussie, audit et autorisation. La production technique peut être validée sur fixture en environnement isolé. Voir [critères](ACCEPTANCE.md), [graphe](DEPENDENCIES.md) et [backlog complet](BACKLOG.md).
+
+## V1.1 — Beyond the Stars
+
+La V1.0 (SA-001 à SA-032 et DEP-001 à DEP-008) est acceptée. V1.1 prolonge Singularity par une phase dédiée à l’exploration scientifique, à la mise en scène visuelle et à l’identité sonore.
+
+1. [VIS-001](tickets/VIS-001.md) — Identité graphique des douze planètes.
+2. [VIS-002](tickets/VIS-002.md) — Exploration et voyages interplanétaires.
+3. [VIS-003](tickets/VIS-003.md) — Mise en scène des boss, récompenses et identité sonore.
+4. [VIS-004](tickets/VIS-004.md) — Satellites, anomalies et exploration secondaire.
+
+Chaque ticket démarre sur demande explicite et après vérification de ses dépendances. Le Product Owner valide chaque livraison et sa qualité artistique avant le ticket suivant. Les quatre tickets sont initialement `pending`. Voir le [guide de reprise](visual/CODEX_START_VIS.md).

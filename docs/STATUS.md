@@ -50,6 +50,10 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-030 | accepted | Validation du Product Owner le 4 décembre 2026. Aperçu, migration et repli testés. |
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
+| VIS-001 | ready_for_review | Recette locale terminée le 5 décembre 2026, validation artistique attendue |
+| VIS-002 | pending | En attente de demande explicite |
+| VIS-003 | pending | En attente de demande explicite |
+| VIS-004 | pending | En attente de demande explicite |
 
 ## Journal
 ### Initialisation du kit
@@ -507,3 +511,17 @@ Les pièces sans miniature enregistrée affichent une illustration orbitale gén
 À l’enregistrement d’une pièce associée à un build, le navigateur lance ce build dans un lecteur privé temporaire et capture une image PNG. Le PNG est attaché à l’instantané, utilisé dans la galerie, le détail, le QG et le partage public. Le lecteur de capture autorise uniquement une réponse de l’origine et de la fenêtre attendues. La taille et les dimensions sont bornées et les anciennes versions restent intactes. Sans image exploitable, l’illustration de secours reste disponible.
 
 Recette locale : formatage, lint, typecheck, 70 tests Vitest, build, 9 tests PostgreSQL et 3 parcours Chromium, dont capture et partage sur une fixture. Une compilation Raylib/WebAssembly réelle a aussi produit un PNG valide via l’iframe de capture. Recette en production : enregistrer une nouvelle version d’une pièce liée à Horloge prismatique, comparer la miniature aux versions précédentes et vérifier qu’un ancien lien conserve son aperçu.
+
+### Cadrage V1.1 — Beyond the Stars — 5 décembre 2026
+
+- **Fichiers**. Création des tickets VIS-001 à VIS-004, de `visual/VISUAL_DIRECTION.md` et de `visual/CODEX_START_VIS.md`. Mise à jour du backlog, de la roadmap, des dépendances et du tableau ci-dessus.
+- **Constats**. Lecture des sources campagne, progression, paramètres, récompenses, workflows et du manifeste officiel 1.0.0 disponible localement. Les liens de la carte dérivent des prérequis réels. Le candidat éditorial 1.1.0 conserve son suivi indépendant.
+- **Vérifications**. `git diff --check` et contrôle local des liens des nouveaux documents, des quatre statuts et du périmètre des fichiers. Aucun build, test applicatif ni recette en service exécutés pour ce cadrage.
+- **Suite**. Les quatre tickets sont `pending`. Les fiches, l’arbitrage du moteur, son ADR et les premiers assets relèvent de VIS-001 après demande explicite.
+
+### VIS-001 — 5 décembre 2026
+
+- **Fichiers**. Intégration dans `apps/web/src/campaign/`, 36 WebP sous `apps/web/public/visual/planets/`, générateur `tooling/visual/planets.mjs`, deux cas `e2e/planets.e2e.ts`, atlas artistique et documentation visuelle, ADR-0009, captures de recette. Mise à jour de l’architecture, du design system et de la recette globale.
+- **Décision**. Projection sphérique 3D procédurale précalculée, statique sur carte et liste, atlas Canvas 2D différé pour une seule fiche visible. Portrait statique en mouvement réduit, sur petit écran ou en cas d’échec. La comparaison des moteurs GPU est qualitative. Catalogue officiel 1.0.0 consulté localement.
+- **Commandes et résultats**. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `pnpm simulation:validate --demo`, `pnpm simulation:validate --catalog <copie-locale-1.0.0>` et `git diff --check` réussis. Le port E2E par défaut a été refusé par Windows. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` a réussi (9 intégrations PostgreSQL et 5 Chromium, dont lecteur WASM isolé). Le parcours éditorial exclu par défaut a ensuite réussi seul avec `EDITORIAL_RECETTE=1`, `CATALOG_PATH=/workspace/content/editorial-fixture/catalog.json` et `EDITORIAL_ROOT=/workspace/content/editorial-fixture`.
+- **Recette et limites**. Les 12 fiches directes ont été ouvertes sur fixture navigateur, avec contrôle du clavier, du repli, des états, du mouvement réduit, de la pause hors écran et après masquage. [Planche et captures](recette/vis-001/README.md). [Mesures](visual/PERFORMANCE.md) sur WSL avec mobile émulé. Qualité artistique à valider par le Product Owner. Aucun push ni déploiement.

@@ -36,3 +36,7 @@ AppShell, Sidebar, MobileNavigation, Button, Card, Dialog, ProgressBar, Medal, X
 
 ## Recette visuelle
 Comparer aux pages du prototype à 1440x900 et 390x844 : hiérarchie, palette, densité, carte spatiale, atelier et récompenses. Fournir captures si possible. Les valeurs de démo ne sont pas des décisions métier. Les illustrations originales finales restent à produire.
+
+## Beyond the Stars
+
+VIS-001 applique la [direction artistique](visual/VISUAL_DIRECTION.md) et [l’atlas planétaire](visual/PLANET_ART_BIBLE.md). Les signaux orbitaux ont un libellé d’état et le portrait fixe accompagne la carte, la liste et la fiche avec mouvement réduit. Le prototype demeure la référence de hiérarchie et de palette.

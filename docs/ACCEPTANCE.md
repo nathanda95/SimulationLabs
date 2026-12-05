@@ -49,3 +49,7 @@ Avant l’exposition du domaine, consigner les preuves de restauration DEP-003, 
 | Exploitation | Version active et échecs identifiables, rotation, seuil disque et reprise après reboot documentés dans DEP-004 |
 
 Le partage public SA-032 reste conditionné à une décision explicite distincte sur la visibilité et l’origine. Aucun résultat de cette grille n’est acquis à la phase de spécification.
+
+## Recette planétaire Beyond the Stars
+
+Suivre la [recette VIS-001](tickets/VIS-001.md#tests-recette-et-preuves) sur une instance isolée. Vérifier les douze IDs, l’équivalence carte/liste, la navigation clavier et mobile, les états lisibles et le repli sans Canvas ou en mouvement réduit. Consigner les mesures et joindre les captures avant validation artistique.

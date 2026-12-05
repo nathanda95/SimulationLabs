@@ -1,0 +1,8 @@
+# Architecture du rendu planétaire
+
+- `CampaignGraph` conserve le positionnement et les liens natifs. `WorldDetail` conserve les prérequis, le graphe d’activités, la sélection et les actions. `Planet` reçoit un identifiant et un état de présentation.
+- Les douze associations utilisent une liste d’IDs fermée, sans interpoler d’ID inconnu dans un chemin. Les fixtures et futurs IDs inconnus utilisent la sphère CSS générique. Aucun catalogue éditorial ni texte pédagogique n’est embarqué dans les ressources graphiques.
+- Le générateur utilise une sphère projetée, un bruit déterministe en coordonnées 3D et une famille de matériaux par monde. Le calcul du terminateur, du limbe, du relief apparent, des anneaux et des lunes est effectué à la génération. Voir [ADR-0009](../adr/0009-rendu-planetaire.md).
+- Les miniatures 144 px et portraits 360 px sont des WebP transparents. Le détail charge l’atlas 8 × 9 de cellules 192 px lorsque la scène est visible et la qualité automatique permet le mouvement. La rotation de 72 images utilise 12 images/s et un seul contexte Canvas 2D. Sur petit écran et avec la préférence réduite, seul le portrait s’affiche.
+- Un observateur d’intersection, la visibilité du document et la media query pilotent l’horloge. La perte de contexte rend le portrait visible et la restauration réactive la rotation si les conditions le permettent. Le démontage supprime l’horloge, l’observateur, les écouteurs et le callback de chargement de l’atlas. Une image statique absente révèle la sphère CSS. Les affichages restent décoratifs.
+- Les images sont servies par Vite depuis la même origine et aucune dépendance d’exécution, migration, règle d’accès ou opération de progression ne participe au rendu.

@@ -67,9 +67,13 @@ Les 32 tickets SA du PDD sont conservés. Les huit tickets DEP s’intercalent a
 | UI-015 à 016 | extensions ci-dessous |
 | UI-017 | SA-027 |
 
-## Extensions visuelles (non engagées)
-- VIS-001 : illustrations originales des mondes, identité individuelle et assets optimisés.
-- VIS-002 : voyages interplanétaires, illumination progressive des connexions.
-- VIS-003 : séquences boss et ambiance sonore facultative.
-- VIS-004 : anomalies/satellites de quêtes secondaires.
-À détailler après MVP ; aucune ne bloque la recette SA-015.
+## V1.1 — Beyond the Stars
+
+| ID | Priorité | Taille | Objet | Dépendances |
+| --- | --- | --- | --- | --- | --- |
+| [VIS-001](tickets/VIS-001.md) | P1 | XL | Identité graphique des douze planètes | V1.0 acceptée |
+| [VIS-002](tickets/VIS-002.md) | P1 | L | Exploration et voyages interplanétaires | VIS-001 |
+| [VIS-003](tickets/VIS-003.md) | P1 | L | Mise en scène des boss, récompenses et identité sonore | VIS-001, VIS-002 |
+| [VIS-004](tickets/VIS-004.md) | P1 | L | Satellites, anomalies et exploration secondaire | VIS-001, VIS-002 |
+
+Voir la [direction artistique](visual/VISUAL_DIRECTION.md) et le [guide de reprise](visual/CODEX_START_VIS.md). Les statuts sont suivis dans [STATUS](STATUS.md).

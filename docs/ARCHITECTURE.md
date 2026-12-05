@@ -111,3 +111,7 @@ Les tickets DEP apportent composition de production, compilation, stockage, prot
 Le catalogue structurel v1 reste autonome. Le serveur lit les métadonnées, Markdown et références d’assets à partir d’une racine éditoriale optionnelle. L’API présente les états sans exposer les brouillons et contrôle lecture, démarrage et validation. L’atelier charge le rendu Markdown à la demande. Les preuves, les médailles et les récompenses restent dans le registre métier.
 
 Les artefacts éditoriaux sont promus séparément des images et des bundles WASM. Le même validateur précontrôle les contenus avec le binaire actuellement en production. Voir le [contrat](content/CONTENT_CONTRACT.md) et le [canal CI/CD](deployment/CI_CD.md#canal-éditorial-sa-020-a2).
+
+## Rendu planétaire de la campagne
+
+VIS-001 ajoute des ressources planétaires originales et un lecteur de rotation indépendant de la progression. Le graphe, les liens, l’état de publication et les indicateurs continuent d’utiliser les données existantes. Voir [ADR-0009](adr/0009-rendu-planetaire.md) et [architecture du rendu](visual/RENDERING_ARCHITECTURE.md).

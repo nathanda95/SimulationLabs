@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Button, Card } from '@simulation-academy/ui';
+import { Planet } from './planet';
 import { positionNodes, statusLabels } from './model';
 import type { MapNode } from './model';
 
 function NodeLabel({ node }: { node: MapNode }) {
   return (
     <>
-      <span className="sa-world-orb" aria-hidden="true">
-        {node.kind === 'boss' ? '⬡' : node.kind === 'quest' ? '✧' : node.number}
-      </span>
+      {node.kind === 'world' ? (
+        <Planet worldId={node.id} status={node.status} />
+      ) : (
+        <span className="sa-world-orb" aria-hidden="true">
+          {node.kind === 'boss'
+            ? '⬡'
+            : node.kind === 'quest'
+              ? '✧'
+              : node.number}
+        </span>
+      )}
       <span className="campaign-node-title">{node.title}</span>
       <small>{node.publicationLabel ?? statusLabels[node.status]}</small>
     </>
