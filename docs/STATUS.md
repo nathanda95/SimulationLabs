@@ -51,7 +51,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 | VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
-| VIS-002 | ready_for_review | Clic avec voyage et verrouillage recettés le 5 décembre 2026 |
+| VIS-002 | blocked | Pilote du monde 01 prêt pour revue, validation artistique requise avant VIS-002-H |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
 
@@ -561,3 +561,9 @@ Le Product Owner demande une nouvelle itération. Il valide la différenciation 
 Le clic normal ou Entrée sur un monde accessible déclenche le voyage, y compris la première découverte. Le mouvement réduit et la préférence Cinématiques désactivée conservent l’accès immédiat. Les mondes verrouillés restent inspectables sur la carte et la liste. Une URL directe affiche les prérequis, sans charger l’orbite ni ses activités. Une session non vérifiée ne donne pas accès à l’orbite.
 
 `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (70 Vitest), `pnpm build`, `git diff --check` et `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussis. La recette vérifie carte, liste, URL directe, déblocage serveur, voyage au clic et au clavier, passage, annulation et mouvement réduit. Attente du verdict du Product Owner.
+
+### VIS-002-G — Système planétaire du monde 01, 6 décembre 2026
+
+Pilote prêt pour revue. Six installations originales autour du portrait approuvé, caméra partagée, liste, arcs issus du catalogue et marqueurs génériques pour le boss et les quêtes. Les tickets VIS-002, VIS-003 et VIS-004 précisent la répartition. La généralisation VIS-002-H aux onze autres mondes attend l’accord artistique du Product Owner.
+
+Formatage, lint, typecheck, 70 tests Vitest, build et `git diff --check` réussis. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussi avec 9 intégrations PostgreSQL et 5 parcours Chromium. La recette visuelle Chromium vérifie six illustrations, cinq arcs principaux, douze arcs secondaires, navigation, ouverture bloquée pour une activité verrouillée et affichage à 320 et 390 px. [Captures, protocole local et mesures](recette/vis-002-systeme01/README.md).

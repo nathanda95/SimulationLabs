@@ -1,0 +1,359 @@
+.campaign-detail.system-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.campaign-system-heading {
+  position: relative;
+  margin-block: 0.8rem 1.15rem;
+}
+
+.campaign-system-heading .campaign-description {
+  margin-bottom: 0.7rem;
+}
+
+.campaign-system-heading .campaign-orbit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.25rem;
+}
+
+.system-map {
+  min-width: 0;
+}
+
+.system-viewport {
+  position: relative;
+  isolation: isolate;
+  border-block: 1px solid #3c537466;
+  height: clamp(35rem, 69vh, 58rem);
+  background: #070d18 url('/visual/galaxy/survey.webp') 36% 65% / cover
+    no-repeat;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 1.2rem) 0,
+    100% 1.2rem,
+    100% 100%,
+    1.2rem 100%,
+    0 calc(100% - 1.2rem)
+  );
+}
+
+.system-chart {
+  position: relative;
+  min-height: 100%;
+}
+
+.system-primary {
+  --orb-size: clamp(14rem, 29vw, 22rem);
+  position: absolute;
+  isolation: isolate;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.system-primary::before,
+.system-primary::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.system-primary::before {
+  width: 124%;
+  height: 106%;
+  background: radial-gradient(
+    ellipse,
+    #1d7bcf36 10%,
+    #1d7bcf13 46%,
+    transparent 72%
+  );
+}
+
+.system-primary::after {
+  width: 138%;
+  height: 39%;
+  transform: rotate(-15deg);
+  border: 1px solid #85cae73b;
+  box-shadow: 0 0 2.4rem #50bbed21;
+}
+
+.system-routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.system-routes g {
+  --path-color: #9db8d5;
+  fill: none;
+}
+
+.system-routes [data-kind='main'] {
+  --path-color: #64dafa;
+}
+
+.system-routes [data-kind='quest'] {
+  --path-color: #c1a8ff;
+}
+
+.system-routes [data-kind='boss'] {
+  --path-color: #ffc184;
+}
+
+.system-route-halo,
+.system-route-core {
+  stroke: var(--path-color);
+}
+
+.system-route-halo {
+  opacity: 0.14;
+  stroke-width: 6;
+}
+
+.system-route-core {
+  opacity: 0.83;
+  stroke-width: 1.6;
+}
+
+.system-routes [data-state='locked'] .system-route-core {
+  opacity: 0.4;
+  stroke-dasharray: 4 5;
+}
+
+.system-routes
+  [data-kind='quest']:not([data-state='locked'])
+  .system-route-core {
+  stroke-dasharray: 3 4;
+}
+
+.system-routes [data-state='explored'] .system-route-halo {
+  opacity: 0.25;
+}
+
+.system-routes [data-state='explored'] .system-route-core {
+  stroke-width: 2.6;
+}
+
+.system-point {
+  position: absolute;
+  z-index: 1;
+  width: clamp(6.7rem, 14vw, 9.5rem);
+  transform: translate(-50%, calc(-0.5 * var(--system-station-size, 5rem)));
+}
+
+.system-point:has([data-kind='quest']) {
+  --system-station-size: 3.2rem;
+  width: 7rem;
+}
+
+.system-point:has([data-kind='boss']) {
+  --system-station-size: 3.8rem;
+}
+
+.system-point:has([data-kind='experience']) {
+  --system-station-size: clamp(4.4rem, 8.5vw, 7rem);
+}
+
+.system-point:has([aria-pressed='true']),
+.system-point:focus-within {
+  z-index: 2;
+}
+
+.system-node {
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.2rem 0.2rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: #f0f7ff;
+  font: inherit;
+  line-height: 1.13;
+  cursor: pointer;
+}
+
+.system-node:hover,
+.system-node[aria-pressed='true'] {
+  background: #12324b87;
+  border-color: #65daf6a6;
+}
+
+.system-node-title,
+.system-node small {
+  max-width: 100%;
+  padding: 0.17rem 0.27rem;
+  border-radius: 0.25rem;
+  background: #071321ed;
+  overflow-wrap: anywhere;
+}
+
+.system-node-title {
+  font-size: 0.91rem;
+}
+
+.system-node small {
+  color: #b6cadd;
+  font-size: 0.7rem;
+}
+
+.system-station {
+  width: var(--system-station-size, 5rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.system-station img,
+.system-station-marker {
+  grid-area: 1 / 1;
+}
+
+.system-station img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 0.45rem #58bee455);
+}
+
+.system-node[data-status='locked'] .system-station img {
+  opacity: 0.77;
+}
+
+.system-station:has(img:not([hidden])) .system-station-marker {
+  visibility: hidden;
+}
+
+.system-station-marker {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  aspect-ratio: 1;
+  color: #a6eafd;
+  background: #101c2c;
+  border: 1px solid #659db8;
+  border-radius: 0.45rem;
+  font-size: 1.25rem;
+}
+
+[data-kind='boss'] .system-station-marker {
+  color: #ffd2a3;
+  border-color: #ffb872a3;
+}
+
+[data-kind='quest'] .system-station-marker {
+  color: #dacbff;
+  border-color: #baa3ffc0;
+}
+
+.system-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.55rem;
+  padding: 0;
+}
+
+.system-list .system-node {
+  --system-station-size: 3rem;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  place-items: center start;
+  text-align: start;
+  background: #0e1a2c;
+  padding: 0.48rem;
+}
+
+.system-list .system-station {
+  grid-row: span 2;
+}
+
+.system-key,
+.system-key > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.system-key {
+  padding: 0.8rem 0;
+  justify-content: space-between;
+  color: #b6cadd;
+  font-size: 0.83rem;
+}
+
+.system-key span::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 0.95rem;
+  border-top: 2px solid #9db8d5;
+  margin-right: 0.32rem;
+}
+
+.system-key [data-key='main']::before {
+  border-color: #64dafa;
+}
+.system-key [data-key='quest']::before {
+  border-color: #c1a8ff;
+}
+.system-key [data-key='boss']::before {
+  border-color: #ffc184;
+}
+.system-key [data-key='locked']::before {
+  border-style: dashed;
+}
+.system-key [data-key='explored']::before {
+  border-width: 3px;
+}
+
+.system-key label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.system-detail-link {
+  align-self: center;
+  padding: 0.5rem 0.25rem;
+  color: #b6ecfa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .system-viewport {
+    animation: orbit-reveal 0.46s ease-out both;
+  }
+}
+
+@keyframes orbit-reveal {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .system-viewport {
+    height: 30rem;
+  }
+}
+
+.system-list-portrait {
+  --orb-size: clamp(7rem, 26vw, 11rem);
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  background: #070d18 url('/visual/galaxy/survey.webp') 30% 65% / cover
+    no-repeat;
+  border-block: 1px solid #3c537466;
+}

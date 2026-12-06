@@ -39,7 +39,7 @@ test('la fiche anime uniquement le portrait visible et respecte le mouvement ré
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp('/campaign/' + worldId + '$'));
 
-  const portrait = page.locator('.campaign-world-heading .campaign-planet img');
+  const portrait = page.locator('.system-map .campaign-planet img');
   await expect
     .poll(() =>
       portrait.evaluate((image) => (image as HTMLImageElement).currentSrc),
@@ -67,9 +67,19 @@ test('la fiche mobile conserve un portrait fixe et le repli en cas d’erreur', 
   await page.setViewportSize({ width: 390, height: 844 });
   await usePlanetFixture(page);
   await page.goto('/campaign/' + worldId);
-  const planet = page.locator('.campaign-world-heading .campaign-planet');
+  const planet = page.locator('.system-map .campaign-planet');
   await expect(planet.locator('img')).toHaveJSProperty('complete', true);
   await expect(planet.locator('img')).toHaveCSS('animation-name', 'none');
+  await expect(
+    page.getByRole('list', { name: 'Liste des activités' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Carte orbitale' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Carte orbitale défilante' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Agrandir le zoom' }).click();
+  await expect(page.getByLabel('Niveau de zoom')).toHaveText('125 %');
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
   await expect
     .poll(() =>
       planet

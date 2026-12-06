@@ -8,6 +8,8 @@ import { CampaignGraph } from './graph';
 import { Galaxy } from './galaxy';
 import { isAccessible } from './galaxy-model';
 import { OrbitMedals } from './orbit-medals';
+import { SystemMap } from './system-map';
+import { hasSystemArt } from './system-model';
 import { Planet } from './planet';
 import { catalogActivities, requirementMet, statusLabels } from './model';
 import type {
@@ -106,6 +108,7 @@ function WorldDetail({
 }) {
   const [selectedId, setSelectedId] = useState(
     () =>
+      activities.find(({ id }) => statuses.get(id) === 'in_progress')?.id ??
       activities.find(({ id }) => statuses.get(id) === 'available')?.id ??
       activities[0]?.id,
   );
@@ -122,6 +125,7 @@ function WorldDetail({
         ? 'À venir'
         : undefined;
   const worldStatus = statuses.get(world.id);
+  const system = hasSystemArt(world.id);
   const boss = activities.find(({ kind }) => kind === 'boss');
   const available = activities.filter(
     ({ id, kind }) =>
@@ -140,6 +144,11 @@ function WorldDetail({
       status: statuses.get(id) ?? 'unknown',
     }),
   );
+
+  function selectActivity(id: string) {
+    setSelectedId(id);
+    setError('');
+  }
 
   async function openActivity(id: string) {
     setBusy(true);
@@ -169,9 +178,17 @@ function WorldDetail({
   return (
     <>
       <a href={`/campaign?destination=${world.id}`}>← Carte des mondes</a>
-      <header className="campaign-world-heading campaign-orbit-heading">
+      <header
+        className={
+          system
+            ? 'campaign-system-heading'
+            : 'campaign-world-heading campaign-orbit-heading'
+        }
+      >
         <div>
-          <span className="sa-eyebrow">Vue orbitale</span>
+          <span className="sa-eyebrow">
+            {system ? 'Système planétaire' : 'Vue orbitale'}
+          </span>
           <h1>{world.title}</h1>
           <p className="campaign-description">{world.summary}</p>
           <p
@@ -188,10 +205,7 @@ function WorldDetail({
               {boss && (
                 <a
                   href="#campaign-selection"
-                  onClick={() => {
-                    setSelectedId(boss.id);
-                    setError('');
-                  }}
+                  onClick={() => selectActivity(boss.id)}
                 >
                   Boss · {boss.title}
                 </a>
@@ -200,7 +214,9 @@ function WorldDetail({
             </div>
           )}
         </div>
-        <Planet worldId={world.id} status={worldStatus ?? 'unknown'} detail />
+        {!system && (
+          <Planet worldId={world.id} status={worldStatus ?? 'unknown'} detail />
+        )}
       </header>
       {world.prerequisites.length > 0 && (
         <Card className="campaign-world-requirements">
@@ -217,15 +233,27 @@ function WorldDetail({
           <p>Aucune activité dans ce monde.</p>
         </Card>
       ) : (
-        <div className="campaign-detail" id="campaign-activities">
-          <CampaignGraph
-            nodes={nodes}
-            selectedId={selectedId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              setError('');
-            }}
-          />
+        <div
+          className={
+            system ? 'campaign-detail system-layout' : 'campaign-detail'
+          }
+          id="campaign-activities"
+        >
+          {system ? (
+            <SystemMap
+              worldId={world.id}
+              worldStatus={worldStatus ?? 'unknown'}
+              nodes={nodes}
+              selectedId={selectedId}
+              onSelect={selectActivity}
+            />
+          ) : (
+            <CampaignGraph
+              nodes={nodes}
+              selectedId={selectedId}
+              onSelect={selectActivity}
+            />
+          )}
           {selected && (
             <Card
               tone="orbital"
