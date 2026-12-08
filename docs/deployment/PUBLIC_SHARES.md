@@ -8,7 +8,7 @@ Le document public affiche le titre, la miniature connue et, si elle existe, la 
 
 Les deux applications Access existantes gardent leurs politiques sur les chemins privés. Ajouter une exception publique uniquement pour `/s/*` sur chacune des deux destinations, `simulation-lab.nathanda95.fr` pour la page et `simulations.nathanda95.fr` pour les fichiers. Utiliser une exception de chemin dans l’application existante si disponible, ou une application Access plus spécifique au chemin avec l’action Bypass et Include Everyone. Si une règle de cache personnalisée s’applique à ces chemins, exclure ces chemins du cache. [Exceptions par chemin dans Access](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/applications/methods/update/).
 
-Dans `/etc/cloudflared/config.simulationlabs.yml`, ajouter ces règles **avant** les deux entrées existantes sans filtre de chemin. Conserver leurs blocs `access.required: true` et leurs audiences actuelles. Les ports restent en boucle locale.
+Dans `/etc/cloudflared/config.yml`, ajouter ces règles **avant** les deux entrées existantes sans filtre de chemin. Conserver leurs blocs `access.required: true` et leurs audiences actuelles. Les ports restent en boucle locale.
 
 ```yaml
   - hostname: simulation-lab.nathanda95.fr
@@ -28,7 +28,7 @@ Dans `/etc/cloudflared/config.simulationlabs.yml`, ajouter ces règles **avant**
 Conserver une copie du YAML, utiliser `sudoedit`, puis valider les règles et redémarrer le service uniquement si les correspondances sont correctes.
 
 ```bash
-cfg=/etc/cloudflared/config.simulationlabs.yml
+cfg=/etc/cloudflared/config.yml
 token=$(printf '%043d' 0)
 sudo cp -a "$cfg" "$cfg.sa032.bak"
 sudoedit "$cfg"

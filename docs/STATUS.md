@@ -512,6 +512,16 @@ Les pièces sans miniature enregistrée affichent une illustration orbitale gén
 
 Recette locale : formatage, lint, typecheck, 70 tests Vitest, build, 9 tests PostgreSQL et 3 parcours Chromium, dont capture et partage sur une fixture. Une compilation Raylib/WebAssembly réelle a aussi produit un PNG valide via l’iframe de capture. Recette en production : enregistrer une nouvelle version d’une pièce liée à Horloge prismatique, comparer la miniature aux versions précédentes et vérifier qu’un ancien lien conserve son aperçu.
 
+### Catalogue officiel 1.1.0 — Monde 01 complet
+
+- Statut de la recette : `ready_for_review`. Le candidat corrigé est préparé hors du dépôt public. L’archive d’origine et le catalogue actif en production sont conservés.
+- Comparaison avec le catalogue actif 1.0.0 : aucun identifiant de catalogue ajouté, retiré ou renommé. Prérequis, mondes, quêtes, succès, compétences et barèmes XP inchangés. Changements attendus : critères des expériences 02 à 06 et objectifs du boss-01. Tous les fichiers du cours 01, dont ses métadonnées et ses indices déjà en ligne, sont repris à l’identique.
+- L’archive brute échoue dans `loadEditorial` : `experiences/exp-003/metadata.json` réutilise `champ` dans `steps[3].id` et `optionalChallenges[1].id`. La copie de recette utilise `defi-champ` pour le défi. Le contrôle final de release interdit aussi `experiments[].workshop` dans `catalog.json`. La copie déplace les indices 02 à 06, sans réécriture, dans `metadata.json#hints` et reprend les indices du cours 01 actif.
+- Vérifications : `check-editorial.ts <candidat> production` (69 expériences), `pnpm simulation:validate --catalog <candidat>/catalog.json`, `pnpm simulation:validate --demo`, 10 tests Zod ciblés, `pnpm lint`, `pnpm typecheck`, `pnpm test` et `pnpm build` réussis.
+- Recette Chromium sur Compose isolé : 6 cours publiables, 63 annoncés, 18 PNG décodés, 100 rendus KaTeX sans erreur, blocs C++, tableaux présents, encadrés, cahiers des charges, 41 étapes, 26 défis et quatre indices par cours. Six Bronze ouvrent le boss-01 puis sa validation ouvre le monde 02. L’API refuse toujours l’atelier et le démarrage d’exp-007. Argent et Or sont manuels et un nouvel envoi de l’Or ne crédite aucun XP.
+- Conservation vérifiée sur un compte jetable avant et après le passage de 1.0.0 à 1.1.0 sur la même base : progression d’exp-001, médaille et XP identiques, exp-002 accessible. Aucun compte de production utilisé pour la recette.
+- Validation du Product Owner attendue sur les corrections techniques et les choix pédagogiques du rapport de remise, dont les seuils des expériences 03 à 06, la synthèse Sandbox et les conditions d’usage des illustrations. Après accord, utiliser le canal éditorial privé, l’aperçu puis la promotion par digest.
+
 ### Cadrage V1.1 — Beyond the Stars — 5 décembre 2026
 
 - **Fichiers**. Création des tickets VIS-001 à VIS-004, de `visual/VISUAL_DIRECTION.md` et de `visual/CODEX_START_VIS.md`. Mise à jour du backlog, de la roadmap, des dépendances et du tableau ci-dessus.

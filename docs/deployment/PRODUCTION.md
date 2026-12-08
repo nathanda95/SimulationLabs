@@ -69,6 +69,17 @@ Le port local `18081` de Nginx est distinct de la plateforme. Renseigner `SIMULA
 
 Les protections et la matrice de recette de l’identité propriétaire sont décrites dans [la recette de sécurité](SECURITY.md).
 
+### Connexion Access unique pour l’atelier
+
+Pour ouvrir les simulations depuis une nouvelle session navigateur, protéger les deux noms d’hôte exacts dans une seule application Access autohébergée. Associer `simulation-lab.nathanda95.fr` et `simulations.nathanda95.fr` à la même politique d’accès et activer **Eager redirect cookie** dans les paramètres de cookies. Access établit les deux sessions pendant la connexion initiale à la plateforme. L’iframe utilise ensuite le cookie de l’origine dédiée. [Cookies des applications multidomaines](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/#multi-domain-applications).
+
+1. Relever l’audience de l’application plateforme existante et sauvegarder le YAML actif de cloudflared. Dans la règle privée de l’origine de simulations, conserver la validation Access et ajouter l’audience plateforme aux audiences admises le temps de la migration. Valider le YAML et recharger cloudflared.
+2. Regrouper les noms d’hôte dans l’application plateforme, activer la redirection anticipée des cookies, puis retirer le doublon de l’application dédiée en fonction des conflits de destination signalés par Access. Pendant la bascule, conserver la validation des jetons sur les routes privées du tunnel.
+3. Depuis une fenêtre privée, ouvrir uniquement la plateforme, s’authentifier, ouvrir l’Expérience 01 et lancer les deux sources de simulation. Les requêtes vers `index.html` et `index.wasm` doivent réussir directement. Une requête anonyme indépendante vers un bundle privé doit rester refusée.
+4. Après recette, retirer l’ancienne audience de la règle privée de l’origine de simulations. Les règles publiques du partage éventuel restent limitées aux chemins détaillés dans [PUBLIC_SHARES](PUBLIC_SHARES.md).
+
+Cette migration porte sur Access et cloudflared. L’origine des bundles reste distincte et l’API continue de délivrer la capacité de lecture par version.
+
 ## Première mise en ligne avec le catalogue fictif
 
 Décision du Product Owner du 2 décembre 2026. La première version en ligne utilisera le catalogue fictif derrière Cloudflare Access, sur `simulation-lab.nathanda95.fr`. L’application le signale comme fictif. La session Academy reste sécurisée et les deux hôtes restent réservés au propriétaire pendant la recette de mise en service.
