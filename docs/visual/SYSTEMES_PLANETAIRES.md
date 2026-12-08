@@ -22,3 +22,11 @@ Un prompt par installation, avec ce cadrage commun et la description corresponda
 > Original premium cinematic fully rendered orbital scientific game prop for Beyond the Stars. Isolated complete asset on genuinely transparent alpha, no background, no star field, no planet, no text, no marks, no floor, square composition fitting inside 84% of canvas. Strong iconic silhouette readable in a 76 pixel thumbnail, sophisticated physical materials with believable polished highlights and dimensional forms, refined space-industrial details, single bright focal region, graphite structure.
 
 Les descriptions exactes sont consignées dans [les prompts du pilote](PROMPTS_SYSTEME_01.md).
+
+## Généralisation VIS-002-H
+
+Les mondes 02 à 12 utilisent 63 profils d’instruments dessinés pour les expériences du catalogue officiel 1.0.0. Chaque profil est indexé sur un ID explicite et possède un motif propre. Les palettes varient par famille et les pièces partagent un socle métallique. Les profils sont légers et rendus directement en SVG, avec leur nom d’installation dans la vue liste. Le monde 01 conserve ses six illustrations raster approuvées.
+
+La distribution suit un arc adapté à la taille et au sens du système. Les systèmes les plus denses répartissent les stations horizontalement et décalent leurs hauteurs pour dégager les libellés. Les marqueurs du boss et des quêtes restent reliés uniquement aux prérequis réels. Les dépendances hors du monde restent affichées dans le détail. Les identités définitives des boss et des quêtes relèvent des tickets VIS-003 et VIS-004.
+
+Voir [l’atlas et les captures](../recette/vis-002-systemes/README.md).

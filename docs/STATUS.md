@@ -51,7 +51,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 | VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
-| VIS-002 | blocked | Pilote du monde 01 prêt pour revue, validation artistique requise avant VIS-002-H |
+| VIS-002 | ready_for_review | Douze systèmes et 69 expériences recettés le 8 décembre 2026 |
 | VIS-003 | pending | En attente de demande explicite |
 | VIS-004 | pending | En attente de demande explicite |
 
@@ -567,3 +567,13 @@ Le clic normal ou Entrée sur un monde accessible déclenche le voyage, y compri
 Pilote prêt pour revue. Six installations originales autour du portrait approuvé, caméra partagée, liste, arcs issus du catalogue et marqueurs génériques pour le boss et les quêtes. Les tickets VIS-002, VIS-003 et VIS-004 précisent la répartition. La généralisation VIS-002-H aux onze autres mondes attend l’accord artistique du Product Owner.
 
 Formatage, lint, typecheck, 70 tests Vitest, build et `git diff --check` réussis. `E2E_WEB_PORT=44073 E2E_API_PORT=44001 pnpm test:e2e` réussi avec 9 intégrations PostgreSQL et 5 parcours Chromium. La recette visuelle Chromium vérifie six illustrations, cinq arcs principaux, douze arcs secondaires, navigation, ouverture bloquée pour une activité verrouillée et affichage à 320 et 390 px. [Captures, protocole local et mesures](recette/vis-002-systeme01/README.md).
+
+### VIS-002-G — Validation du pilote, 8 décembre 2026
+
+Le Product Owner valide le prototype du monde 01. Cette validation clôt la revue du pilote et lève le prérequis artistique de VIS-002-H, qui couvre les onze autres mondes. Mise à jour documentaire uniquement.
+
+### VIS-002-H — Onze systèmes supplémentaires, 8 décembre 2026
+
+Les douze mondes officiels utilisent la carte orbitale avec caméra et liste. Les 63 nouveaux profils SVG sont associés à leurs IDs officiels. Les six illustrations du pilote restent la référence raster. Les boss et les quêtes gardent les marqueurs d’intégration de leurs tickets respectifs.
+
+Formatage, lint, typecheck, 70 tests Vitest, build et deux parcours Playwright ciblés réussis. La recette Chromium avec le catalogue officiel 1.0.0 et des états fictifs vérifie les 12 systèmes, les 69 expériences, les 63 nouveaux profils et toutes les connexions internes. Le script E2E complet en local est indisponible faute de Docker dans WSL. [Captures et procédure de recette](recette/vis-002-systemes/README.md).

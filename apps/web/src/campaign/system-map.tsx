@@ -3,6 +3,8 @@ import { Button } from '@simulation-academy/ui';
 import { useReducedMotion } from './use-reduced-motion';
 import { useChartCamera } from './use-chart-camera';
 import { Planet } from './planet';
+import { stationArt } from './station-art';
+import { StationInstrument } from './station-instrument';
 import { planetarySystem, systemHeight, systemWidth } from './system-model';
 import { statusLabels } from './model';
 import type { DisplayStatus, MapNode } from './model';
@@ -18,6 +20,9 @@ function Station({ node }: { node: SystemPoint }) {
       <span className="system-station-marker">
         {node.kind === 'boss' ? '⬡' : node.kind === 'quest' ? '◇' : '✦'}
       </span>
+      {node.kind === 'experience' && !node.asset && (
+        <StationInstrument id={node.id} />
+      )}
       {node.asset && (
         <img
           src={artRoot + node.asset + '.webp'}
@@ -68,13 +73,22 @@ export function SystemMap({
       >
         <Station node={node} />
         <span className="system-node-title">{node.title}</span>
+        {node.kind === 'experience' && stationArt.has(node.id) && (
+          <span className="system-instrument-name">
+            {stationArt.get(node.id)?.name}
+          </span>
+        )}
         <small>{node.publicationLabel ?? statusLabels[node.status]}</small>
       </button>
     );
   }
 
   return (
-    <section className="system-map" aria-label="Système planétaire">
+    <section
+      className="system-map"
+      data-dense={nodes.filter(({ kind }) => kind === 'experience').length > 6}
+      aria-label="Système planétaire"
+    >
       <div className="galaxy-toolbar">
         <div
           className="galaxy-actions"

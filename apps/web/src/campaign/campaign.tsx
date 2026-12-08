@@ -207,7 +207,7 @@ function WorldDetail({
                   href="#campaign-selection"
                   onClick={() => selectActivity(boss.id)}
                 >
-                  Boss · {boss.title}
+                  {boss.title}
                 </a>
               )}
               {signedIn && <OrbitMedals worldId={world.id} />}

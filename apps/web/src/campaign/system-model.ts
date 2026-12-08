@@ -17,8 +17,22 @@ const pixelStations = new Map([
   ['exp-006', { x: 879, y: 330, asset: 'banc' }],
 ]);
 
+const worldArcs = new Map([
+  ['world-02', { start: 187, sweep: 166, rise: 242 }],
+  ['world-03', { start: 205, sweep: 132, rise: 221 }],
+  ['world-04', { start: 345, sweep: -150, rise: 249 }],
+  ['world-05', { start: 185, sweep: 154, rise: 245 }],
+  ['world-06', { start: 338, sweep: -147, rise: 222 }],
+  ['world-07', { start: 201, sweep: 143, rise: 241 }],
+  ['world-08', { start: 191, sweep: 157, rise: 259 }],
+  ['world-09', { start: 348, sweep: -154, rise: 230 }],
+  ['world-10', { start: 183, sweep: 165, rise: 256 }],
+  ['world-11', { start: 341, sweep: -148, rise: 241 }],
+  ['world-12', { start: 190, sweep: 155, rise: 224 }],
+]);
+
 export function hasSystemArt(worldId: string) {
-  return worldId === 'world-01';
+  return worldId === 'world-01' || worldArcs.has(worldId);
 }
 
 export function planetarySystem(worldId: string, nodes: readonly MapNode[]) {
@@ -38,14 +52,32 @@ export function planetarySystem(worldId: string, nodes: readonly MapNode[]) {
         y: index % 2 ? 506 : 515,
       };
     }
-    const defined = hasSystemArt(worldId)
-      ? pixelStations.get(node.id)
-      : undefined;
+    const defined =
+      worldId === 'world-01' ? pixelStations.get(node.id) : undefined;
     if (defined) return defined;
     const index = mainOrder.get(node.id) ?? 0;
-    const angle =
-      Math.PI + (index + 0.5) * (Math.PI / Math.max(1, experiments.length));
-    return { x: 500 + Math.cos(angle) * 385, y: 332 + Math.sin(angle) * 248 };
+    const profile = worldArcs.get(worldId) ?? {
+      start: 185,
+      sweep: 166,
+      rise: 248,
+    };
+    const position =
+      experiments.length === 1 ? 0.5 : index / (experiments.length - 1);
+    const angle = ((profile.start + position * profile.sweep) * Math.PI) / 180;
+    if (experiments.length > 6) {
+      const along = profile.sweep > 0 ? position : 1 - position;
+      return {
+        x: 118 + 764 * along,
+        y:
+          318 -
+          Math.sin(Math.PI * position) * (profile.rise - 17) +
+          (index % 2 ? 11 : -11),
+      };
+    }
+    return {
+      x: 500 + Math.cos(angle) * 377,
+      y: 333 + Math.sin(angle) * profile.rise,
+    };
   }
 
   const points = nodes.map((node) => ({ ...node, ...point(node) }));

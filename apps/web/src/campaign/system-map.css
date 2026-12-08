@@ -357,3 +357,37 @@
     no-repeat;
   border-block: 1px solid #3c537466;
 }
+
+.system-instrument {
+  grid-area: 1 / 1;
+  width: 100%;
+  filter: drop-shadow(0 0 0.35rem #62b9e642);
+}
+
+.system-station:has(.system-instrument) .system-station-marker {
+  visibility: hidden;
+}
+
+.system-node[data-status='locked'] .system-instrument {
+  opacity: 0.77;
+}
+
+.system-instrument-name {
+  display: none;
+}
+
+.system-list .system-instrument-name {
+  display: block;
+  grid-column: 2;
+  color: #b6cadd;
+  font-size: 0.77rem;
+}
+
+.system-list .system-node:has(.system-instrument-name) .system-station {
+  grid-row: span 3;
+}
+
+.system-map[data-dense='true'] .system-point:has([data-kind='experience']) {
+  --system-station-size: clamp(4rem, 7vw, 5.7rem);
+  width: clamp(6.2rem, 11vw, 8rem);
+}
