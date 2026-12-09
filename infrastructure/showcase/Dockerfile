@@ -2,7 +2,9 @@ FROM node:22.23.5-bookworm-slim AS build
 WORKDIR /workspace
 RUN npm install --global pnpm@10.34.9
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
-COPY apps/showcase/package.json apps/showcase/tsconfig.json apps/showcase/vite.config.ts apps/showcase/index.html apps/showcase/
+COPY apps/showcase/package.json apps/showcase/tsconfig.json apps/showcase/vite.config.ts apps/showcase/metadata.ts apps/showcase/index.html apps/showcase/
+COPY apps/showcase/en/ apps/showcase/en/
+COPY apps/showcase/public/share/showcase.jpg apps/showcase/public/share/
 COPY apps/showcase/demo/ apps/showcase/demo/
 COPY apps/showcase/etude-de-cas/ apps/showcase/etude-de-cas/
 COPY apps/showcase/src/ apps/showcase/src/

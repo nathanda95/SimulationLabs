@@ -12,5 +12,6 @@
       "sha256": "035814c84b52f40523f94bd1cc9dfbec41cf71606fa19f7ff621ce660184843a",
       "source": "apps/showcase/src/demo/orbital-beacon-1.0.0.wat"
     }
-  }
+  },
+  "shareImage": "e80f7be9cf25fb24361593cec3f4330fd3aa201239fff3127fbc45150baea32f"
 }

@@ -27,7 +27,7 @@ assert not any("PASSWORD=" in v or "SECRET=" in v or v.startswith("PGHOST=") for
 '
 test "$(docker network inspect -f '{{index .Options "com.docker.network.bridge.enable_ip_masquerade"}}' "${project}_showcase")" = false
 origin="http://127.0.0.1:$SHOWCASE_PORT"
-for route in / /demo/ /etude-de-cas/ /healthz; do
+for route in / /demo/ /etude-de-cas/ /en/ /en/demo/ /en/case-study/ /robots.txt /sitemap.xml /share/showcase.jpg /healthz; do
   curl -fsS -o /dev/null --max-time 5 "$origin$route"
 done
 test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/demo")" = 308

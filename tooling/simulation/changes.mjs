@@ -100,6 +100,7 @@ export function affectsSimulations(paths) {
     paths.some(
       (path) =>
         !path.startsWith('content/pedagogical/') &&
+        !/^tooling\/simulation\/changes(?:\.test)?\.mjs$/.test(path) &&
         /^(?:experiences\/|templates\/|tooling\/simulation\/|packages\/content-schema\/|content\/|\.github\/workflows\/simulations\.yml$|\.nvmrc$|package\.json$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
           path,
         ),

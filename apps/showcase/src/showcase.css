@@ -426,3 +426,15 @@ figcaption span {
   font-weight: 650;
   text-underline-offset: 0.24em;
 }
+
+.site-header nav .language-switch {
+  border: 1px solid #53667f;
+  border-radius: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  color: #b3ebff;
+  font-weight: 700;
+}
+.site-header nav {
+  flex-wrap: wrap;
+  row-gap: 0.55rem;
+}

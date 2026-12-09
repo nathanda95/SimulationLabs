@@ -6,6 +6,7 @@ import planet from '../../web/public/visual/planets/world-07-portrait.webp';
 import planetMobile from '../../web/public/visual/planets/world-07-mobile.webp';
 import system from './assets/system.webp';
 import galaxy from './assets/galaxy.webp';
+import { LanguageSwitch, local, pageUrl } from './language';
 import './showcase.css';
 
 const repository = 'https://github.com/nathanda95/SimulationLabs';
@@ -22,19 +23,20 @@ function Showcase() {
   return (
     <>
       <a className="skip" href="#contenu">
-        Aller au contenu
+        {local('Aller au contenu', 'Skip to content')}
       </a>
       <header className="site-header frame">
         <a className="brand" href="#accueil">
           <span className="brand-mark" aria-hidden="true" />
           Simulation<span>Labs</span>
         </a>
-        <nav aria-label="Navigation principale">
-          <a href="#academie">L’Académie</a>
-          <a href="/etude-de-cas/">Étude de cas</a>
+        <nav aria-label={local('Navigation principale', 'Main navigation')}>
+          <a href="#academie">{local('L’Académie', 'The Academy')}</a>
+          <a href={pageUrl('case')}>{local('Étude de cas', 'Case study')}</a>
           <a className="source-link" href={repository}>
             GitHub <span aria-hidden="true">↗</span>
           </a>
+          <LanguageSwitch page="home" />
         </nav>
       </header>
       <main id="contenu" tabIndex={-1}>
@@ -58,29 +60,35 @@ function Showcase() {
                 <span /> Simulation Academy
               </p>
               <h1 id="titre">
-                La science
+                {local('La science', 'Science')}
                 <br />
-                en <em>mouvement.</em>
+                {local('en', 'in')} <em>{local('mouvement.', 'motion.')}</em>
               </h1>
               <p>
-                Un projet d’ingénierie logicielle qui transforme l’apprentissage
-                des simulations en campagne d’exploration scientifique.
+                {local(
+                  'Un projet d’ingénierie logicielle qui transforme l’apprentissage des simulations en campagne d’exploration scientifique.',
+                  'A software engineering project that turns learning to build simulations into a scientific exploration campaign.',
+                )}
               </p>
               <a className="button" href="#academie">
-                Découvrir le projet <span aria-hidden="true">↓</span>
+                {local('Découvrir le projet', 'Explore the project')}{' '}
+                <span aria-hidden="true">↓</span>
               </a>
             </div>
-            <dl className="facts" aria-label="Cursus cible">
+            <dl
+              className="facts"
+              aria-label={local('Cursus cible', 'Planned curriculum')}
+            >
               <div>
-                <dt>Mondes</dt>
+                <dt>{local('Mondes', 'Worlds')}</dt>
                 <dd>12</dd>
               </div>
               <div>
-                <dt>Expériences prévues</dt>
+                <dt>{local('Expériences prévues', 'Planned experiments')}</dt>
                 <dd>69</dd>
               </div>
               <div>
-                <dt>Défis de synthèse</dt>
+                <dt>{local('Défis de synthèse', 'Capstone challenges')}</dt>
                 <dd>12</dd>
               </div>
             </dl>
@@ -95,14 +103,17 @@ function Showcase() {
           <div className="section-lead">
             <div>
               <p className="eyebrow">
-                <span /> L’Académie
+                <span /> {local('L’Académie', 'The Academy')}
               </p>
-              <h2 id="academie-titre">Un cursus à explorer.</h2>
+              <h2 id="academie-titre">
+                {local('Un cursus à explorer.', 'A curriculum to explore.')}
+              </h2>
             </div>
             <p>
-              Chaque monde regroupe des expériences autour d’un thème. Les
-              prérequis dessinent les routes et les défis de synthèse relient
-              les étapes du parcours.
+              {local(
+                'Chaque monde regroupe des expériences autour d’un thème. Les prérequis dessinent les routes et les défis de synthèse relient les étapes du parcours.',
+                'Each world groups experiments around a theme. Prerequisites define the routes, and capstone challenges connect the stages of the campaign.',
+              )}
             </p>
           </div>
           <div className="screens">
@@ -113,10 +124,14 @@ function Showcase() {
                 decoding="async"
                 width="1100"
                 height="680"
-                alt="Carte galactique de l’Académie avec ses planètes et leurs trajectoires"
+                alt={local(
+                  'Carte galactique de l’Académie avec ses planètes et leurs trajectoires',
+                  'The Academy’s galaxy map with planets and travel routes',
+                )}
               />
               <figcaption>
-                Carte galactique <span>Simulation Academy</span>
+                {local('Carte galactique', 'Galaxy map')}{' '}
+                <span>Simulation Academy</span>
               </figcaption>
             </figure>
             <figure>
@@ -126,35 +141,45 @@ function Showcase() {
                 decoding="async"
                 width="1100"
                 height="680"
-                alt="Système planétaire du monde 01 avec les activités réparties en orbite"
+                alt={local(
+                  'Système planétaire du monde 01 avec les activités réparties en orbite',
+                  'The first planetary system with activities positioned around its orbit',
+                )}
               />
               <figcaption>
-                Système planétaire <span>Monde 01</span>
+                {local('Système planétaire', 'Planetary system')}{' '}
+                <span>{local('Monde 01', 'World 01')}</span>
               </figcaption>
             </figure>
           </div>
           <div className="pillars">
             <article>
-              <h3>L’atelier scientifique</h3>
+              <h3>{local('L’atelier scientifique', 'The science workshop')}</h3>
               <p>
-                Lire une mission, ajuster les paramètres d’une simulation et
-                consigner ses observations. Les critères du cursus guident
-                ensuite la validation et l’attribution des médailles.
+                {local(
+                  'Lire une mission, ajuster les paramètres d’une simulation et consigner ses observations. Les critères du cursus guident ensuite la validation et l’attribution des médailles.',
+                  'Read a mission, adjust a simulation’s parameters and record your observations. The curriculum’s criteria guide validation and medal awards.',
+                )}
               </p>
             </article>
             <article>
-              <h3>Le musée des simulations</h3>
+              <h3>
+                {local('Le musée des simulations', 'The simulation museum')}
+              </h3>
               <p>
-                Conserver les versions d’une création, comparer leurs paramètres
-                et partager une réalisation choisie.
+                {local(
+                  'Conserver les versions d’une création, comparer leurs paramètres et partager une réalisation choisie.',
+                  'Keep versions of your work, compare their settings and share a selected creation.',
+                )}
               </p>
             </article>
             <article>
-              <h3>Le contenu pédagogique</h3>
+              <h3>{local('Le contenu pédagogique', 'The learning content')}</h3>
               <p>
-                Le cursus prévoit 69 expériences. Le catalogue 1.0.0 a mis en
-                ligne un premier cours. En décembre 2026, six cours du premier
-                monde ont été vérifiés en recette éditoriale.
+                {local(
+                  'Le cursus prévoit 69 expériences. Le catalogue 1.0.0 a mis en ligne un premier cours. En décembre 2026, six cours du premier monde ont été vérifiés en recette éditoriale.',
+                  'The curriculum plans 69 experiments. Catalogue version 1.0.0 published the first lesson. Six lessons from the first world passed editorial acceptance testing in December 2026.',
+                )}
               </p>
             </article>
           </div>
@@ -169,20 +194,30 @@ function Showcase() {
             <div className="section-lead">
               <div>
                 <p className="eyebrow">
-                  <span /> Technologies
+                  <span /> {local('Technologies', 'Technology')}
                 </p>
-                <h2 id="tech-titre">Du C++ au navigateur.</h2>
+                <h2 id="tech-titre">
+                  {local('Du C++ au navigateur.', 'From C++ to the browser.')}
+                </h2>
               </div>
               <p>
-                Les simulations compilées en WebAssembly s’exécutent dans le
-                navigateur. L’Académie utilise une API Fastify et PostgreSQL
-                pour conserver séparément la progression et les récompenses.
+                {local(
+                  'Les simulations compilées en WebAssembly s’exécutent dans le navigateur. L’Académie utilise une API Fastify et PostgreSQL pour conserver séparément la progression et les récompenses.',
+                  'Simulations compiled to WebAssembly run in the browser. The Academy uses a Fastify API and PostgreSQL to store progress and rewards separately.',
+                )}
               </p>
             </div>
-            <a className="case-entry" href="/etude-de-cas/">
-              Lire l’étude de cas technique <span aria-hidden="true">→</span>
+            <a className="case-entry" href={pageUrl('case')}>
+              {local(
+                'Lire l’étude de cas technique',
+                'Read the engineering case study',
+              )}{' '}
+              <span aria-hidden="true">→</span>
             </a>
-            <ul className="stack" aria-label="Pile technique">
+            <ul
+              className="stack"
+              aria-label={local('Pile technique', 'Technology stack')}
+            >
               {stack.map((name) => (
                 <li key={name}>{name}</li>
               ))}
@@ -191,26 +226,34 @@ function Showcase() {
         </section>
 
         <section id="demo" className="frame demo" aria-labelledby="demo-titre">
-          <h2 id="demo-titre">La démonstration interactive</h2>
+          <h2 id="demo-titre">
+            {local('La démonstration interactive', 'The interactive demo')}
+          </h2>
           <p>
-            Explore une carte, lance une simulation et essaie la progression sur
-            un parcours dédié.
+            {local(
+              'Explore une carte, lance une simulation et essaie la progression sur un parcours dédié.',
+              'Explore a map, run a simulation and try a self-contained learning path.',
+            )}
           </p>
-          <a className="button" href="/demo/">
-            Lancer la démonstration <span aria-hidden="true">→</span>
+          <a className="button" href={pageUrl('demo')}>
+            {local('Lancer la démonstration', 'Launch the demo')}{' '}
+            <span aria-hidden="true">→</span>
           </a>
         </section>
       </main>
       <footer className="frame footer">
         <div>
-          <h2>À propos de l’auteur</h2>
+          <h2>{local('À propos de l’auteur', 'About the author')}</h2>
           <p>
-            nathanda95 conçoit SimulationLabs pour apprendre à développer des
-            simulations et documenter leur évolution.
+            {local(
+              'nathanda95 conçoit SimulationLabs pour apprendre à développer des simulations et documenter leur évolution.',
+              'nathanda95 designs and develops SimulationLabs to learn how to build simulations and document their evolution.',
+            )}
           </p>
         </div>
         <a className="source-link" href={repository}>
-          Consulter le dépôt GitHub <span aria-hidden="true">↗</span>
+          {local('Consulter le dépôt GitHub', 'View the GitHub repository')}{' '}
+          <span aria-hidden="true">↗</span>
         </a>
       </footer>
     </>

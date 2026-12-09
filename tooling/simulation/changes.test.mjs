@@ -227,3 +227,14 @@ it('isole les importeurs du verrou et conserve les changements partagés', () =>
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+it('ne planifie pas les projets sur la seule modification du filtre CI', () => {
+  expect(
+    affectsSimulations([
+      'tooling/simulation/changes.mjs',
+      'tooling/simulation/changes.test.mjs',
+      'apps/showcase/vite.config.ts',
+    ]),
+  ).toBe(false);
+  expect(affectsSimulations(['tooling/simulation/plan.mjs'])).toBe(true);
+});

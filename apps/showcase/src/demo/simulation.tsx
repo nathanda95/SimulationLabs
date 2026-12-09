@@ -1,3 +1,4 @@
+import { local } from '../language';
 import { useEffect, useRef, useState } from 'react';
 import { orbitCoordinates } from '@simulation-academy/simulation-sdk';
 import beacon from './orbital-beacon-1.0.0.wasm?no-inline&url';
@@ -68,11 +69,16 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
       className="demo-panel simulation"
       aria-labelledby="simulation-title"
     >
-      <h2 id="simulation-title">Balise orbitale</h2>
+      <h2 id="simulation-title">
+        {local('Balise orbitale', 'Orbital beacon')}
+      </h2>
       <svg
         viewBox="-110 -70 220 140"
         role="img"
-        aria-label="Schéma de la balise en orbite"
+        aria-label={local(
+          'Schéma de la balise en orbite',
+          'Diagram of the orbiting beacon',
+        )}
       >
         <ellipse
           rx={radius}
@@ -86,16 +92,24 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
       </svg>
       <p role="status">
         {state === 'loading'
-          ? 'Chargement du moteur…'
+          ? local('Chargement du moteur…', 'Loading engine…')
           : state === 'error'
-            ? 'Simulation indisponible. Le cours reste accessible.'
+            ? local(
+                'Simulation indisponible. Le cours reste accessible.',
+                'Simulation unavailable. You can still read the lesson.',
+              )
             : engine
-              ? 'Moteur WebAssembly chargé'
-              : 'Moteur WebAssembly · 1.0.0'}
+              ? local('Moteur WebAssembly chargé', 'WebAssembly engine loaded')
+              : local(
+                  'Moteur WebAssembly · 1.0.0',
+                  'WebAssembly engine · 1.0.0',
+                )}
       </p>
       {!engine ? (
         <button disabled={state === 'loading'} onClick={() => void load()}>
-          {state === 'error' ? 'Réessayer' : 'Charger la simulation'}
+          {state === 'error'
+            ? local('Réessayer', 'Retry')
+            : local('Charger la simulation', 'Load simulation')}
         </button>
       ) : (
         <>
@@ -106,7 +120,7 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
                 if (!running) onObserved();
               }}
             >
-              {running ? 'Pause' : 'Démarrer'}
+              {running ? 'Pause' : local('Démarrer', 'Start')}
             </button>
             <button
               onClick={() => {
@@ -114,7 +128,7 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
                 onObserved();
               }}
             >
-              Avancer d’un pas
+              {local('Avancer d’un pas', 'Advance one step')}
             </button>
             <button
               onClick={() => {
@@ -124,11 +138,11 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
                 setFrequency(0.35);
               }}
             >
-              Réinitialiser la simulation
+              {local('Réinitialiser la simulation', 'Reset simulation')}
             </button>
           </div>
           <label>
-            Rayon · {radius}
+            {local('Rayon ·', 'Radius ·')} {radius}
             <input
               type="range"
               min="25"
@@ -138,7 +152,8 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
             />
           </label>
           <label>
-            Fréquence · {frequency.toFixed(2)} cycle/s
+            {local('Fréquence ·', 'Frequency ·')} {frequency.toFixed(2)}{' '}
+            {local('cycle/s', 'cycles/sec')}
             <input
               type="range"
               min="0.05"

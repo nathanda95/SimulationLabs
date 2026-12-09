@@ -58,7 +58,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SHOW-002 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-005 | pending | FR/EN, SEO et valorisation professionnelle |
+| SHOW-005 | accepted | Validation du Product Owner le 9 décembre 2026 |
 
 ## Journal
 ### Initialisation du kit
@@ -644,3 +644,10 @@ Le Product Owner valide la séparation entre l’Académie privée et `showcase.
 - Image statique vérifiée par manifeste, CSP recettée avec KaTeX et WASM, routes privées en 404, conteneur non privilégié et fixture HTTP inaccessible sur un autre bridge. La recette au registre Docker local a validé deux promotions, le rejet d’une image non saine, la restauration automatique et le retour explicite par digest.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (85 tests), `pnpm build`, build Docker, actionlint, smoke HTTP, Chromium et `git diff --check` réussis. Une première tentative a établi qu’un bridge Docker interne empêchait la liaison locale dans l’environnement de recette. Le bridge dédié sans masquerading a permis la liaison et préservé la séparation vérifiée. Le build externalise les polices pour respecter la CSP.
 - Les [preuves et captures](recette/show-004/README.md) sont locales. Le nouveau canal GHCR et sa lecture depuis Ubuntu restent à vérifier après la première publication autorisée. Le Product Owner valide SHOW-004 le 9 décembre 2026.
+
+### SHOW-005 — Recette locale du 9 décembre 2026
+
+- SHOW-004 est accepté et poussé sur `main` dans `73a1fb2`. Le workflow Showcase a publié l’image avec succès. Le workflow Simulations a tenté de planifier un projet versionné sans manifeste après une modification du filtre partagé. Le filtre ignore désormais ses propres changements isolés pour la planification, tout en conservant la validation des changements de l’outillage de build. La plage du push SHOW-004 reproduit maintenant une matrice vide en local.
+- Vitrine, étude de cas et démo sont disponibles en FR et EN. Le sélecteur conserve l’ancre ou l’étape courante et les deux langues partagent la progression fictive locale. Les métadonnées sont statiques. Le sitemap énumère quatre pages indexables et les deux entrées de démo portent `noindex,follow`. La carte de partage utilise les assets VIS et un texte alternatif localisé.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (86 tests), `pnpm build`, build Docker et smoke HTTP réussis. Vérifications Chromium à 320, 390 et 1440 px, clavier, mouvement réduit, contraste du sélecteur, HTML sans JavaScript, parcours bilingue sous CSP et mesures locales avec gzip. La [recette SHOW-005](recette/show-005/README.md) réunit les captures, la carte de lien et les données de mesure.
+- Aperçu Docker à `http://127.0.0.1:18084/`. L’indexabilité réelle et le rendu par LinkedIn seront contrôlés après la mise en ligne autorisée. Le Product Owner valide SHOW-005 le 9 décembre 2026.

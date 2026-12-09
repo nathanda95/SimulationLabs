@@ -15,8 +15,14 @@ const html = new Set([
   '404.html',
   'demo/index.html',
   'etude-de-cas/index.html',
+  'en/index.html',
+  'en/case-study/index.html',
+  'en/demo/index.html',
+  'robots.txt',
+  'sitemap.xml',
 ]);
 const media = new Map([
+  ['share/showcase.jpg', manifest.shareImage],
   ...Object.entries(manifest.illustrations).map(([id, hash]) => [
     id + '.webp',
     hash,
@@ -35,22 +41,33 @@ async function inspect(directory, prefix = '') {
     const path = prefix + entry.name;
     const absolute = join(directory, entry.name);
     if (entry.isDirectory()) {
-      if (!['assets', 'demo', 'etude-de-cas'].includes(path))
+      if (
+        ![
+          'assets',
+          'demo',
+          'etude-de-cas',
+          'en',
+          'en/case-study',
+          'en/demo',
+          'share',
+        ].includes(path)
+      )
         throw new Error(`Répertoire inattendu : ${path}`);
       await inspect(absolute, path + '/');
       continue;
     }
     const asset =
       /^assets\/([\w.-]+)-[\w-]{8}\.(css|js|woff2?|ttf|webp|wasm)$/.exec(path);
-    if (!entry.isFile() || (!html.delete(path) && !asset))
+    if (!entry.isFile() || (!html.delete(path) && !asset && !media.has(path)))
       throw new Error(`Fichier non publiable : ${path}`);
     const bytes = await readFile(absolute);
     const extension = asset?.[2];
-    if (extension === 'webp' || extension === 'wasm') {
-      const expected = media.get(`${asset[1]}.${extension}`);
+    if (extension === 'webp' || extension === 'wasm' || media.has(path)) {
+      const key = asset ? `${asset[1]}.${extension}` : path;
+      const expected = media.get(key);
       if (createHash('sha256').update(bytes).digest('hex') !== expected)
         throw new Error(`Média absent de la sélection approuvée : ${path}`);
-      media.delete(`${asset[1]}.${extension}`);
+      media.delete(key);
     } else if (
       ['html', 'css', 'js'].includes(extension ?? 'html') &&
       privateMarker.test(bytes.toString('utf8'))
