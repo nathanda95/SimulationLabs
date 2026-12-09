@@ -418,3 +418,11 @@ figcaption span {
     animation: none;
   }
 }
+
+.case-entry {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: #b3ebff;
+  font-weight: 650;
+  text-underline-offset: 0.24em;
+}

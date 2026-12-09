@@ -56,7 +56,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | VIS-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-001 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-002 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-003 | pending | Étude de cas technique |
+| SHOW-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-004 | pending | Isolation et publication indépendante |
 | SHOW-005 | pending | FR/EN, SEO et valorisation professionnelle |
 
@@ -631,3 +631,9 @@ Le Product Owner valide la séparation entre l’Académie privée et `showcase.
 - Le Product Owner autorise la balise orbitale originale 1.0.0. Le build contient un seul WASM de 49 octets, chargé à la demande. Le digest, la liste des imports et l’export du binaire ont été vérifiés. La [recette SHOW-002](recette/show-002/README.md) contient la provenance, les captures et la vidéo.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié le parcours complet, les accès directs, le clavier, le tactile à 390 px, le mouvement réduit, les erreurs WASM, la persistance et la réinitialisation. Contrôle du build et des requêtes effectué sur l’aperçu local. Le build final ne contient aucun autre WASM ni appel vers les origines privées ciblées par le contrôle.
 - Ouvrir `http://127.0.0.1:4188/demo/` depuis l’aperçu du build. Le Product Owner valide SHOW-002 le 9 décembre 2026.
+
+### SHOW-003 — Recette locale du 9 décembre 2026
+
+- La nouvelle entrée statique `/etude-de-cas/` présente l’origine du projet, le monorepo, les frontières d’exécution et de données, la compilation des simulations, les trois chaînes de livraison et les décisions d’ingénierie. Les perspectives sont distinguées des réalisations. La vitrine conserve l’accès à la démo.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié la page, les six listes sémantiques, le clavier et la navigation à 1440, 390 et 320 px. Les sept liens vers les sources publiques ont été vérifiés au commit épinglé.
+- La [recette SHOW-003](recette/show-003/README.md) recense les sources, les captures et le parcours de validation. Ouvrir `http://127.0.0.1:4188/etude-de-cas/`. Le Product Owner valide SHOW-003 le 9 décembre 2026.

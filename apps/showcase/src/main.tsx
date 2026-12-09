@@ -31,7 +31,7 @@ function Showcase() {
         </a>
         <nav aria-label="Navigation principale">
           <a href="#academie">L’Académie</a>
-          <a href="#technologie">Technologies</a>
+          <a href="/etude-de-cas/">Étude de cas</a>
           <a className="source-link" href={repository}>
             GitHub <span aria-hidden="true">↗</span>
           </a>
@@ -179,6 +179,9 @@ function Showcase() {
                 pour conserver séparément la progression et les récompenses.
               </p>
             </div>
+            <a className="case-entry" href="/etude-de-cas/">
+              Lire l’étude de cas technique <span aria-hidden="true">→</span>
+            </a>
             <ul className="stack" aria-label="Pile technique">
               {stack.map((name) => (
                 <li key={name}>{name}</li>

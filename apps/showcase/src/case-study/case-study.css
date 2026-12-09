@@ -1,0 +1,134 @@
+.case-hero {
+  padding-block: clamp(2.8rem, 8vw, 7rem);
+  border-block: 1px solid #29364e;
+  background:
+    linear-gradient(90deg, #090e1b 12%, #090e1bcd 50%, #090e1b12),
+    url('../../../web/public/visual/galaxy/survey.webp') center / cover;
+}
+.case-hero h1 {
+  margin-block: 1rem 1.4rem;
+  max-width: 20ch;
+  font-size: clamp(2.7rem, 6.5vw, 6rem);
+}
+.case-intro {
+  max-width: 56ch;
+  color: #c6d3e4;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+.case-hero nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-top: 1.5rem;
+}
+.case-hero nav a,
+.case-source {
+  color: #b3ebff;
+  text-underline-offset: 0.24em;
+}
+.case-hero nav a {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #596b88;
+  border-radius: 0.32rem;
+  background: #101927;
+}
+.case-section {
+  padding-block: clamp(2.6rem, 6vw, 5rem);
+}
+.case-section h2 {
+  max-width: 23ch;
+  margin-bottom: 0.8rem;
+}
+.case-section p,
+.case-next p {
+  color: #c2cede;
+}
+.case-section > p {
+  max-width: 74ch;
+}
+.case-diagrams,
+.case-decisions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.6rem 1rem;
+}
+.case-diagram {
+  border: 1px solid #415372;
+  background: #0e1728;
+  border-radius: 0.55rem;
+  padding: 1rem;
+}
+.case-diagram figcaption {
+  padding: 0;
+  display: block;
+  font-weight: 720;
+  font-size: 1.12rem;
+}
+.case-diagram ol {
+  margin: 0.8rem 0;
+  padding: 0 0 0 1.5rem;
+}
+.case-diagram li {
+  padding: 0.45rem 0.6rem;
+  background: #182842;
+  color: #e2efff;
+  border: 1px solid #496181;
+  border-radius: 0.3rem;
+}
+.case-diagram li::marker {
+  color: #a4d7f0;
+  font-weight: 700;
+}
+.case-diagram li + li {
+  margin-top: 0.55rem;
+}
+.case-diagram p {
+  font-size: 0.94rem;
+}
+.case-band {
+  background: #0c1424;
+  border-block: 1px solid #29364e;
+}
+.case-pipelines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.6rem 1rem;
+}
+.case-pipelines > div {
+  display: grid;
+  align-content: stretch;
+  grid-template-rows: 1fr auto;
+  gap: 0.55rem;
+}
+.case-decisions article {
+  border-top: 1px solid #415372;
+  padding-top: 1rem;
+}
+.case-decisions h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.65rem;
+}
+.case-decisions p {
+  margin-bottom: 0.5rem;
+}
+.case-next {
+  margin-bottom: 2rem;
+  border: 1px solid #4b4970;
+  border-radius: 0.55rem;
+  background: #131729;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.case-next h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 760px) {
+  .case-diagrams,
+  .case-pipelines,
+  .case-decisions {
+    grid-template-columns: 1fr;
+  }
+}
