@@ -51,3 +51,20 @@ flowchart TD
 Le manifeste officiel approuvé est une entrée de VIS-001 pour les fiches et les identités finales, puis de chaque ticket pour les éléments du cursus qui lui sont propres. La version utilisée doit être consignée. Le candidat éditorial 1.1.0 suit sa validation indépendante.
 
 La [roadmap](ROADMAP.md) place VIS-003 avant VIS-004. VIS-004 consomme le rendu et la navigation de VIS-001/002. Chaque lancement requiert une demande explicite et les dépendances acceptées dans [STATUS](STATUS.md).
+
+## V1.2 — Showcase
+
+```mermaid
+flowchart TD
+  V[VIS-001 à VIS-004 acceptés] --> S1[SHOW-001]
+  S1 --> S2[SHOW-002]
+  S1 --> S3[SHOW-003]
+  S2 --> S4[SHOW-004]
+  S3 --> S4
+  D[DEP-001 / 002 / 004 / 005] --> S4
+  S4 --> S5[SHOW-005]
+  S5 --> P[Ouverture sur autorisation explicite]
+  W[Version WASM explicitement autorisée] --> S2
+```
+
+SHOW-002 et SHOW-003 partagent le socle SHOW-001. L’ordre recommandé figure dans la [roadmap](ROADMAP.md#v12--showcase). Les exigences de séparation s’appliquent à tous les tickets. L’absence de simulation autorisée empêche la recette WASM publiable. L’autorisation de mise en ligne intervient après l’acceptation des tickets et couvre séparément l’ajout de la route Cloudflare.

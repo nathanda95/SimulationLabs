@@ -20,3 +20,15 @@ La V1.0 (SA-001 à SA-032 et DEP-001 à DEP-008) est acceptée. V1.1 prolonge Si
 4. [VIS-004](tickets/VIS-004.md) — Satellites, anomalies et exploration secondaire.
 
 Chaque ticket démarre sur demande explicite et après vérification de ses dépendances. Le Product Owner valide chaque livraison et sa qualité artistique avant le ticket suivant. Les quatre tickets sont initialement `pending`. Voir le [guide de reprise](visual/CODEX_START_VIS.md).
+
+## V1.2 — Showcase
+
+Ordre recommandé après acceptation de VIS-001 à VIS-004
+
+1. [SHOW-001](tickets/SHOW-001.md) — Landing et socle statique.
+2. [SHOW-002](tickets/SHOW-002.md) — Démonstration publique sur données dédiées.
+3. [SHOW-003](tickets/SHOW-003.md) — Étude de cas technique.
+4. [SHOW-004](tickets/SHOW-004.md) — Recette isolée, frontière publique et canal dédié.
+5. [SHOW-005](tickets/SHOW-005.md) — Langues, SEO et présentation professionnelle.
+
+L’ouverture publique intervient après la recette des cinq tickets et sur autorisation explicite. Le [cadrage validé](showcase/SHOWCASE_VISION.md) fixe le nouveau domaine et la séparation avec l’Académie.

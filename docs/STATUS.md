@@ -52,8 +52,13 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 | VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
 | VIS-002 | accepted | Validation du Product Owner le 8 décembre 2026 |
-| VIS-003 | ready_for_review | Douze boss, récompenses et audio recettés localement le 8 décembre 2026 |
-| VIS-004 | ready_for_review | Dix-sept quêtes et parcours orbital recettés localement le 8 décembre 2026 |
+| VIS-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
+| VIS-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
+| SHOW-001 | accepted | Validation du Product Owner le 9 décembre 2026 |
+| SHOW-002 | pending | Démonstration publique et progression locale |
+| SHOW-003 | pending | Étude de cas technique |
+| SHOW-004 | pending | Isolation et publication indépendante |
+| SHOW-005 | pending | FR/EN, SEO et valorisation professionnelle |
 
 ## Journal
 ### Initialisation du kit
@@ -604,4 +609,18 @@ Vérifications locales réussies avec `pnpm format:check`, `pnpm lint`, `pnpm ty
 
 La suite Playwright a passé sept parcours, dont le refus d’accès direct à une quête verrouillée, le déblocage après le boss sans terminer de quête, le retour vers la quête sélectionnée après validation, le mouvement réduit, les réglages audio et le refus autoplay. Le test éditorial demande sa fixture dédiée et reste ignoré par la configuration standard. La première passe avait relevé un sélecteur de test trop restrictif sur l’état terminé de la quête. La suite repasse avec une assertion sur son marqueur sélectionné.
 
-Les deux tickets attendent la validation du Product Owner.
+### VIS-003 et VIS-004 — Validation du 9 décembre 2026
+
+Le Product Owner valide les deux tickets après publication de la release `run-71` (`6faee1a`).
+
+### V1.2 Showcase — Cadrage du 9 décembre 2026
+
+Le Product Owner valide la séparation entre l’Académie privée et `showcase.nathanda95.fr`. Le cadrage ajoute cinq tickets `pending`, la [vision](showcase/SHOWCASE_VISION.md) et le [guide de reprise](showcase/CODEX_START_SHOW.md). Le port 18081 est déjà affecté à l’origine privée des simulations. Le Product Owner confirme que le port 18082 est libre sur Ubuntu et valide son affectation à Showcase sur `127.0.0.1:18082`. La validation VIS est consignée ci-dessus. Chaque ticket SHOW attend une demande explicite de démarrage. Contrôles de cette intervention limités au diff, aux statuts et aux liens documentaires.
+
+### SHOW-001 — Recette locale du 9 décembre 2026
+
+- `apps/showcase` contient la landing React/Vite autonome et son build statique. Elle importe deux variantes d’un portrait VIS, le fond galactique et les tokens Singularity. Les deux captures produit WebP viennent de la recette VIS-002 en données fictives. Le lockfile enregistre le nouveau workspace.
+- La vitrine distingue les 69 expériences prévues, le premier cours mis en ligne au jalon 1.0.0 et les six cours recettés en décembre. L’auteur est présenté sous son identifiant GitHub public. La section de démonstration annonce son état de préparation.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié l’artefact statique à 1440, 390 et 320 px, les ancres, le focus, le mouvement réduit, les portraits responsives et l’absence de requête privée. Les couleurs de texte contrôlées sur leurs fonds de référence dépassent 4,5:1.
+- Ouvrir `http://127.0.0.1:4188/` avec `pnpm --filter @simulation-academy/showcase preview` après compilation. Les captures, la provenance et le parcours manuel sont dans la [recette SHOW-001](recette/show-001/README.md).
+- `pnpm test:e2e` a réussi sur une pile isolée avec 9 tests PostgreSQL et 7 parcours Playwright. Le test éditorial reste réservé à sa fixture dédiée. Le Product Owner valide SHOW-001 le 9 décembre 2026.

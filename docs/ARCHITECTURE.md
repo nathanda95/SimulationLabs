@@ -125,3 +125,7 @@ Les voyages sont des présentations à durée bornée avant une navigation par l
 La découverte compare une observation verrouillée et un état accessible fourni par le serveur. Le journal de présentation est local au navigateur et indexé par compte, mode et version de catalogue. Un navigateur sans observation préalable initialise son état sans annoncer les mondes déjà ouverts. Le rejeu est explicite et réutilisable après consommation de l’annonce. Le choix des cinématiques est conservé dans le navigateur. Les médailles de la vue orbitale sont lues dans l’API de trophées à l’ouverture du volet.
 
 Voir [recette et captures](recette/vis-002/README.md), [performances](visual/PERFORMANCE.md) et [ressources](visual/ASSET_LICENSES.md).
+
+## V1.2 — Showcase
+
+Vitrine et démo statiques isolées dans `apps/showcase`, sur le domaine public dédié `showcase.nathanda95.fr`. Les composants et ressources graphiques réutilisables sont partagés selon les besoins. L’Académie reste sur son origine privée avec son routage et son authentification actuels. Voir la [décision d’architecture Showcase](showcase/SHOWCASE_VISION.md).

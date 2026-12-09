@@ -77,3 +77,15 @@ Les 32 tickets SA du PDD sont conservés. Les huit tickets DEP s’intercalent a
 | [VIS-004](tickets/VIS-004.md) | P1 | L | Satellites, anomalies et exploration secondaire | VIS-001, VIS-002 |
 
 Voir la [direction artistique](visual/VISUAL_DIRECTION.md) et le [guide de reprise](visual/CODEX_START_VIS.md). Les statuts sont suivis dans [STATUS](STATUS.md).
+
+## V1.2 — Showcase
+
+| ID | Priorité | Taille | Objet | Dépendances |
+| --- | --- | --- | --- | --- |
+| [SHOW-001](tickets/SHOW-001.md) | P1 | L | Application statique et landing page publique | VIS-001 à VIS-004 |
+| [SHOW-002](tickets/SHOW-002.md) | P1 | XL | Démonstration interactive sans compte | SHOW-001, WASM explicitement autorisé pour publication |
+| [SHOW-003](tickets/SHOW-003.md) | P1 | M | Étude de cas technique | SHOW-001 |
+| [SHOW-004](tickets/SHOW-004.md) | P1 | L | Séparation, sécurité et canal de publication dédié | SHOW-001 à SHOW-003, DEP-001/002/004/005 |
+| [SHOW-005](tickets/SHOW-005.md) | P1 | M | FR/EN, SEO et valorisation professionnelle | SHOW-001 à SHOW-004 |
+
+Voir la [vision](showcase/SHOWCASE_VISION.md), le [guide de reprise](showcase/CODEX_START_SHOW.md) et les [statuts](STATUS.md). L’acceptation des quatre VIS s’applique à l’ensemble de la phase.
