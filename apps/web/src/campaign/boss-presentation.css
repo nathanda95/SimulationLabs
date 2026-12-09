@@ -1,0 +1,53 @@
+.boss-artwork {
+  display: block;
+  width: 100%;
+  max-width: 7rem;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 0.35rem #62b9e642);
+}
+
+.system-station .boss-artwork {
+  grid-area: 1 / 1;
+}
+
+.system-station:has(.boss-artwork) .system-station-marker {
+  visibility: hidden;
+}
+
+.system-node[data-status='locked'] .boss-artwork {
+  opacity: 0.77;
+}
+
+.boss-briefing {
+  display: grid;
+  grid-template-columns: minmax(3rem, 5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  margin-block: 0.75rem;
+  border: 1px solid #ffc1845c;
+  border-radius: 0.6rem;
+  background: linear-gradient(110deg, #19324a88, #0d1928);
+  color: #f0f7ff;
+}
+
+.boss-briefing[data-completed='true'] {
+  border-color: #8cf0bd80;
+}
+
+.boss-briefing .sa-eyebrow {
+  margin: 0 0 0.3rem;
+}
+
+.boss-briefing-progress {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: #c4cfdf;
+}
+
+.boss-briefing-progress progress {
+  width: 100%;
+  accent-color: #ffc184;
+}

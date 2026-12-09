@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
-import { Button, Medal, RewardDialog } from '@simulation-academy/ui';
+import { Button, Medal } from '@simulation-academy/ui';
+
+import { isNewReward, RewardPresentation } from './reward-presentation';
 
 const labels = { bronze: 'Bronze', silver: 'Argent', gold: 'Or' };
 
@@ -22,18 +24,12 @@ export function MedalChecklist({
   const label = labels[tier];
   const [checked, setChecked] = useState<number[]>([]);
   const [earned, setEarned] = useState(state.earned);
-  const [reward, setReward] = useState(0);
+  const [reward, setReward] = useState<BronzeClaim>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const resultRef = useRef<HTMLParagraphElement>(null);
   const complete =
     checked.length === objectives.length && objectives.length > 0;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (reward > 0 && dialog && !dialog.open) dialog.showModal();
-  }, [reward]);
 
   async function claim() {
     if (!complete || earned || busy || locked) return;
@@ -67,7 +63,7 @@ export function MedalChecklist({
         throw new Error('La validation a échoué. Réessaie dans un instant.');
       const result: BronzeClaim = await response.json();
       setEarned(true);
-      setReward(result.xpGained);
+      if (isNewReward(result)) setReward(result);
       onClaim(result);
     } catch (failure) {
       setError(
@@ -127,11 +123,10 @@ export function MedalChecklist({
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      <RewardDialog
-        dialogRef={dialogRef}
+      <RewardPresentation
+        result={reward}
         tier={tier}
         title={`Médaille ${label} obtenue`}
-        xp={reward}
         onClose={() => resultRef.current?.focus()}
       />
     </div>

@@ -51,9 +51,9 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SA-031 | accepted | Validation du Product Owner le 4 décembre 2026. Écarts et données incompatibles vérifiés. |
 | SA-032 | accepted | Recette publique validée par le Product Owner le 4 décembre 2026. Miniature du musée reportée. |
 | VIS-001 | accepted | Direction artistique et intégration validées par le Product Owner le 5 décembre 2026 ; recette technique revue |
-| VIS-002 | ready_for_review | Douze systèmes et 69 expériences recettés le 8 décembre 2026 |
-| VIS-003 | pending | En attente de demande explicite |
-| VIS-004 | pending | En attente de demande explicite |
+| VIS-002 | accepted | Validation du Product Owner le 8 décembre 2026 |
+| VIS-003 | ready_for_review | Douze boss, récompenses et audio recettés localement le 8 décembre 2026 |
+| VIS-004 | ready_for_review | Dix-sept quêtes et parcours orbital recettés localement le 8 décembre 2026 |
 
 ## Journal
 ### Initialisation du kit
@@ -587,3 +587,21 @@ Le Product Owner valide le prototype du monde 01. Cette validation clôt la revu
 Les douze mondes officiels utilisent la carte orbitale avec caméra et liste. Les 63 nouveaux profils SVG sont associés à leurs IDs officiels. Les six illustrations du pilote restent la référence raster. Les boss et les quêtes gardent les marqueurs d’intégration de leurs tickets respectifs.
 
 Formatage, lint, typecheck, 70 tests Vitest, build et deux parcours Playwright ciblés réussis. La recette Chromium avec le catalogue officiel 1.0.0 et des états fictifs vérifie les 12 systèmes, les 69 expériences, les 63 nouveaux profils et toutes les connexions internes. Le script E2E complet en local est indisponible faute de Docker dans WSL. [Captures et procédure de recette](recette/vis-002-systemes/README.md).
+
+### VIS-002 — Validation du 8 décembre 2026
+
+Le Product Owner valide VIS-002, qui couvre l’exploration galactique, les voyages et les douze systèmes orbitaux. Validation consignée dans le suivi.
+
+### VIS-003 et VIS-004 — Recette locale du 8 décembre 2026
+
+Les deux tickets ont été développés en parallèle à la demande du Product Owner, après acceptation de VIS-001 et VIS-002.
+
+- VIS-003 associe les douze boss officiels à leurs illustrations et briefings dans la campagne et l’atelier. L’API expose la nouveauté des confirmations et les jalons réels, y compris à 0 XP. Le dialogue de récompense réutilise le parcours de découverte galactique. Les préférences sonores locales et la synthèse Web Audio restent facultatives. La [recette VIS-003](recette/vis-003/README.md) réunit les captures, la démonstration et les mesures. Les seuils de niveau XP ne sont pas définis dans la progression actuelle. Le motif sonore est prévu, sans déclencheur de niveau inventé.
+- VIS-004 associe les 17 quêtes officielles à des objets originaux et affiche leurs états dans la carte, le repli HTML, l’inspecteur et l’index. La révélation est liée à la vue courante. Le catalogue ne fournit pas de difficulté pour ces quêtes. La [recette VIS-004](recette/vis-004/README.md) couvre la densité du monde 01, la navigation et la représentation des états sur mobile.
+- Les changements touchent la présentation de la campagne, des ateliers et des réglages, le contrat de réponse et les confirmations de progression. Ils conservent les règles pédagogiques, prérequis, barèmes et données du catalogue. Aucune migration.
+
+Vérifications locales réussies avec `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build`. La recette Docker de `pnpm test:e2e` exécute aussi les neuf tests d’intégration PostgreSQL, dont la concurrence, les jalons de boss et la première validation de quête à 0 XP.
+
+La suite Playwright a passé sept parcours, dont le refus d’accès direct à une quête verrouillée, le déblocage après le boss sans terminer de quête, le retour vers la quête sélectionnée après validation, le mouvement réduit, les réglages audio et le refus autoplay. Le test éditorial demande sa fixture dédiée et reste ignoré par la configuration standard. La première passe avait relevé un sélecteur de test trop restrictif sur l’état terminé de la quête. La suite repasse avec une assertion sur son marqueur sélectionné.
+
+Les deux tickets attendent la validation du Product Owner.

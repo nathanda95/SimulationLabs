@@ -82,10 +82,20 @@ export type WorkshopMedal = {
   earned: boolean;
 };
 
+export type RewardMilestone = {
+  id: string;
+  title: string;
+  kind: 'success' | 'skill' | 'unlock';
+};
+
 export type BronzeClaim = {
   status: 'completed' | 'mastered';
   xpGained: number;
   totalXp: number;
+  presentation?: {
+    fresh: boolean;
+    milestones: RewardMilestone[];
+  };
 };
 
 export type WorkshopDetails = {

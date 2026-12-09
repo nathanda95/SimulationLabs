@@ -25,6 +25,10 @@ export async function exerciseGalaxy(page: Page, baseURL: string) {
   await expect(
     page.getByRole('button', { name: 'Ouvrir l’atelier' }),
   ).toHaveCount(0);
+  await page.goto('/lab/fixture-quest');
+  await expect(page.getByRole('alert')).toHaveText(
+    'Termine les prérequis pour ouvrir cet atelier.',
+  );
   await page.goto('/campaign');
   await expect
     .poll(() =>
@@ -91,4 +95,31 @@ export async function exerciseGalaxy(page: Page, baseURL: string) {
   await listLink.press('Enter');
   await expect(page).toHaveURL(/\/campaign\/fixture-world-next$/);
   await expect(dialog).toHaveCount(0);
+
+  await page.goto('/quests');
+  await page
+    .getByRole('link', { name: 'Voir dans le système' })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/activity=fixture-quest#campaign-selection$/);
+  await expect(
+    page.getByRole('region', { name: 'Quête fictive', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Ouvrir l’atelier' }).click();
+  await expect(page).toHaveURL(/\/lab\/fixture-quest$/);
+  await page
+    .getByRole('checkbox', { name: 'Confirmer l’état facultatif de recette.' })
+    .check();
+  await page.getByRole('button', { name: 'Valider la quête' }).click();
+  const questReward = page.getByRole('dialog', { name: 'Quête terminée' });
+  await expect(questReward.getByText('+40 XP')).toBeVisible();
+  await questReward.getByRole('button', { name: 'Continuer' }).click();
+  await page.reload();
+  await expect(page.getByText('Quête terminée', { exact: true })).toBeVisible();
+  await expect(questReward).toHaveCount(0);
+  await page.getByRole('link', { name: '← Retour à la campagne' }).click();
+  await expect(page).toHaveURL(/activity=fixture-quest#campaign-selection$/);
+  await expect(
+    page.getByRole('button', { name: 'Quête fictive Terminé', pressed: true }),
+  ).toBeVisible();
 }

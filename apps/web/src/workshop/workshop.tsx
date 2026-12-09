@@ -3,11 +3,13 @@ import { lazy, Suspense } from 'react';
 import { JournalPanel } from '../journal/journal';
 import { MedalChecklist } from './medal-checklist';
 import { WorkshopSimulationPanel } from './simulations';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import type { WorkshopDetails } from '@simulation-academy/domain';
+import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
 import { Badge, Button, Card } from '@simulation-academy/ui';
 import { statusLabels } from '../campaign/model';
+import { BossBriefing } from '../campaign/boss-presentation';
+import { isNewReward, RewardPresentation } from './reward-presentation';
 import './workshop.css';
 
 const Lesson = lazy(async () => ({
@@ -40,12 +42,14 @@ type WorkshopState =
 export function Workshop({
   nodeId,
   title,
+  summary,
   back,
   signedIn,
   onReauthenticate,
 }: {
   nodeId: string;
   title: string;
+  summary?: string;
   back: string;
   signedIn: boolean;
   onReauthenticate: () => void;
@@ -117,7 +121,11 @@ export function Workshop({
           )}
         </Card>
       ) : (
-        <WorkshopContent nodeId={nodeId} details={state.details} />
+        <WorkshopContent
+          nodeId={nodeId}
+          details={state.details}
+          summary={summary}
+        />
       )}
     </>
   );
@@ -126,9 +134,11 @@ export function Workshop({
 function WorkshopContent({
   nodeId,
   details,
+  summary,
 }: {
   nodeId: string;
   details: WorkshopDetails;
+  summary?: string;
 }) {
   const [status, setStatus] = useState(details.status);
   const [active, setActive] = useState(currentTab);
@@ -256,6 +266,11 @@ function WorkshopContent({
                     )
                   ) : id === 'carnet' && details.bronze ? (
                     active === id && <JournalPanel experimentId={nodeId} />
+                  ) : blocks.length === 0 &&
+                    id === 'mission' &&
+                    (details.boss || details.quest) &&
+                    summary ? (
+                    <p>{summary}</p>
                   ) : blocks.length === 0 ? (
                     <p>Aucun bloc disponible dans cet onglet.</p>
                   ) : (
@@ -413,7 +428,8 @@ function ActivityChecklist({
   const [checked, setChecked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [xp, setXp] = useState(0);
+  const [result, setResult] = useState<BronzeClaim>();
+  const completedText = useRef<HTMLParagraphElement>(null);
   const isBoss = kind === 'boss';
   const collection = isBoss ? 'bosses' : 'quests';
 
@@ -432,8 +448,8 @@ function ActivityChecklist({
         throw new Error(
           'Validation indisponible. Vérifie les prérequis ou recharge l’atelier.',
         );
-      const result: { xpGained: number } = await response.json();
-      setXp(result.xpGained);
+      const result: BronzeClaim = await response.json();
+      setResult(result);
       onComplete();
     } catch (failure) {
       setError(
@@ -445,58 +461,74 @@ function ActivityChecklist({
   }
 
   return (
-    <form
-      className="bronze-checklist"
-      onSubmit={(event) => void complete(event)}
-    >
-      <fieldset disabled={busy || completed}>
-        <legend>
-          <Badge tone={isBoss ? 'warning' : 'discovery'}>
-            {isBoss ? 'Boss · Projet de synthèse' : 'Quête facultative'}
-          </Badge>
-        </legend>
-        {objectives.map((objective, index) => (
-          <label key={index}>
-            <input
-              type="checkbox"
-              checked={completed || checked.includes(index)}
-              onChange={(event) => {
-                const selected = event.currentTarget.checked;
-                setChecked((previous) =>
-                  selected
-                    ? [...previous, index]
-                    : previous.filter((item) => item !== index),
-                );
-              }}
-            />
-            {objective}
-          </label>
-        ))}
-      </fieldset>
-      {completed ? (
-        <>
-          <p role="status">
-            {isBoss ? 'Synthèse validée' : 'Quête terminée'}
-            {xp > 0 ? ` · +${xp} XP` : ''}
-          </p>
-          <a href={isBoss ? '/campaign' : '/quests'}>
-            {isBoss ? 'Retour à la campagne' : 'Retour aux quêtes'}
-          </a>
-        </>
-      ) : (
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={busy || checked.length !== objectives.length}
-        >
-          {busy
-            ? 'Validation…'
-            : isBoss
-              ? 'Valider la synthèse'
-              : 'Valider la quête'}
-        </Button>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </form>
+    <>
+      <form
+        className="bronze-checklist"
+        onSubmit={(event) => void complete(event)}
+      >
+        {isBoss && (
+          <BossBriefing
+            id={nodeId}
+            completed={completed}
+            checked={checked.length}
+            total={objectives.length}
+          />
+        )}
+        <fieldset disabled={busy || completed}>
+          <legend>
+            <Badge tone={isBoss ? 'warning' : 'discovery'}>
+              {isBoss ? 'Boss · Projet de synthèse' : 'Quête facultative'}
+            </Badge>
+          </legend>
+          {objectives.map((objective, index) => (
+            <label key={index}>
+              <input
+                type="checkbox"
+                checked={completed || checked.includes(index)}
+                onChange={(event) => {
+                  const selected = event.currentTarget.checked;
+                  setChecked((previous) =>
+                    selected
+                      ? [...previous, index]
+                      : previous.filter((item) => item !== index),
+                  );
+                }}
+              />
+              {objective}
+            </label>
+          ))}
+        </fieldset>
+        {completed ? (
+          <>
+            <p ref={completedText} tabIndex={-1} role="status">
+              {isBoss ? 'Synthèse validée' : 'Quête terminée'}
+              {result && result.xpGained > 0 ? ` · +${result.xpGained} XP` : ''}
+            </p>
+            <a href={isBoss ? '/campaign' : '/quests'}>
+              {isBoss ? 'Retour à la campagne' : 'Retour aux quêtes'}
+            </a>
+          </>
+        ) : (
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy || checked.length !== objectives.length}
+          >
+            {busy
+              ? 'Validation…'
+              : isBoss
+                ? 'Valider la synthèse'
+                : 'Valider la quête'}
+          </Button>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </form>
+      <RewardPresentation
+        result={result && isNewReward(result) ? result : undefined}
+        kind={kind}
+        title={isBoss ? 'Boss · Synthèse validée' : 'Quête terminée'}
+        onClose={() => completedText.current?.focus()}
+      />
+    </>
   );
 }

@@ -20,3 +20,7 @@ Les prompts exacts sont consignés dans [PROMPTS_VIS_001.md](PROMPTS_VIS_001.md)
 Prompt source
 
 > Original space survey photograph for a dark sci-fi scientific exploration game galaxy navigation map, wide cinematic 3:2 landscape. A dark open deep-sky composition, very dark midnight navy #060b16 especially middle left and right, desaturated indigo and soft teal volume and a diffuse violet emission nebula sweeping diagonally from lower left to upper right in broken dusty filaments. Smaller amber interstellar dust on the far left; exquisite but restrained detail like long-exposure telescope photography, large areas of dark negative space across the whole sky for UI planets and labels; dim distant stars and several subtly bright stellar clusters. Dark, quiet, evocative, no planets, no lens streaks, no prominent bright cores, no text, no charts or grid, no frames. Edge-to-edge art. No references to proprietary assets.
+
+## Boss, audio et quêtes VIS-003 et VIS-004
+
+Les illustrations des boss et les formes orbitales des quêtes sont des compositions SVG originales codées pour SimulationLabs. Les sons et l’ambiance sont des synthèses Web Audio originales définies dans l’application. Les ressources et leurs captures sont intégrées pour l’usage du projet. Aucune ressource externe sous licence n’entre dans ces trois ensembles. Voir [la direction des boss](BOSS_DIRECTION.md), [la direction sonore](AUDIO_DIRECTION.md) et [la recette des quêtes](../recette/vis-004/README.md).

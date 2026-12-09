@@ -1,0 +1,41 @@
+.audio-settings {
+  display: grid;
+  gap: var(--sa-space-3);
+}
+
+.audio-settings > button {
+  justify-self: start;
+}
+
+.audio-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-2);
+  width: fit-content;
+  min-height: 44px;
+}
+
+.audio-volumes {
+  display: grid;
+  gap: var(--sa-space-3);
+  width: min(100%, 30rem);
+  margin-block-end: var(--sa-space-2);
+}
+
+.audio-volume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--sa-space-1) var(--sa-space-3);
+}
+
+.audio-volume input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 28px;
+}
+
+.audio-option input,
+.audio-volume input {
+  accent-color: var(--sa-primary);
+}

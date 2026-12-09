@@ -1,0 +1,143 @@
+.quest-object {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--quest-glow);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quest-object-orbit {
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.62;
+}
+
+.quest-object-signal,
+.quest-object-badge {
+  stroke-width: 2.8;
+}
+
+.quest-object-body {
+  fill: #122139;
+  stroke-width: 2.35;
+}
+
+.quest-object-core {
+  fill: var(--quest-glow);
+}
+
+.quest-object-badge {
+  paint-order: stroke;
+  fill: #101927;
+}
+
+.quest-object[data-quest-state='locked'] {
+  stroke: #8d87aa;
+}
+
+.quest-object[data-quest-state='completed'],
+.quest-object[data-quest-state='mastered'] {
+  stroke: #94f4ca;
+}
+
+.quest-object[data-quest-state='unknown'] {
+  opacity: 0.62;
+}
+
+.quest-object[data-quest-reveal] .quest-object-body,
+.quest-object[data-quest-reveal] .quest-object-core {
+  animation: quest-reveal 0.6s ease-out both;
+  transform-origin: center;
+}
+
+@keyframes quest-reveal {
+  from {
+    opacity: 0.28;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-object[data-quest-reveal] .quest-object-body,
+  .quest-object[data-quest-reveal] .quest-object-core {
+    animation: none;
+  }
+}
+
+.system-station > .quest-object {
+  grid-area: 1 / 1;
+}
+
+.system-station:has(.quest-object) .system-station-marker {
+  visibility: hidden;
+}
+
+.campaign-node .quest-object {
+  width: var(--orb-size, 2.5rem);
+}
+
+.campaign-list .campaign-node .quest-object {
+  grid-row: span 2;
+}
+
+.quest-brief {
+  display: grid;
+  grid-template-columns: 3.8rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  margin-block: 0.75rem;
+  max-width: 100%;
+}
+
+.quest-brief .quest-brief-title {
+  color: #e6d7fd;
+  font-weight: 600;
+}
+
+.quest-brief p {
+  margin: 0 0 0.25rem;
+}
+
+.quest-brief small {
+  color: #bfd0e4;
+}
+
+.quest-reveal-message {
+  display: block;
+  margin: 0.6rem 0;
+  color: #e6d7fd;
+  font-size: 0.84rem;
+}
+
+.quest-reveal-message:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.campaign-node .sa-world-orb:has(.boss-artwork) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.campaign-node .sa-world-orb:has(.boss-artwork) .campaign-boss-fallback {
+  display: none;
+}
+
+.system-quest-density {
+  margin: 0.6rem 0 0;
+  color: #bfd0e4;
+  font-size: 0.84rem;
+}

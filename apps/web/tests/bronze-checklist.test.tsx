@@ -106,3 +106,41 @@ test('une erreur conserve les cases et une confirmation à zéro XP ne déclench
   expect(await screen.findByText('Bronze obtenu')).toBeTruthy();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+test('une nouvelle récompense confirmée à zéro XP présente les jalons', async () => {
+  const user = userEvent.setup();
+  mockNativeDialog();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json({
+        status: 'completed',
+        totalXp: 100,
+        xpGained: 0,
+        presentation: {
+          fresh: true,
+          milestones: [
+            { id: 'fixture-skill', title: 'Compétence fictive', kind: 'skill' },
+          ],
+        },
+      }),
+    ),
+  );
+  render(
+    <MedalChecklist
+      nodeId="fixture-a"
+      tier="bronze"
+      locked={false}
+      objectives={objectives.slice(0, 1)}
+      state={state}
+      onClaim={() => undefined}
+    />,
+  );
+  await user.click(screen.getByRole('checkbox', { name: objectives[0] }));
+  await user.click(screen.getByRole('button', { name: 'Valider le Bronze' }));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Médaille Bronze obtenue',
+  });
+  expect(dialog.textContent).toContain('Compétence fictive');
+  expect(dialog.textContent).toContain('0 XP supplémentaire');
+});

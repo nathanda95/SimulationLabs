@@ -482,6 +482,8 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     password,
   });
   const catalog = await loadCatalog('fixture');
+  const cappedQuest = { ...catalog.quests[0]!, id: 'fixture-capped-quest' };
+  catalog.quests.push(cappedQuest);
   const [first, second] = catalog.experiments;
   assert(first && second);
   const pool = new Pool({ database });
@@ -579,6 +581,11 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
       ),
     );
     assert.equal((await claim(cookieA)).json().xpGained, 0);
+    assert.equal(
+      concurrent.filter((response) => response.json().presentation.fresh)
+        .length,
+      1,
+    );
     assert.equal((await ownerA.listMedals()).length, 1);
     assert.equal((await ownerA.listRewardEvents()).length, 1);
     assert.equal((await ownerA.listProgress())[0]?.status, 'completed');
@@ -686,6 +693,15 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     );
     assert.equal(await readBossProgress(boss.id), 'completed');
     assert.equal(await readBossProgress(nextWorld.id), 'available');
+    const firstWin = wins
+      .map((response) => response.json())
+      .find((result) => result.presentation.fresh);
+    assert.deepEqual(
+      firstWin?.presentation.milestones.filter(
+        (entry: { kind: string }) => entry.kind === 'unlock',
+      ),
+      [{ id: nextWorld.id, title: nextWorld.title, kind: 'unlock' }],
+    );
     assert.equal(await ownerB.totalXp(), 450);
     const [quest, otherQuest] = catalog.quests;
     const completeQuest = (nodeId: string, cookie = cookieB) =>
@@ -710,6 +726,14 @@ test('validation Bronze atomique, concurrente, isolée et déblocage du prochain
     assert.equal(await readBossProgress(quest!.id), 'completed');
     assert.equal(await readBossProgress(otherQuest!.id), 'completed');
     assert.equal((await completeQuest(quest!.id)).json().xpGained, 0);
+    const capped = await completeQuest(cappedQuest.id);
+    assert.equal(capped.statusCode, 200);
+    assert.equal(capped.json().xpGained, 0);
+    assert.equal(capped.json().presentation.fresh, true);
+    assert.equal(
+      (await completeQuest(cappedQuest.id)).json().presentation.fresh,
+      false,
+    );
 
     const trophies = (cookie: string) =>
       app.inject({ url: '/api/trophies', headers: { cookie } });

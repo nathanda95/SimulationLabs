@@ -18,6 +18,7 @@ import {
 import { useChartCamera } from './use-chart-camera';
 import { useReducedMotion } from './use-reduced-motion';
 import { Planet } from './planet';
+import { playCampaignSound } from '../audio/campaign-audio';
 import './galaxy.css';
 
 type WorldNode = MapNode & { summary: string };
@@ -233,6 +234,9 @@ export function Galaxy({
   function travel(target: ChartPoint, first: boolean, source: HTMLElement) {
     if (!isAccessible(target.status)) return;
     acknowledge(target.id);
+    playCampaignSound(
+      first ? 'discovery' : cinema && !reduced ? 'travel' : 'navigation',
+    );
     if (!cinema || reduced) {
       location.assign(worldLink(target.id));
       return;
@@ -256,7 +260,14 @@ export function Galaxy({
     };
     if (!isAccessible(node.status)) {
       return (
-        <button {...props} type="button" onClick={() => setSelectedId(node.id)}>
+        <button
+          {...props}
+          type="button"
+          onClick={() => {
+            setSelectedId(node.id);
+            playCampaignSound('selection');
+          }}
+        >
           <WorldLabel node={node} />
         </button>
       );
@@ -459,7 +470,10 @@ export function Galaxy({
             <select
               id="galaxy-destination"
               value={selected.id}
-              onChange={(event) => setSelectedId(event.target.value)}
+              onChange={(event) => {
+                setSelectedId(event.target.value);
+                playCampaignSound('selection');
+              }}
             >
               {chart.points.map(({ id, title }) => (
                 <option value={id} key={id}>

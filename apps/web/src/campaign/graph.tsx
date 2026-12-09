@@ -2,25 +2,48 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Button, Card } from '@simulation-academy/ui';
 import { Planet } from './planet';
+import { BossArtwork } from './boss-presentation';
+import { QuestObject, useQuestSignals } from './quest-art';
 import { positionNodes, statusLabels } from './model';
 import type { MapNode } from './model';
 
-function NodeLabel({ node }: { node: MapNode }) {
+function NodeLabel({
+  node,
+  signal,
+  revealed,
+}: {
+  node: MapNode;
+  signal: boolean;
+  revealed: boolean;
+}) {
   return (
     <>
       {node.kind === 'world' ? (
         <Planet worldId={node.id} status={node.status} />
+      ) : node.kind === 'quest' ? (
+        <QuestObject
+          id={node.id}
+          status={node.status}
+          signal={signal}
+          revealed={revealed}
+        />
       ) : (
         <span className="sa-world-orb" aria-hidden="true">
-          {node.kind === 'boss'
-            ? '⬡'
-            : node.kind === 'quest'
-              ? '✧'
-              : node.number}
+          {node.kind === 'boss' ? (
+            <>
+              <span className="campaign-boss-fallback">⬡</span>
+              <BossArtwork id={node.id} />
+            </>
+          ) : (
+            node.number
+          )}
         </span>
       )}
-      <span className="campaign-node-title">{node.title}</span>
-      <small>{node.publicationLabel ?? statusLabels[node.status]}</small>
+      <span className="campaign-node-title">{node.title}</span>{' '}
+      <small>
+        {node.publicationLabel ?? statusLabels[node.status]}
+        {signal && ' · Signal non découvert'}
+      </small>
     </>
   );
 }
@@ -40,29 +63,43 @@ export function CampaignGraph({
     globalThis.matchMedia?.('(max-width: 639px)').matches ? 'list' : 'map',
   );
   const { rows, points, connections } = positionNodes(nodes);
+  const questSignals = useQuestSignals();
   function nodeControl(node: MapNode) {
     const props = {
       className: 'campaign-node',
       'data-status': node.status,
       'data-kind': node.kind,
     };
+    const label = (
+      <NodeLabel
+        node={node}
+        signal={questSignals.signal(node)}
+        revealed={questSignals.reveal(node, selectedId)}
+      />
+    );
     return worldLinks ? (
       <a {...props} href={`/campaign/${node.id}`}>
-        <NodeLabel node={node} />
+        {label}
       </a>
     ) : (
       <button
         {...props}
         type="button"
         aria-pressed={node.id === selectedId}
-        onClick={() => onSelect?.(node.id)}
+        onClick={() => {
+          questSignals.selectQuest(node);
+          onSelect?.(node.id);
+        }}
       >
-        <NodeLabel node={node} />
+        {label}
       </button>
     );
   }
   return (
     <Card className="campaign-graph">
+      <span className="quest-reveal-message" role="status">
+        {questSignals.announcement(selectedId)}
+      </span>
       <div
         className="campaign-view"
         role="group"

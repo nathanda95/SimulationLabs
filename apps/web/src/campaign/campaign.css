@@ -333,3 +333,9 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+
+.campaign-quest-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-3);
+}

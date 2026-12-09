@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Button, ProgressBar } from './primitives.js';
 
 type MedalTier = 'bronze' | 'silver' | 'gold';
@@ -43,9 +43,13 @@ export function RewardDialog({
   title,
   xp,
   onClose,
+  kind,
+  children,
 }: {
   dialogRef: Ref<HTMLDialogElement>;
-  tier: MedalTier;
+  tier?: MedalTier;
+  kind?: 'boss' | 'quest';
+  children?: ReactNode;
   title: string;
   xp: number;
   onClose?: () => void;
@@ -57,12 +61,21 @@ export function RewardDialog({
       ref={dialogRef}
       onClose={onClose}
       className="sa-reward"
+      data-reward={kind ?? tier}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
     >
-      <Medal tier={tier} />
+      {tier && <Medal tier={tier} />}
+      {kind && (
+        <div className="sa-reward-signal" aria-hidden="true">
+          {kind === 'boss' ? '⬡' : '◇'}
+        </div>
+      )}
       <h2 id={titleId}>{title}</h2>
-      <p id={descriptionId}>+{xp} XP</p>
+      <p id={descriptionId}>
+        {xp > 0 ? `+${xp} XP` : 'Validation enregistrée · 0 XP supplémentaire'}
+      </p>
+      {children}
       <form method="dialog">
         <Button type="submit" variant="primary">
           Continuer

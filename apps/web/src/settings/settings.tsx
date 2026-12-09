@@ -1,3 +1,4 @@
+import { AudioSettings } from './audio-settings';
 import { ResetAdvancement } from './reset-advancement';
 import { settingsNavigation, trophiesNavigation } from './navigation';
 import { useEffect, useState } from 'react';
@@ -138,6 +139,7 @@ export function SettingsPage() {
             </Button>
           )}
         </Card>
+        <AudioSettings />
         <Card>
           <h2>Outils</h2>
           <a href="/ui">Catalogue UI Singularity →</a>

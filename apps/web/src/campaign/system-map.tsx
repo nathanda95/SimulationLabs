@@ -3,6 +3,8 @@ import { Button } from '@simulation-academy/ui';
 import { useReducedMotion } from './use-reduced-motion';
 import { useChartCamera } from './use-chart-camera';
 import { Planet } from './planet';
+import { BossArtwork } from './boss-presentation';
+import { QuestObject, useQuestSignals } from './quest-art';
 import { stationArt } from './station-art';
 import { StationInstrument } from './station-instrument';
 import { planetarySystem, systemHeight, systemWidth } from './system-model';
@@ -13,13 +15,29 @@ import './system-map.css';
 const artRoot = import.meta.env.BASE_URL + 'visual/stations/';
 type SystemPoint = ReturnType<typeof planetarySystem>['points'][number];
 
-function Station({ node }: { node: SystemPoint }) {
-  // Boss and quest markers reserve the art slot for VIS-003 and VIS-004.
+function Station({
+  node,
+  signal,
+  revealed,
+}: {
+  node: SystemPoint;
+  signal: boolean;
+  revealed: boolean;
+}) {
   return (
     <span className="system-station" aria-hidden="true">
       <span className="system-station-marker">
         {node.kind === 'boss' ? '⬡' : node.kind === 'quest' ? '◇' : '✦'}
       </span>
+      {node.kind === 'boss' && <BossArtwork id={node.id} />}
+      {node.kind === 'quest' && (
+        <QuestObject
+          id={node.id}
+          status={node.status}
+          signal={signal}
+          revealed={revealed}
+        />
+      )}
       {node.kind === 'experience' && !node.asset && (
         <StationInstrument id={node.id} />
       )}
@@ -58,10 +76,20 @@ export function SystemMap({
   const [allRoutes, setAllRoutes] = useState(false);
   const reduced = useReducedMotion();
   const camera = useChartCamera(reduced);
-  const { points, routes } = planetarySystem(worldId, nodes);
+  const questSignals = useQuestSignals();
+  const orbitalQuests = nodes.filter(({ kind }) => kind === 'quest');
+  const displayedQuests = orbitalQuests.slice(0, 6);
+  const orbitalNodes =
+    view === 'map' && orbitalQuests.length > displayedQuests.length
+      ? nodes.filter(
+          (node) => node.kind !== 'quest' || displayedQuests.includes(node),
+        )
+      : nodes;
+  const { points, routes } = planetarySystem(worldId, orbitalNodes);
   const selected = points.find(({ id }) => id === selectedId);
 
   function activity(node: SystemPoint) {
+    const signal = questSignals.signal(node);
     return (
       <button
         type="button"
@@ -69,16 +97,26 @@ export function SystemMap({
         data-kind={node.kind}
         data-status={node.status}
         aria-pressed={node.id === selectedId}
-        onClick={() => onSelect(node.id)}
+        onClick={() => {
+          questSignals.selectQuest(node);
+          onSelect(node.id);
+        }}
       >
-        <Station node={node} />
-        <span className="system-node-title">{node.title}</span>
+        <Station
+          node={node}
+          signal={signal}
+          revealed={questSignals.reveal(node, selectedId)}
+        />
+        <span className="system-node-title">{node.title}</span>{' '}
         {node.kind === 'experience' && stationArt.has(node.id) && (
           <span className="system-instrument-name">
             {stationArt.get(node.id)?.name}
           </span>
         )}
-        <small>{node.publicationLabel ?? statusLabels[node.status]}</small>
+        <small>
+          {node.publicationLabel ?? statusLabels[node.status]}
+          {signal && ' · Signal non découvert'}
+        </small>
       </button>
     );
   }
@@ -89,6 +127,9 @@ export function SystemMap({
       data-dense={nodes.filter(({ kind }) => kind === 'experience').length > 6}
       aria-label="Système planétaire"
     >
+      <span className="quest-reveal-message" role="status">
+        {questSignals.announcement(selectedId)}
+      </span>
       <div className="galaxy-toolbar">
         <div
           className="galaxy-actions"
@@ -220,6 +261,11 @@ export function SystemMap({
               ))}
             </div>
           </div>
+          {orbitalQuests.length > displayedQuests.length && (
+            <p className="system-quest-density">
+              La liste donne accès à toutes les quêtes de ce monde.
+            </p>
+          )}
           <div className="system-key">
             <div aria-label="Légende des trajectoires">
               <span data-key="main">Progression principale</span>

@@ -162,3 +162,44 @@
   color: var(--sa-text);
   border: 1px solid var(--sa-muted);
 }
+
+.sa-reward[data-reward='boss'] {
+  border-color: #eab27b;
+  box-shadow: 0 0 48px #f4a96248;
+}
+
+.sa-reward[data-reward='gold'] {
+  border-color: #f0cd6b;
+  box-shadow: 0 0 40px #f0cd6b38;
+}
+
+.sa-reward[data-reward='quest'] {
+  border-color: #a68eff;
+}
+
+.sa-reward-signal {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: #c1a8ff;
+}
+
+.sa-reward[data-reward='boss'] .sa-reward-signal {
+  color: #ffc184;
+  font-size: 2.8rem;
+}
+
+.workshop-reward-milestones {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  text-align: left;
+}
+
+.workshop-reward-milestones li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

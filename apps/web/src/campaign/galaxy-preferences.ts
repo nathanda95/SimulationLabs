@@ -2,21 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { isAccessible, newlyAvailable } from './galaxy-model';
 import type { MapNode } from './model';
 
-export function readPreference(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+import { readPreference, savePreference } from '../settings/local-preferences';
 
-export function savePreference(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // The current view remains usable without browser storage.
-  }
-}
+export { readPreference, savePreference } from '../settings/local-preferences';
 
 type Survey = { locked: string[]; discovered: string[]; pending: string[] };
 

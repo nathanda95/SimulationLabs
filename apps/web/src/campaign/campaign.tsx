@@ -6,6 +6,9 @@ import type { Catalog } from '@simulation-academy/content-schema';
 import { AppShell, Badge, Button, Card, Medal } from '@simulation-academy/ui';
 import { CampaignGraph } from './graph';
 import { Galaxy } from './galaxy';
+import { BossBriefing } from './boss-presentation';
+import { QuestBrief } from './quest-art';
+import { playCampaignSound } from '../audio/campaign-audio';
 import { isAccessible } from './galaxy-model';
 import { OrbitMedals } from './orbit-medals';
 import { SystemMap } from './system-map';
@@ -97,6 +100,7 @@ function WorldDetail({
   publication,
   onReload,
   signedIn,
+  xpCap,
 }: {
   world: Catalog['worlds'][number];
   activities: Activity[];
@@ -105,13 +109,17 @@ function WorldDetail({
   publication: NonNullable<CampaignCatalog['publication']>;
   onReload: () => void;
   signedIn: boolean;
+  xpCap?: number;
 }) {
-  const [selectedId, setSelectedId] = useState(
-    () =>
+  const [selectedId, setSelectedId] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('activity');
+    return (
+      activities.find(({ id }) => id === requested)?.id ??
       activities.find(({ id }) => statuses.get(id) === 'in_progress')?.id ??
       activities.find(({ id }) => statuses.get(id) === 'available')?.id ??
-      activities[0]?.id,
-  );
+      activities[0]?.id
+    );
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const selected = activities.find(({ id }) => id === selectedId);
@@ -146,6 +154,16 @@ function WorldDetail({
   );
 
   function selectActivity(id: string) {
+    if (id !== selectedId) {
+      const target = activities.find((activity) => activity.id === id);
+      playCampaignSound(
+        target?.kind === 'quest'
+          ? 'anomaly'
+          : target?.kind === 'boss'
+            ? 'boss'
+            : 'selection',
+      );
+    }
     setSelectedId(id);
     setError('');
   }
@@ -266,6 +284,24 @@ function WorldDetail({
                 {selected.title}
               </h2>
               <p>{selected.summary}</p>
+              {selected.kind === 'boss' && (
+                <BossBriefing
+                  id={selected.id}
+                  completed={requirementMet(status)}
+                />
+              )}
+              {selected.kind === 'quest' && (
+                <QuestBrief
+                  id={selected.id}
+                  status={status}
+                  xp={
+                    'xp' in selected && typeof selected.xp === 'number'
+                      ? selected.xp
+                      : undefined
+                  }
+                  xpCap={xpCap}
+                />
+              )}
               <p data-status={status} className="campaign-inspector-state">
                 <span aria-hidden="true">●</span>{' '}
                 {publicationLabel(selected.id) ?? statusLabels[status]}
@@ -444,13 +480,26 @@ function LoadedCampaign({
               >
                 {statusLabels[status]}
               </Badge>
+              <QuestBrief
+                id={quest.id}
+                status={status}
+                xp={quest.xp}
+                xpCap={catalog.questXpCap}
+              />
               <PrerequisiteList
                 ids={quest.prerequisites}
                 labels={labels}
                 statuses={statuses}
               />
               {status !== 'unknown' && status !== 'locked' && (
-                <a href={`/lab/${quest.id}`}>Ouvrir la quête</a>
+                <div className="campaign-quest-links">
+                  <a href={`/lab/${quest.id}`}>Ouvrir la quête</a>
+                  <a
+                    href={`/campaign/${quest.worldId}?activity=${quest.id}#campaign-selection`}
+                  >
+                    Voir dans le système
+                  </a>
+                </div>
               )}
             </Card>
           );
@@ -473,7 +522,8 @@ function LoadedCampaign({
         key={labId}
         nodeId={labId}
         title={activity.title}
-        back={`/campaign/${activity.worldId}`}
+        summary={activity.summary}
+        back={`/campaign/${activity.worldId}?activity=${activity.id}#campaign-selection`}
         signedIn={Boolean(progress)}
         onReauthenticate={onReload}
       />
@@ -521,6 +571,7 @@ function LoadedCampaign({
         labels={labels}
         publication={catalog.publication ?? {}}
         signedIn={Boolean(progress)}
+        xpCap={catalog.questXpCap}
         onReload={onReload}
       />
     );

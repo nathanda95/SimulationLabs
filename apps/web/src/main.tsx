@@ -1,3 +1,4 @@
+import { setupCampaignAudio } from './audio/campaign-audio';
 import { SettingsPage } from './settings/settings';
 import { TrophiesPage } from './trophies/trophies';
 import { DashboardPage } from './dashboard/dashboard';
@@ -75,5 +76,7 @@ const page =
   ) : (
     <Welcome />
   );
+
+setupCampaignAudio(path === '/campaign' || Boolean(worldRoute));
 
 createRoot(root).render(<StrictMode>{page}</StrictMode>);

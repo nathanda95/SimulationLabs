@@ -11,8 +11,13 @@ import {
   computeProgress,
   medalOrder,
   medalXp,
+  projectTrophyEntries,
 } from '@simulation-academy/domain';
-import type { BronzeClaim, WorkshopDetails } from '@simulation-academy/domain';
+import type {
+  BronzeClaim,
+  NodeProgress,
+  WorkshopDetails,
+} from '@simulation-academy/domain';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import { z } from 'zod';
@@ -33,6 +38,55 @@ export function registerProgression(
   requireOrigin: preHandlerAsyncHookHandler,
   editorial?: EditorialContent,
 ) {
+  async function presentReward(
+    repository: ReturnType<typeof userRepository>,
+    rewardKey: string,
+    fresh: boolean,
+    worldsBefore?: NodeProgress[],
+  ): Promise<NonNullable<BronzeClaim['presentation']>> {
+    if (!fresh) return { fresh: false, milestones: [] };
+    const events = await repository.listRewardEvents();
+    const earlier = events.filter((event) => event.rewardKey !== rewardKey);
+    const milestones: NonNullable<BronzeClaim['presentation']>['milestones'] =
+      [];
+    for (const [kind, definitions] of [
+      ['success', catalog.achievements ?? []],
+      ['skill', catalog.skills ?? []],
+    ] as const) {
+      const known = new Set(
+        projectTrophyEntries(definitions, earlier)
+          .filter(({ awardedAt }) => awardedAt)
+          .map(({ id }) => id),
+      );
+      for (const { id, title, awardedAt } of projectTrophyEntries(
+        definitions,
+        events,
+      )) {
+        if (awardedAt && !known.has(id)) milestones.push({ id, title, kind });
+      }
+    }
+    if (worldsBefore) {
+      const locked = new Set(
+        worldsBefore
+          .filter(({ status }) => status === 'locked')
+          .map(({ nodeId }) => nodeId),
+      );
+      const after = new Map(
+        computeProgress(
+          catalog,
+          await repository.listProgress(),
+          await repository.listMedals(),
+        ).map(({ nodeId, status }) => [nodeId, status]),
+      );
+      for (const { id, title } of catalog.worlds) {
+        const status = after.get(id);
+        if (locked.has(id) && status && status !== 'locked')
+          milestones.push({ id, title, kind: 'unlock' });
+      }
+    }
+    return { fresh: true, milestones };
+  }
+
   const unpublished = (id: string) => {
     const status = editorial?.get(id)?.status;
     return status !== undefined && status !== 'published';
@@ -240,6 +294,11 @@ export function registerProgression(
                 : 'completed',
             xpGained,
             totalXp: await repository.totalXp(),
+            presentation: await presentReward(
+              repository,
+              `medal:${tier}:${experiment.id}`,
+              !ownsTier(tier),
+            ),
           };
           return claim;
         },
@@ -285,11 +344,12 @@ export function registerProgression(
           async (tx) => {
             const repository = userRepository(tx, request.sessionUser!.id);
             await repository.lockOwner();
-            const node = computeProgress(
+            const before = computeProgress(
               catalog,
               await repository.listProgress(),
               await repository.listMedals(),
-            ).find(({ nodeId }) => nodeId === activity.id)!;
+            );
+            const node = before.find(({ nodeId }) => nodeId === activity.id)!;
             if (node.status === 'locked') return null;
             const reward =
               kind === 'boss'
@@ -316,6 +376,12 @@ export function registerProgression(
               status: 'completed',
               xpGained,
               totalXp: await repository.totalXp(),
+              presentation: await presentReward(
+                repository,
+                `${kind}:${activity.id}`,
+                node.status !== 'completed' && node.status !== 'mastered',
+                kind === 'boss' ? before : undefined,
+              ),
             };
           },
           { isolationLevel: 'read committed' },
