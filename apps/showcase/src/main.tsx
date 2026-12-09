@@ -190,9 +190,12 @@ function Showcase() {
         <section id="demo" className="frame demo" aria-labelledby="demo-titre">
           <h2 id="demo-titre">La démonstration interactive</h2>
           <p>
-            En préparation. Elle permettra d’explorer une carte, de lancer une
-            simulation et d’essayer la progression sur un parcours dédié.
+            Explore une carte, lance une simulation et essaie la progression sur
+            un parcours dédié.
           </p>
+          <a className="button" href="/demo/">
+            Lancer la démonstration <span aria-hidden="true">→</span>
+          </a>
         </section>
       </main>
       <footer className="frame footer">

@@ -55,7 +55,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | VIS-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | VIS-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-001 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-002 | pending | Démonstration publique et progression locale |
+| SHOW-002 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-003 | pending | Étude de cas technique |
 | SHOW-004 | pending | Isolation et publication indépendante |
 | SHOW-005 | pending | FR/EN, SEO et valorisation professionnelle |
@@ -624,3 +624,10 @@ Le Product Owner valide la séparation entre l’Académie privée et `showcase.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié l’artefact statique à 1440, 390 et 320 px, les ancres, le focus, le mouvement réduit, les portraits responsives et l’absence de requête privée. Les couleurs de texte contrôlées sur leurs fonds de référence dépassent 4,5:1.
 - Ouvrir `http://127.0.0.1:4188/` avec `pnpm --filter @simulation-academy/showcase preview` après compilation. Les captures, la provenance et le parcours manuel sont dans la [recette SHOW-001](recette/show-001/README.md).
 - `pnpm test:e2e` a réussi sur une pile isolée avec 9 tests PostgreSQL et 7 parcours Playwright. Le test éditorial reste réservé à sa fixture dédiée. Le Product Owner valide SHOW-001 le 9 décembre 2026.
+
+### SHOW-002 — Recette locale du 9 décembre 2026
+
+- SHOW-001 est accepté et poussé sur `main` dans `3403796`. SHOW-002 ajoute l’entrée statique `/demo/` et son parcours fictif. La carte réutilise la caméra VIS et les portraits. L’atelier réutilise le calcul orbital du SDK et les médailles du design system. Le cours de démonstration et les états de progression restent propres à Showcase. Aucune modification du code de l’Académie.
+- Le Product Owner autorise la balise orbitale originale 1.0.0. Le build contient un seul WASM de 49 octets, chargé à la demande. Le digest, la liste des imports et l’export du binaire ont été vérifiés. La [recette SHOW-002](recette/show-002/README.md) contient la provenance, les captures et la vidéo.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié le parcours complet, les accès directs, le clavier, le tactile à 390 px, le mouvement réduit, les erreurs WASM, la persistance et la réinitialisation. Contrôle du build et des requêtes effectué sur l’aperçu local. Le build final ne contient aucun autre WASM ni appel vers les origines privées ciblées par le contrôle.
+- Ouvrir `http://127.0.0.1:4188/demo/` depuis l’aperçu du build. Le Product Owner valide SHOW-002 le 9 décembre 2026.

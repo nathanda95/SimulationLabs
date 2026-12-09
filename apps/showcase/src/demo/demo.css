@@ -1,0 +1,286 @@
+.demo-main {
+  padding-block: 1.5rem 4rem;
+}
+.demo-heading {
+  margin: 0.75rem 0 1.5rem;
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
+}
+.demo-toolbar,
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+.demo-toolbar {
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sa-border);
+}
+.demo-main button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+.demo-main button:not(.button, .chart-world) {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #546a86;
+  border-radius: 0.35rem;
+  background: #121e30;
+  color: #e6f4ff;
+}
+.demo-main button:focus-visible,
+.demo-main [tabindex]:focus-visible,
+.simulation input:focus-visible {
+  outline: 2px solid var(--sa-primary);
+  outline-offset: 3px;
+}
+.demo-main button[aria-pressed='true']:not(.chart-world) {
+  background: #244b64;
+  border-color: #9ce8ff;
+}
+.demo-main button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.demo-main button.button {
+  border: 0;
+  margin-top: 0;
+}
+.demo-main [role='status'] {
+  color: #b7cde4;
+}
+.chart-tools {
+  margin-bottom: 0.75rem;
+}
+.demo-viewport,
+.demo-system {
+  overflow: auto;
+  border: 1px solid #49607b;
+  border-radius: 0.6rem;
+  background: #0c1628;
+}
+.demo-viewport {
+  max-height: clamp(340px, 48vh, 445px);
+  overscroll-behavior: contain;
+}
+.demo-scene,
+.demo-system {
+  position: relative;
+  min-height: 340px;
+  background: #0d162a url('../../../web/public/visual/galaxy/survey.webp')
+    center / cover;
+}
+.demo-scene {
+  display: grid;
+  min-width: 470px;
+}
+.demo-scene svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.demo-scene path {
+  stroke: #8cb8e4;
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  fill: none;
+}
+.chart-world {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: #0a1422b0;
+  color: #f0f8ff;
+}
+.chart-world[aria-pressed='true'] {
+  border-color: #a4efff;
+  background: #18374cd9;
+}
+.chart-world img {
+  width: clamp(60px, 11vw, 118px);
+  aspect-ratio: 1;
+}
+.world-list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+.world-list button {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  width: 100%;
+}
+.world-list img {
+  width: 3.2rem;
+  aspect-ratio: 1;
+}
+.demo-panel {
+  background: #101927;
+  border: 1px solid #364861;
+  border-radius: 0.55rem;
+  padding: clamp(1rem, 2.8vw, 1.75rem);
+  min-width: 0;
+}
+.demo-panel h2 {
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  letter-spacing: -0.035em;
+}
+.demo-panel p {
+  margin-block: 0.55rem;
+  color: #c1ccdf;
+}
+.destination {
+  margin-top: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.destination .button {
+  margin: 0;
+}
+.demo-system {
+  display: grid;
+  place-items: center;
+  min-height: clamp(340px, 60vh, 580px);
+  overflow: hidden;
+}
+.system-planet {
+  width: min(55%, 410px);
+  aspect-ratio: 1;
+}
+.demo-orbit {
+  position: absolute;
+  width: 85%;
+  max-width: 780px;
+  height: 48%;
+  border: 1px solid #a1bee8;
+  border-radius: 50%;
+  transform: rotate(-15deg);
+}
+.station,
+.back-chart {
+  position: absolute;
+  background: #101d2d;
+  border: 1px solid #7595bc;
+  border-radius: 0.45rem;
+  padding: 0.65rem 0.8rem;
+  text-decoration: none;
+}
+.station {
+  right: max(0.7rem, 14%);
+  top: 14%;
+}
+.station > span {
+  color: #a5f5ff;
+}
+.station small {
+  display: block;
+  color: #c6d9ed;
+}
+.back-chart {
+  bottom: 1rem;
+  left: 1rem;
+}
+.demo-workshop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.lesson-showcase pre {
+  overflow-x: auto;
+  background: #09101b;
+  border: 1px solid #3b5068;
+  padding: 1rem;
+  border-radius: 0.35rem;
+  color: #dceaff;
+}
+.simulation svg {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: 0.75rem;
+  background: radial-gradient(ellipse at center, #202f4c, #09101b);
+  border-radius: 0.45rem;
+}
+.simulation label {
+  display: block;
+  margin-top: 0.75rem;
+}
+.simulation input {
+  display: block;
+  width: 100%;
+  accent-color: #a5f5ff;
+}
+.sa-medal[data-tier='bronze'] {
+  display: inline-block;
+  padding: 0.28rem 0.6rem;
+  background: #2a1e19;
+  color: #ffd2ad;
+  border: 1px solid #cd8b55;
+  border-radius: 0.35rem;
+}
+.museum article {
+  margin-bottom: 1.5rem;
+}
+.museum h2 {
+  margin-top: 0.65rem;
+}
+.flight {
+  width: min(90vw, 620px);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #81a9d8;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  color: #f1f5f9;
+  background: #101a2d url('../../../web/public/visual/galaxy/survey.webp')
+    center / cover;
+}
+.flight::backdrop {
+  background: #080b14d9;
+}
+.flight img {
+  display: block;
+  width: min(60%, 250px);
+  margin: auto;
+  aspect-ratio: 1;
+  animation: approach 1.35s ease-out both;
+}
+.flight div {
+  padding: 0.75rem;
+  background: #0b1525;
+  border-radius: 0.45rem;
+  text-align: center;
+}
+.flight h2 {
+  margin-bottom: 0.55rem;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+}
+@keyframes approach {
+  from {
+    transform: translateX(-8%) scale(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .demo-workshop {
+    grid-template-columns: 1fr;
+  }
+}
