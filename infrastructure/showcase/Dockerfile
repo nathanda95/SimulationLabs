@@ -12,10 +12,11 @@ COPY packages/ui/package.json packages/ui/tsconfig.json packages/ui/
 COPY packages/ui/src/ packages/ui/src/
 COPY packages/simulation-sdk/package.json packages/simulation-sdk/tsconfig.json packages/simulation-sdk/
 COPY packages/simulation-sdk/src/ packages/simulation-sdk/src/
-COPY apps/web/src/campaign/use-chart-camera.ts apps/web/src/campaign/use-reduced-motion.ts apps/web/src/campaign/galaxy-model.ts apps/web/src/campaign/model.ts apps/web/src/campaign/
+COPY apps/web/src/campaign/use-chart-camera.ts apps/web/src/campaign/use-reduced-motion.ts apps/web/src/campaign/galaxy-model.ts apps/web/src/campaign/model.ts apps/web/src/campaign/voyage.tsx apps/web/src/campaign/voyage.css apps/web/src/campaign/system-model.ts apps/web/src/campaign/station-art.ts apps/web/src/campaign/station-instrument.tsx apps/web/src/campaign/boss-presentation.tsx apps/web/src/campaign/boss-presentation.css apps/web/src/campaign/quest-art.tsx apps/web/src/campaign/quest-art.css apps/web/src/campaign/quest-model.ts apps/web/src/campaign/
+COPY apps/web/src/audio/ apps/web/src/audio/
 COPY apps/web/src/settings/local-preferences.ts apps/web/src/settings/
 COPY apps/web/public/visual/galaxy/survey.webp apps/web/public/visual/galaxy/
-COPY apps/web/public/visual/planets/world-07-mobile.webp apps/web/public/visual/planets/world-07-portrait.webp apps/web/public/visual/planets/world-12-mobile.webp apps/web/public/visual/planets/
+COPY apps/web/public/visual/planets/world-??-mobile.webp apps/web/public/visual/planets/world-07-portrait.webp apps/web/public/visual/planets/
 COPY infrastructure/showcase/check-dist.mjs infrastructure/showcase/public-assets.json infrastructure/showcase/
 RUN pnpm --filter '@simulation-academy/showcase...' install --frozen-lockfile \
     && pnpm --filter '@simulation-academy/simulation-sdk' build \

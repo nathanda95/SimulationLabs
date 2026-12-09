@@ -1,16 +1,26 @@
 {
   "illustrations": {
     "galaxy": "99a5cf935820ca1e358a82bf0588af3f512143e7c7c6ab6a8648a6528b030698",
-    "system": "e2306b36ecd01cd606e92b17fad0eee6241adf62d6aedb5c1031dfc3adccb908",
     "survey": "2952ea1d99d2282e1f777ca41d7cda8fa0c1b05a92814693b91cb2c1dd342654",
+    "system": "e2306b36ecd01cd606e92b17fad0eee6241adf62d6aedb5c1031dfc3adccb908",
+    "world-01-mobile": "502a7415d87e666bd4fc8b278258fe9bd5ee5a0326b4125e6e430c1533dd5997",
+    "world-02-mobile": "4c62fbcd131b6b7fccaad4f5eaa152179eb15953d344538f6a6f3cb543b3940b",
+    "world-03-mobile": "dca034b0c3e840cd6771d261dec3b6904c323024e9205ced8240eb1e4cda6223",
+    "world-04-mobile": "15388e2e440fe7bb60b51621cedcdeaf452dadd6c183b4a4bfd139ee32e1032a",
+    "world-05-mobile": "eb399f84d62c0195c44e8630a628b1107eb80c95b97c502b271897d6c4442dfd",
+    "world-06-mobile": "2f1650a4ef82400691d585e3d5eb27a4f8da043a760ced280e869d689db2fdb8",
     "world-07-mobile": "7b6f1889dc0e2db7bf320fc6a95d94952cffd03186c57e48f8fbc4630b3f67a5",
     "world-07-portrait": "38afa261abcbca40918f6ff5beaa559fe0d35ebddb05818b6778b6a1fa205f90",
+    "world-08-mobile": "5f737a7eb5bd89b6f2755aea1f95925c35501c652c2b58bd17a6de16903e59c3",
+    "world-09-mobile": "2711d272fca5e14a8e2857d3947a1851d8e1e8dc169fcce1cbd9cee9af015fcc",
+    "world-10-mobile": "6d859632e4c05dcc8491393c9f24eed94459517035e48a04ec6b85a3d6a5b466",
+    "world-11-mobile": "c490d161c9a7141addd4c8d2da2c9df96ce295ebb750fec48c815cd787dad897",
     "world-12-mobile": "b219b8c466ebf9cd9fe3c882812ac726bffc521b3a068b3a550d9f40b39e1c9e"
   },
   "simulations": {
-    "orbital-beacon-1.0.0": {
-      "sha256": "035814c84b52f40523f94bd1cc9dfbec41cf71606fa19f7ff621ce660184843a",
-      "source": "apps/showcase/src/demo/orbital-beacon-1.0.0.wat"
+    "wave-field-1.0.0": {
+      "sha256": "50aaf20f19890a418fd83f063a6a3ea6aa2bd49216c10e3e92dcf8707f4c4dac",
+      "source": "apps/showcase/src/demo/wave-field-1.0.0.wat"
     }
   },
   "shareImage": "e80f7be9cf25fb24361593cec3f4330fd3aa201239fff3127fbc45150baea32f"

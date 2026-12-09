@@ -18,15 +18,12 @@ import {
 import { useChartCamera } from './use-chart-camera';
 import { useReducedMotion } from './use-reduced-motion';
 import { Planet } from './planet';
+import { Voyage } from './voyage';
+import type { Trip } from './voyage';
 import { playCampaignSound } from '../audio/campaign-audio';
 import './galaxy.css';
 
 type WorldNode = MapNode & { summary: string };
-type Trip = {
-  target: ChartPoint;
-  first: boolean;
-  transit?: { path: string; origin: ChartPoint };
-};
 const cinemaKey = 'simulation-academy:galaxy:cinema';
 const worldLink = (id: string) => `/campaign/${id}`;
 
@@ -37,110 +34,6 @@ function WorldLabel({ node }: { node: MapNode }) {
       <span>{node.title}</span>
       <small>{statusLabels[node.status]}</small>
     </>
-  );
-}
-
-function Voyage({ trip, onCancel }: { trip: Trip; onCancel: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const cancel = useRef(onCancel);
-  useEffect(() => {
-    cancel.current = onCancel;
-  }, [onCancel]);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    const length = trip.first ? 4500 : 2400;
-    const timer = window.setTimeout(
-      () => location.assign(worldLink(trip.target.id)),
-      length,
-    );
-    const stop = () => {
-      window.clearTimeout(timer);
-      cancel.current();
-    };
-    const onVisibility = () => {
-      if (document.hidden) stop();
-    };
-    window.addEventListener('pagehide', stop);
-    window.addEventListener('popstate', stop);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('pagehide', stop);
-      window.removeEventListener('popstate', stop);
-      document.removeEventListener('visibilitychange', onVisibility);
-      element?.close();
-    };
-  }, [trip]);
-
-  const origin = trip.transit?.origin;
-  const courseView = origin
-    ? [
-        Math.min(origin.x, trip.target.x) - 78,
-        Math.min(origin.y, trip.target.y) - 64,
-        Math.abs(origin.x - trip.target.x) + 156,
-        Math.abs(origin.y - trip.target.y) + 128,
-      ].join(' ')
-    : undefined;
-
-  return (
-    <dialog
-      className="galaxy-voyage"
-      ref={dialog}
-      aria-labelledby="voyage-title"
-      data-first={trip.first}
-      onCancel={(event) => {
-        event.preventDefault();
-        onCancel();
-      }}
-    >
-      <div className="galaxy-flight-scene" aria-hidden="true">
-        {trip.transit && (
-          <svg
-            className="galaxy-flight-course"
-            viewBox={courseView}
-            aria-hidden="true"
-          >
-            <path d={trip.transit.path} />
-            <g>
-              <path
-                className="galaxy-flight-sonde"
-                d="M 0 -12 7 -2 6 8 0 5 -6 8 -7 -2 Z M -15 1 -7 0 M 7 0 15 1"
-              />
-              <animateMotion
-                path={trip.transit.path}
-                dur={trip.first ? '3.2s' : '1.65s'}
-                rotate="auto"
-                fill="freeze"
-              />
-            </g>
-          </svg>
-        )}
-        {origin && (
-          <div className="galaxy-flight-departure">
-            <Planet worldId={origin.id} status={origin.status} />
-          </div>
-        )}
-        <div className="galaxy-flight-arrival">
-          <Planet worldId={trip.target.id} status={trip.target.status} detail />
-        </div>
-        <div className="galaxy-flight-path" />
-        {!trip.transit && <span className="galaxy-probe">◇</span>}
-      </div>
-      <div className="galaxy-flight-content">
-        <span className="sa-eyebrow">
-          {trip.first ? 'Première découverte' : 'Voyage interplanétaire'}
-        </span>
-        <h2 id="voyage-title">{trip.target.title}</h2>
-        {trip.transit && <p>Départ depuis {trip.transit.origin.title}</p>}
-        <div className="galaxy-actions">
-          <a className="galaxy-primary" href={worldLink(trip.target.id)}>
-            Passer la transition
-          </a>
-          <Button onClick={onCancel}>Annuler le voyage</Button>
-        </div>
-      </div>
-    </dialog>
   );
 }
 
@@ -549,7 +442,17 @@ export function Galaxy({
           </label>
         </div>
       )}
-      {trip && <Voyage trip={trip} onCancel={cancel} />}
+      {trip && (
+        <Voyage
+          trip={trip}
+          onCancel={cancel}
+          destination={worldLink(trip.target.id)}
+          background="/visual/galaxy/survey.webp"
+          planet={(node, detail) => (
+            <Planet worldId={node.id} status={node.status} detail={detail} />
+          )}
+        />
+      )}
     </section>
   );
 }

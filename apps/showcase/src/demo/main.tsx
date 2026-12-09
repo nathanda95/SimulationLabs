@@ -1,7 +1,15 @@
-import { LanguageSwitch, local, pageUrl } from '../language';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Medal } from '@simulation-academy/ui';
+import {
+  chartWorlds,
+  chartWidth,
+  chartHeight,
+  isAccessible,
+} from '../../../web/src/campaign/galaxy-model';
+import type { ChartPoint } from '../../../web/src/campaign/galaxy-model';
+import { Voyage } from '../../../web/src/campaign/voyage';
+import type { Trip } from '../../../web/src/campaign/voyage';
 import { useChartCamera } from '../../../web/src/campaign/use-chart-camera';
 import { useReducedMotion } from '../../../web/src/campaign/use-reduced-motion';
 import {
@@ -11,43 +19,34 @@ import {
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/space-grotesk/wght.css';
 import '@simulation-academy/ui/tokens.css';
-import aurora from '../../../web/public/visual/planets/world-07-mobile.webp';
-import cirrus from '../../../web/public/visual/planets/world-12-mobile.webp';
+import '@simulation-academy/ui/styles.css';
+import sky from '../../../web/public/visual/galaxy/survey.webp';
+import { LanguageSwitch, local, pageUrl } from '../language';
+import {
+  worlds,
+  worldArt,
+  primaryWorld,
+  demoStatus,
+  unlockWorld,
+} from './campaign-data';
+import { Orbit } from './orbit';
+import { Museum } from './museum';
 import '../showcase.css';
 import './demo.css';
 
 const Workshop = lazy(() => import('./workshop'));
-const progressKey = 'simulationlabs:showcase:beacon:v1';
-const worlds = [
-  {
-    id: 'aube',
-    title: local('Aube', 'Dawn'),
-    art: aurora,
-    x: 27,
-    y: 58,
-    description: local(
-      'Un monde côtier doté d’une station de mesure orbitale.',
-      'A coastal world with an orbital monitoring station.',
-    ),
-  },
-  {
-    id: 'cirrus',
-    title: 'Cirrus',
-    art: cirrus,
-    x: 73,
-    y: 39,
-    description: local(
-      'Un monde de nuages parcouru par une balise de navigation.',
-      'A world of clouds with an orbital navigation beacon.',
-    ),
-  },
-] as const;
-type World = (typeof worlds)[number];
-const routes = ['galaxie', 'aube', 'cirrus', 'atelier', 'musee'] as const;
-type Route = (typeof routes)[number];
+const progressKey = 'simulationlabs:showcase:wave:v1';
+const legacyKey = 'simulationlabs:showcase:beacon:v1';
 
-function currentRoute(): Route {
-  return routes.find((route) => location.hash === '#' + route) ?? 'galaxie';
+function currentRoute() {
+  const value = location.hash.slice(1);
+  if (value === 'aube') return primaryWorld;
+  if (value === 'cirrus') return 'world-03';
+  return /^(?:world-(?:0[1-9]|1[0-2])|atelier(?:-interferences)?|musee)$/.test(
+    value,
+  )
+    ? value
+    : 'galaxie';
 }
 
 function Demo() {
@@ -55,59 +54,98 @@ function Demo() {
   const [complete, setComplete] = useState(
     () => readPreference(progressKey) === 'complete',
   );
-  const [revision, resetRevision] = useState(0);
-  const [destination, setDestination] = useState<World>(worlds[0]);
-  const [travel, setTravel] = useState<World>();
-  const [message, setMessage] = useState('');
+  const [selectedId, select] = useState(primaryWorld);
+  const [travel, setTravel] = useState<Trip>();
   const [list, setList] = useState(
     () => matchMedia('(max-width: 700px)').matches,
   );
-  const heading = useRef<HTMLHeadingElement>(null);
-  const flight = useRef<HTMLDialogElement>(null);
+  const [notice, setNotice] = useState('');
+  const head = useRef<HTMLHeadingElement>(null);
+  const award = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
   const camera = useChartCamera(reduced);
-  const world = worlds.find(({ id }) => id === route);
+  const chart = useMemo(() => chartWorlds(worlds(complete)), [complete]);
+  const selected = chart.points.find((point) => point.id === selectedId)!;
+  const world = chart.points.find((point) => point.id === route);
+  const workshop = route.startsWith('atelier');
+  const title = world
+    ? local(`Système ${world.title}`, `${world.title} system`)
+    : workshop
+      ? local('Atelier du champ d’ondes', 'Wave field workshop')
+      : route === 'musee'
+        ? local('Musée de démonstration', 'Demo museum')
+        : local('Carte galactique', 'Galaxy map');
 
   useEffect(() => {
-    function applyRoute() {
+    function apply() {
       setRoute(currentRoute());
       setTravel(undefined);
-      requestAnimationFrame(() => heading.current?.focus());
+      requestAnimationFrame(() => head.current?.focus());
     }
-    window.addEventListener('hashchange', applyRoute);
-    return () => window.removeEventListener('hashchange', applyRoute);
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
   }, []);
 
-  useEffect(() => {
-    if (!travel) return;
+  function startTrip(target: ChartPoint) {
+    if (!isAccessible(target.status)) return;
     if (reduced) {
-      location.hash = travel.id;
+      location.hash = target.id;
       return;
     }
-    if (!flight.current?.open) flight.current?.showModal();
-    const timer = window.setTimeout(() => {
-      location.hash = travel.id;
-    }, 1350);
-    return () => window.clearTimeout(timer);
-  }, [reduced, travel]);
+    const transit = chart.routes.find((edge) => edge.end.id === target.id);
+    setTravel({
+      target,
+      first: false,
+      transit: transit && { path: transit.path, origin: transit.start },
+    });
+  }
 
   function reset() {
     savePreference(progressKey, '');
+    savePreference(legacyKey, '');
     setComplete(false);
+    select(primaryWorld);
     setTravel(undefined);
-    setDestination(worlds[0]);
     setList(matchMedia('(max-width: 700px)').matches);
     camera.reset();
-    resetRevision((value) => value + 1);
-    setMessage(
-      local(
-        'Progression de démonstration réinitialisée.',
-        'Demo progress reset.',
-      ),
-    );
+    setNotice(local('Progression réinitialisée.', 'Progress reset.'));
     location.hash = 'galaxie';
-    requestAnimationFrame(() => heading.current?.focus());
+    requestAnimationFrame(() => head.current?.focus());
   }
+
+  function validate() {
+    if (complete) return;
+    savePreference(progressKey, 'complete');
+    setComplete(true);
+    setNotice('');
+    award.current?.showModal();
+  }
+
+  const worldButton = (point: ChartPoint, mapped = false) => (
+    <button
+      className={mapped ? 'chart-world' : undefined}
+      key={point.id}
+      aria-pressed={point.id === selectedId}
+      data-state={point.status}
+      onClick={() => {
+        if (!mapped || !camera.suppressClick.current) select(point.id);
+      }}
+      style={
+        mapped
+          ? {
+              left: `${(point.x / chartWidth) * 100}%`,
+              top: `${(point.y / chartHeight) * 100}%`,
+            }
+          : undefined
+      }
+    >
+      <img src={worldArt(point.id)} alt="" />
+      <span>
+        {point.title}
+        <small>{demoStatus[point.status]}</small>
+      </span>
+    </button>
+  );
 
   return (
     <>
@@ -116,7 +154,7 @@ function Demo() {
         href="#demo-content"
         onClick={(event) => {
           event.preventDefault();
-          heading.current?.focus();
+          head.current?.focus();
         }}
       >
         {local('Aller au contenu', 'Skip to content')}
@@ -133,6 +171,9 @@ function Demo() {
           >
             {local('Galaxie', 'Galaxy')}
           </a>
+          <a href="#atelier" aria-current={workshop ? 'page' : undefined}>
+            {local('Simulation', 'Simulation')}
+          </a>
           <a
             href="#musee"
             aria-current={route === 'musee' ? 'page' : undefined}
@@ -142,10 +183,10 @@ function Demo() {
           <LanguageSwitch page="demo" />
         </nav>
       </header>
-      <main className="frame demo-main" id="demo-content">
+      <main className="frame demo-main rich-demo" id="demo-content">
         <div className="demo-toolbar">
           <p className="eyebrow">
-            <span />{' '}
+            <span />
             {local(
               'Démonstration · progression fictive',
               'Demo · fictional progress',
@@ -155,18 +196,19 @@ function Demo() {
             {local('Réinitialiser la démo', 'Reset the demo')}
           </button>
         </div>
-        <p role="status">{message}</p>
-        <h1 className="demo-heading" tabIndex={-1} ref={heading}>
-          {world
-            ? local(`Système ${world.title}`, `${world.title} system`)
-            : route === 'atelier'
-              ? local('Atelier de la balise', 'Beacon workshop')
-              : route === 'musee'
-                ? local('Musée de démonstration', 'Demo museum')
-                : local('Carte galactique', 'Galaxy map')}
+        <p role="status">{notice}</p>
+        <h1 className="demo-heading" tabIndex={-1} ref={head}>
+          {title}
         </h1>
         {route === 'galaxie' && (
           <>
+            <a className="button quick-demo" href="#atelier">
+              {local(
+                'Tester directement la simulation',
+                'Try the simulation directly',
+              )}{' '}
+              <span aria-hidden="true">→</span>
+            </a>
             <div className="demo-actions chart-tools">
               <button onClick={() => setList(false)} aria-pressed={!list}>
                 {local('Carte', 'Map')}
@@ -197,17 +239,12 @@ function Demo() {
               )}
             </div>
             {list ? (
-              <ul className="world-list" aria-label="Destinations">
-                {worlds.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      aria-pressed={destination === item}
-                      onClick={() => setDestination(item)}
-                    >
-                      <img src={item.art} alt="" />
-                      {item.title}
-                    </button>
-                  </li>
+              <ul
+                className="world-list"
+                aria-label={local('Destinations', 'Destinations')}
+              >
+                {chart.points.map((point) => (
+                  <li key={point.id}>{worldButton(point)}</li>
                 ))}
               </ul>
             ) : (
@@ -234,30 +271,25 @@ function Demo() {
                   ref={camera.scene}
                   style={{
                     width: `${camera.zoom * 100}%`,
-                    height: `calc(${camera.zoom} * clamp(340px, 48vh, 445px))`,
+                    height: `calc(${camera.zoom} * clamp(380px, 57vh, 515px))`,
                   }}
                 >
                   <svg
-                    viewBox="0 0 1000 600"
+                    className="rich-routes"
+                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                     preserveAspectRatio="none"
                     aria-hidden="true"
                   >
-                    <path d="M270 348 Q510 155 730 234" />
+                    {chart.routes.map((edge) => (
+                      <path
+                        key={edge.start.id + edge.end.id}
+                        d={edge.path}
+                        data-state={edge.status}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    ))}
                   </svg>
-                  {worlds.map((item) => (
-                    <button
-                      key={item.id}
-                      className="chart-world"
-                      aria-pressed={destination === item}
-                      style={{ left: `${item.x}%`, top: `${item.y}%` }}
-                      onClick={() => {
-                        if (!camera.suppressClick.current) setDestination(item);
-                      }}
-                    >
-                      <img src={item.art} alt="" />
-                      {item.title}
-                    </button>
-                  ))}
+                  {chart.points.map((point) => worldButton(point, true))}
                 </div>
               </div>
             )}
@@ -269,47 +301,43 @@ function Demo() {
               )}
             >
               <div>
-                <h2>{destination.title}</h2>
-                <p>{destination.description}</p>
+                <h2>{selected.title}</h2>
+                <p>
+                  {selected.id === primaryWorld
+                    ? local(
+                        'Système de démonstration complet',
+                        'Complete demo system',
+                      )
+                    : demoStatus[selected.status]}
+                </p>
               </div>
               <button
                 className="button"
-                onClick={() => {
-                  setMessage('');
-                  if (reduced) location.hash = destination.id;
-                  else setTravel(destination);
-                }}
+                disabled={!isAccessible(selected.status)}
+                onClick={() => startTrip(selected)}
               >
-                {local('Voyager vers', 'Travel to')} {destination.title}
+                {local('Voyager vers', 'Travel to')} {selected.title}
               </button>
             </section>
           </>
         )}
-        {world && (
-          <section
-            className="demo-system"
-            aria-label={local(
-              `Orbite de ${world.title}`,
-              `${world.title} orbit`,
-            )}
-          >
-            <div className="demo-orbit" aria-hidden="true" />
-            <img src={world.art} className="system-planet" alt="" />
-            <a className="station" href="#atelier">
-              <span aria-hidden="true">◇</span>{' '}
-              {local('Station de la balise', 'Beacon station')}{' '}
-              <small>
-                {complete
-                  ? local('Activité validée', 'Activity validated')
-                  : local('Atelier disponible', 'Workshop available')}
-              </small>
-            </a>
-            <a className="back-chart" href="#galaxie">
-              {local('← Carte galactique', '← Galaxy map')}
-            </a>
-          </section>
-        )}
-        {route === 'atelier' && (
+        {world &&
+          (isAccessible(world.status) ? (
+            <Orbit key={world.id} world={world} complete={complete} />
+          ) : (
+            <section className="demo-panel">
+              <p>
+                {local(
+                  'Cette destination est verrouillée.',
+                  'This destination is locked.',
+                )}
+              </p>
+              <a href="#galaxie">
+                {local('Retour à la galaxie', 'Back to the galaxy')}
+              </a>
+            </section>
+          ))}
+        {workshop && (
           <Suspense
             fallback={
               <p role="status">
@@ -318,75 +346,62 @@ function Demo() {
             }
           >
             <Workshop
-              key={revision}
+              key={route}
               complete={complete}
-              onComplete={() => {
-                savePreference(progressKey, 'complete');
-                setComplete(true);
-                setMessage(
-                  local(
-                    'Médaille Bronze fictive obtenue.',
-                    'Demo Bronze medal earned.',
-                  ),
-                );
-              }}
+              onComplete={validate}
+              interference={route === 'atelier-interferences'}
             />
           </Suspense>
         )}
-        {route === 'musee' && (
-          <section className="demo-panel museum">
-            {complete ? (
-              <article>
-                <Medal tier="bronze" />
-                <h2>{local('Balise orbitale', 'Orbital beacon')}</h2>
-                <p>
-                  {local(
-                    'Observation enregistrée dans cette démo.',
-                    'Observation recorded in this demo.',
-                  )}
-                </p>
-                <a href="#atelier">
-                  {local('Revoir l’expérience', 'Revisit the experiment')}
-                </a>
-              </article>
-            ) : (
-              <p>
-                {local(
-                  'Aucune pièce pour le moment. Valide la balise orbitale pour l’ajouter ici.',
-                  'The museum is empty. Validate the orbital beacon activity to add it here.',
-                )}
-              </p>
-            )}
-            <a href="#galaxie">
-              {local('← Retour à la galaxie', '← Back to the galaxy')}
-            </a>
-          </section>
-        )}
+        {route === 'musee' && <Museum complete={complete} />}
         {travel && (
-          <dialog
-            className="flight"
-            ref={flight}
-            aria-labelledby="flight-title"
+          <Voyage
+            trip={travel}
+            destination={'#' + travel.target.id}
             onCancel={() => setTravel(undefined)}
-          >
-            <img src={travel.art} alt="" />
-            <div>
-              <h2 id="flight-title">
-                {local('En route vers', 'Travelling to')} {travel.title}
-              </h2>
-              <button
-                autoFocus
-                onClick={() => {
-                  location.hash = travel.id;
-                }}
-              >
-                {local('Passer le voyage', 'Skip travel')}
-              </button>
-              <button onClick={() => setTravel(undefined)}>
-                {local('Annuler', 'Cancel')}
-              </button>
-            </div>
-          </dialog>
+            background={sky}
+            planet={(node) => (
+              <img
+                src={worldArt(node.id)}
+                className="demo-flight-planet"
+                alt=""
+              />
+            )}
+            labels={{
+              discovery: local('Première découverte', 'First discovery'),
+              travel: local('Voyage interplanétaire', 'Interplanetary travel'),
+              departure: local('Départ depuis', 'Departing from'),
+              skip: local('Passer la transition', 'Skip travel'),
+              cancel: local('Annuler le voyage', 'Cancel travel'),
+            }}
+          />
+        )}
+        <dialog
+          className="sa-reward demo-award"
+          ref={award}
+          aria-labelledby="award-title"
+        >
+          <Medal tier="bronze" />
+          <h2 id="award-title">
+            {local('Expérience validée', 'Experiment validated')}
+          </h2>
+          <p>+100 XP · {local('Écho débloqué', 'Echo unlocked')}</p>
+          <form method="dialog">
+            <button>{local('Continuer', 'Continue')}</button>
+          </form>
+        </dialog>
+        {complete && (
+          <p className="demo-progress">
+            {local('Progression fictive', 'Fictional progress')} · 100 XP
+          </p>
+        )}
+        {complete && route === 'galaxie' && (
+          <a href={'#' + unlockWorld}>
+            {local(
+              'Voir Écho, destination débloquée',
+              'See Echo, the unlocked destination',
+            )}
+          </a>
         )}
       </main>
     </>

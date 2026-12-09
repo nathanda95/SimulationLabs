@@ -10,32 +10,34 @@ import { Simulation } from './simulation';
 
 const lesson = [
   local(
-    'Observe une **balise fictive** sur une orbite de démonstration. La fréquence $f$ désigne le nombre de tours par seconde.',
-    'Observe a **fictional beacon** on a demonstration orbit. Frequency $f$ is the number of cycles per second.',
+    'Observe deux **sources synchronisées** sur une grille fictive. Là où leurs crêtes se rencontrent, les signaux peuvent se renforcer.',
+    'Observe two **synchronised sources** on a fictional grid. Where their crests meet, the signals can reinforce each other.',
   ),
   local(
-    'Après un intervalle $\\Delta t$, la phase augmente de $f \\times \\Delta t$. L’extrait montre comment nommer et typer ces deux paramètres en C++.',
-    'After an interval $\\Delta t$, phase increases by $f \\times \\Delta t$. This snippet shows how to name and type two settings in C++.',
+    'L’amortissement $d$ est un coefficient compris entre 0 et 1. À chaque pas, la mise à jour applique un facteur $d$ pour atténuer les ondes.',
+    'Damping $d$ is a coefficient between 0 and 1. Each update applies a factor of $d$ to attenuate the waves.',
   ),
   local(
-    '```cpp\nstruct ReglagesBalise {\n  double rayon;\n  double frequence;\n};\n```',
-    '```cpp\nstruct BeaconSettings {\n  double radius;\n  double frequency;\n};\n```',
+    '```cpp\nstruct ReglagesOnde {\n  int sources;\n  float amortissement;\n};\n```',
+    '```cpp\nstruct WaveSettings {\n  int sources;\n  float damping;\n};\n```',
   ),
 ].join('\n\n');
 
 export default function Workshop({
   complete,
   onComplete,
+  interference,
 }: {
   complete: boolean;
   onComplete: () => void;
+  interference: boolean;
 }) {
   const [observed, setObserved] = useState(false);
   return (
     <>
       <div className="demo-workshop">
         <article className="demo-panel lesson-showcase">
-          <h2>{local('Observer une orbite', 'Observe an orbit')}</h2>
+          <h2>{local('Observer les interférences', 'Observe interference')}</h2>
           <Markdown
             skipHtml
             remarkPlugins={[remarkGfm, remarkMath]}
@@ -44,7 +46,10 @@ export default function Workshop({
             {lesson}
           </Markdown>
         </article>
-        <Simulation onObserved={() => setObserved(true)} />
+        <Simulation
+          interference={interference}
+          onObserved={() => setObserved(true)}
+        />
       </div>
       <section
         className="demo-panel destination"

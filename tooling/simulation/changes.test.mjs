@@ -169,7 +169,7 @@ it.each([
   ['apps/web/src/campaign/campaign.tsx', true, false],
   ['apps/web/src/campaign/use-chart-camera.ts', true, true],
   ['apps/web/public/visual/planets/world-07-mobile.webp', true, true],
-  ['apps/web/public/visual/planets/world-08-mobile.webp', true, false],
+  ['apps/web/public/visual/planets/world-08-mobile.webp', true, true],
   ['packages/ui/src/tokens.css', true, true],
   ['packages/simulation-sdk/src/index.ts', true, true],
   ['docs/STATUS.md', false, false],

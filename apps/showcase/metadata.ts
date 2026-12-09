@@ -17,7 +17,7 @@ const content = {
     ],
     demo: [
       'Démonstration interactive',
-      'Explorez une galaxie fictive, testez la balise orbitale WebAssembly et gagnez une médaille de démonstration.',
+      'Explorez une galaxie fictive, observez les interférences dans un champ d’ondes WebAssembly et gagnez une médaille de démonstration.',
     ],
   },
   en: {
@@ -31,7 +31,7 @@ const content = {
     ],
     demo: [
       'Interactive demo',
-      'Explore a fictional galaxy, run the WebAssembly orbital beacon and earn a demo medal.',
+      'Explore a fictional galaxy, run the WebAssembly wave field and earn a demo medal.',
     ],
   },
 } satisfies Record<Language, Record<Page, [string, string]>>;

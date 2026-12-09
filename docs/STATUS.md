@@ -60,7 +60,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SHOW-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-005 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-006 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-007 | pending | Démonstration immersive enrichie |
+| SHOW-007 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-008 | pending | Étude de cas approfondie |
 
 ## Journal
@@ -664,3 +664,11 @@ Le hero affiche les liens démo et source. La navigation comprend la démo, la s
 `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (86 tests), `pnpm build`, build Docker, smoke HTTP et `git diff --check` réussis. Chromium a couvert FR et EN à 1440, 390 et 320 px, liens, clavier, focus, mouvement réduit et absence d’appel privé. La [recette SHOW-006](recette/show-006/README.md) contient les captures et la procédure. L’aperçu final est à `http://127.0.0.1:4188/`. SHOW-007 et SHOW-008 restent en attente.
 
 Après retour sur la section Auteur, la carte FR/EN et ses six contributions ont été recettées à 1440, 390 et 320 px. Les captures Auteur ont été renouvelées. Le lint Showcase, le typecheck et le build ciblés repassent.
+
+### SHOW-007 — Recette de la démo immersive
+
+SHOW-006 est accepté et poussé sur `main` dans `8dedfa6`. Le workflow Showcase a publié l’image du ticket. SHOW-007 reste local.
+
+Showcase affiche les douze portraits et partage la cinématique de voyage avec l’Académie. La démo FR/EN propose un système complet, un accès direct à une simulation indépendante de champ d’ondes, une récompense fictive et un musée comparant deux configurations. Les autres activités servent à montrer les états et les prérequis. Le module et ses ressources sont contrôlés par le manifeste d’image.
+
+Formatage, lint, contrôle des types, build, 86 tests Vitest, 9 tests PostgreSQL et 7 parcours Playwright réussis. Le smoke HTTP, le build Docker et la recette Chromium Showcase ont vérifié l’accès direct, les routes verrouillées, la simulation, la progression locale et les erreurs. Le test éditorial Playwright conserve sa fixture dédiée. Voir la [recette SHOW-007](recette/show-007/README.md) pour les captures, la vidéo, le digest et les mesures. Aperçu local sur `http://127.0.0.1:4188/demo/`.

@@ -1,113 +1,176 @@
-import { local } from '../language';
 import { useEffect, useRef, useState } from 'react';
-import { orbitCoordinates } from '@simulation-academy/simulation-sdk';
-import beacon from './orbital-beacon-1.0.0.wasm?no-inline&url';
+import { local } from '../language';
+import waveModule from './wave-field-1.0.0.wasm?no-inline&url';
 
-type Advance = (phase: number, seconds: number, frequency: number) => number;
+type Advance = (
+  north: number,
+  south: number,
+  east: number,
+  west: number,
+  previous: number,
+  damping: number,
+) => number;
+const width = 144;
+const height = 88;
+const createGrid = () => new Float32Array(width * height);
 
-export function Simulation({ onObserved }: { onObserved: () => void }) {
+function impulse(field: Float32Array, x: number, y: number, power: number) {
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const index = (y + dy) * width + x + dx;
+      field[index] = field[index]! + power * Math.exp(-(dx * dx + dy * dy) / 5);
+    }
+}
+
+export function Simulation({
+  onObserved,
+  interference,
+}: {
+  onObserved: () => void;
+  interference: boolean;
+}) {
   const [engine, setEngine] = useState<Advance>();
-  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [running, setRunning] = useState(false);
-  const [phase, setPhase] = useState(0);
-  const [radius, setRadius] = useState(58);
-  const [frequency, setFrequency] = useState(0.35);
-  const loading = useRef<AbortController | null>(null);
-  useEffect(() => () => loading.current?.abort(), []);
+  const [sources, setSources] = useState(interference ? 2 : 1);
+  const [damping, setDamping] = useState(interference ? 0.985 : 0.96);
+  const [power, setPower] = useState(1.6);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const controller = useRef<AbortController>(undefined);
+  const field = useRef({
+    current: createGrid(),
+    previous: createGrid(),
+    frame: 0,
+  });
+  const image = useRef<ImageData>(undefined);
+
+  function render() {
+    const context = canvas.current?.getContext('2d');
+    if (!context) return;
+    const pixels = (image.current ??= context.createImageData(width, height));
+    const { current } = field.current;
+    for (let i = 0; i < current.length; i++) {
+      const value = current[i]!;
+      const glow = Math.min(1, Math.abs(value) * 1.65);
+      const grid =
+        (i % width) % 12 === 0 || Math.floor(i / width) % 12 === 0 ? 8 : 0;
+      const offset = i * 4;
+      pixels.data[offset] = 8 + grid + glow * (value < 0 ? 152 : 42);
+      pixels.data[offset + 1] = 17 + grid + glow * (value < 0 ? 70 : 215);
+      pixels.data[offset + 2] = 32 + grid + glow * 220;
+      pixels.data[offset + 3] = 255;
+    }
+    context.putImageData(pixels, 0, 0);
+  }
+
+  function tick(
+    advance: Advance,
+    activeSources: number,
+    decay: number,
+    strength: number,
+  ) {
+    const grid = field.current;
+    if (grid.frame % 28 === 0) {
+      impulse(grid.current, activeSources === 2 ? 49 : 72, 44, strength);
+      if (activeSources === 2) impulse(grid.current, 95, 44, strength);
+    }
+    grid.frame++;
+    const { current, previous } = grid;
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const i = y * width + x;
+        previous[i] = advance(
+          current[i - width]!,
+          current[i + width]!,
+          current[i + 1]!,
+          current[i - 1]!,
+          previous[i]!,
+          decay,
+        );
+      }
+    }
+    grid.previous = current;
+    grid.current = previous;
+    render();
+  }
+
+  useEffect(() => {
+    render();
+    return () => controller.current?.abort();
+  }, []);
 
   useEffect(() => {
     if (!running || !engine) return;
-    let previous: number | undefined;
-    let frame = 0;
-    function tick(now: number) {
-      const elapsed =
-        previous === undefined ? 0 : Math.min((now - previous) / 1000, 0.1);
-      previous = now;
-      if (!document.hidden)
-        setPhase((value) => engine!(value, elapsed, frequency) % 1);
-      frame = requestAnimationFrame(tick);
-    }
-    function visibility() {
+    const timer = window.setInterval(
+      () => tick(engine, sources, damping, power),
+      1000 / 30,
+    );
+    const stopWhenHidden = () => {
       if (document.hidden) setRunning(false);
-    }
-    frame = requestAnimationFrame(tick);
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener('visibilitychange', visibility);
     };
-  }, [engine, frequency, running]);
+    document.addEventListener('visibilitychange', stopWhenHidden);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', stopWhenHidden);
+    };
+  }, [running, engine, sources, damping, power]);
 
   async function load() {
-    loading.current?.abort();
-    const controller = new AbortController();
-    loading.current = controller;
-    setState('loading');
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
+    setStatus('loading');
     try {
-      const response = await fetch(beacon, {
-        signal: controller.signal,
+      const result = await fetch(waveModule, {
+        signal: request.signal,
         credentials: 'omit',
       });
-      if (!response.ok) throw new Error('WASM indisponible');
+      if (!result.ok) throw new Error('WASM');
       const { instance } = await WebAssembly.instantiate(
-        await response.arrayBuffer(),
+        await result.arrayBuffer(),
       );
       const advance = instance.exports.advance;
-      if (typeof advance !== 'function' || advance(0, 0.5, 0.5) !== 0.25)
-        throw new Error('Contrat de simulation invalide');
-      if (controller.signal.aborted) return;
+      if (typeof advance !== 'function' || advance(1, 1, 1, 1, 0, 0.5) !== 1)
+        throw new Error('WASM');
+      if (request.signal.aborted) return;
       setEngine(() => advance as Advance);
-      setState('idle');
+      setStatus('idle');
     } catch {
-      if (!controller.signal.aborted) setState('error');
+      if (!request.signal.aborted) setStatus('error');
     }
   }
 
-  const { x, y } = orbitCoordinates(phase, radius);
   return (
     <section
       className="demo-panel simulation"
       aria-labelledby="simulation-title"
     >
-      <h2 id="simulation-title">
-        {local('Balise orbitale', 'Orbital beacon')}
-      </h2>
-      <svg
-        viewBox="-110 -70 220 140"
+      <h2 id="simulation-title">{local('Champ d’ondes', 'Wave field')}</h2>
+      <canvas
+        ref={canvas}
+        width={width}
+        height={height}
         role="img"
         aria-label={local(
-          'Schéma de la balise en orbite',
-          'Diagram of the orbiting beacon',
+          'Champ d’ondes cyan et violet',
+          'Cyan and violet wave field',
         )}
-      >
-        <ellipse
-          rx={radius}
-          ry={0.55 * radius}
-          fill="none"
-          stroke="#7199c1"
-          strokeDasharray="2 3"
-        />
-        <circle r="13" fill="#657eb2" />
-        <circle cx={x} cy={y} r="4" fill="#a5f5ff" />
-      </svg>
+      />
       <p role="status">
-        {state === 'loading'
+        {status === 'loading'
           ? local('Chargement du moteur…', 'Loading engine…')
-          : state === 'error'
+          : status === 'error'
             ? local(
                 'Simulation indisponible. Le cours reste accessible.',
                 'Simulation unavailable. You can still read the lesson.',
               )
             : engine
               ? local('Moteur WebAssembly chargé', 'WebAssembly engine loaded')
-              : local(
-                  'Moteur WebAssembly · 1.0.0',
-                  'WebAssembly engine · 1.0.0',
-                )}
+              : 'WebAssembly · 1.0.0'}
       </p>
       {!engine ? (
-        <button disabled={state === 'loading'} onClick={() => void load()}>
-          {state === 'error'
+        <button disabled={status === 'loading'} onClick={() => void load()}>
+          {status === 'error'
             ? local('Réessayer', 'Retry')
             : local('Charger la simulation', 'Load simulation')}
         </button>
@@ -116,15 +179,19 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
           <div className="demo-actions">
             <button
               onClick={() => {
+                if (!running) {
+                  tick(engine, sources, damping, power);
+                  onObserved();
+                }
                 setRunning(!running);
-                if (!running) onObserved();
               }}
             >
               {running ? 'Pause' : local('Démarrer', 'Start')}
             </button>
             <button
+              disabled={running}
               onClick={() => {
-                setPhase((value) => engine(value, 0.1, frequency) % 1);
+                tick(engine, sources, damping, power);
                 onObserved();
               }}
             >
@@ -133,35 +200,52 @@ export function Simulation({ onObserved }: { onObserved: () => void }) {
             <button
               onClick={() => {
                 setRunning(false);
-                setPhase(0);
-                setRadius(58);
-                setFrequency(0.35);
+                field.current = {
+                  current: createGrid(),
+                  previous: createGrid(),
+                  frame: 0,
+                };
+                render();
               }}
             >
-              {local('Réinitialiser la simulation', 'Reset simulation')}
+              {local('Effacer le champ', 'Clear field')}
             </button>
           </div>
           <label>
-            {local('Rayon ·', 'Radius ·')} {radius}
+            {local('Sources', 'Sources')}
+            <select
+              value={sources}
+              onChange={(event) =>
+                setSources(Number(event.currentTarget.value))
+              }
+            >
+              <option value={1}>{local('Une émission', 'One emitter')}</option>
+              <option value={2}>
+                {local('Deux émissions', 'Two emitters')}
+              </option>
+            </select>
+          </label>
+          <label>
+            {local('Amplitude', 'Amplitude')} · {power.toFixed(1)}
             <input
               type="range"
-              min="25"
-              max="90"
-              value={radius}
-              onChange={(event) => setRadius(event.currentTarget.valueAsNumber)}
+              min="0.5"
+              max="3"
+              step="0.1"
+              value={power}
+              onChange={(event) => setPower(event.currentTarget.valueAsNumber)}
             />
           </label>
           <label>
-            {local('Fréquence ·', 'Frequency ·')} {frequency.toFixed(2)}{' '}
-            {local('cycle/s', 'cycles/sec')}
+            {local('Amortissement', 'Damping')} · {damping.toFixed(3)}
             <input
               type="range"
-              min="0.05"
-              max="1"
-              step="0.05"
-              value={frequency}
+              min="0.9"
+              max="0.995"
+              step="0.005"
+              value={damping}
               onChange={(event) =>
-                setFrequency(event.currentTarget.valueAsNumber)
+                setDamping(event.currentTarget.valueAsNumber)
               }
             />
           </label>

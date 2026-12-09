@@ -87,7 +87,7 @@ export function affectsShowcase(paths) {
   return (
     paths === null ||
     paths.some((path) =>
-      /^(?:apps\/showcase\/|packages\/(?:ui|simulation-sdk)\/|infrastructure\/showcase\/|apps\/web\/public\/visual\/(?:galaxy\/survey\.webp$|planets\/world-(?:07-(?:mobile|portrait)|12-mobile)\.webp$)|apps\/web\/src\/(?:campaign\/(?:use-chart-camera|use-reduced-motion|galaxy-model|model)|settings\/local-preferences)\.ts$|tooling\/simulation\/changes\.mjs$|\.github\/workflows\/showcase\.yml$|\.dockerignore$|\.nvmrc$|package\.json$|tsconfig\.base\.json$|eslint\.config\.js$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
+      /^(?:apps\/showcase\/|packages\/(?:ui|simulation-sdk)\/|infrastructure\/showcase\/|apps\/web\/public\/visual\/(?:galaxy\/survey\.webp$|planets\/world-(?:[0-9]{2}-mobile|07-portrait)\.webp$)|apps\/web\/src\/audio\/|apps\/web\/src\/(?:campaign\/(?:use-chart-camera|use-reduced-motion|galaxy-model|model)|settings\/local-preferences)\.ts$|tooling\/simulation\/changes\.mjs$|\.github\/workflows\/showcase\.yml$|\.dockerignore$|\.nvmrc$|package\.json$|tsconfig\.base\.json$|eslint\.config\.js$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
         path,
       ),
     )
