@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   affectsPlatform,
+  affectsShowcase,
   affectsSimulations,
   changedPaths,
   selectBuilds,
@@ -157,5 +158,72 @@ it('sélectionne l’identifiant du tag de publication et refuse les autres form
     'sim/exp-001/v1.0.0/test',
   ]) {
     expect(() => taggedProject(tag)).toThrow('Tag attendu');
+  }
+});
+
+it.each([
+  ['apps/showcase/src/main.tsx', false, true],
+  ['infrastructure/showcase/compose.yml', false, true],
+  ['.github/workflows/showcase.yml', false, true],
+  ['apps/api/src/server.ts', true, false],
+  ['apps/web/src/campaign/campaign.tsx', true, false],
+  ['apps/web/src/campaign/use-chart-camera.ts', true, true],
+  ['apps/web/public/visual/planets/world-07-mobile.webp', true, true],
+  ['apps/web/public/visual/planets/world-08-mobile.webp', true, false],
+  ['packages/ui/src/tokens.css', true, true],
+  ['packages/simulation-sdk/src/index.ts', true, true],
+  ['docs/STATUS.md', false, false],
+])('filtre les consommateurs de %s', (path, platform, showcase) => {
+  expect(affectsPlatform([path])).toBe(platform);
+  expect(affectsShowcase([path])).toBe(showcase);
+});
+
+it('isole les importeurs du verrou et conserve les changements partagés', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'sa-lock-scope-'));
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  function commit({ api = 1, showcase = 1, shared = 1 }) {
+    writeFileSync(
+      join(cwd, 'pnpm-lock.yaml'),
+      `lockfileVersion: '9.0'\n\nimporters:\n\n  apps/api:\n    version: ${api}\n\n  apps/showcase:\n    version: ${showcase}\n\n  packages/ui: {}\n\nsnapshots:\n\n  package@${shared}: {}\n`,
+    );
+    git('add', 'pnpm-lock.yaml');
+    git(
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'user.name=Test',
+      'commit',
+      '-m',
+      'Fixture',
+    );
+    return git('rev-parse', 'HEAD');
+  }
+  try {
+    git('init');
+    const before = commit({});
+    const showcase = commit({ showcase: 2 });
+    expect(changedPaths({ before, head: showcase, cwd })).toEqual([]);
+    expect(
+      changedPaths({ before, head: showcase, cwd, scope: 'showcase' }),
+    ).toEqual(['pnpm-lock.yaml']);
+    const api = commit({ showcase: 2, api: 2 });
+    expect(changedPaths({ before: showcase, head: api, cwd })).toEqual([
+      'pnpm-lock.yaml',
+    ]);
+    expect(
+      changedPaths({ before: showcase, head: api, cwd, scope: 'showcase' }),
+    ).toEqual([]);
+    const shared = commit({ showcase: 2, api: 2, shared: 2 });
+    for (const scope of ['showcase', undefined])
+      expect(changedPaths({ before: api, head: shared, cwd, scope })).toEqual([
+        'pnpm-lock.yaml',
+      ]);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
 });

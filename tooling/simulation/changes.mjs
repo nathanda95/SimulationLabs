@@ -1,6 +1,41 @@
 import { execFileSync } from 'node:child_process';
 
-export function changedPaths({ before, head, pullRequest = false, cwd }) {
+const showcaseImporters = new Set([
+  '.',
+  'apps/showcase',
+  'packages/simulation-sdk',
+  'packages/ui',
+]);
+
+function scopedLockfile(lockfile, scope) {
+  const match = /^importers:\n([\s\S]*?)(?=^\S|(?![\s\S]))/m.exec(lockfile);
+  if (!match) return lockfile;
+  const importers = match[1].replace(
+    /^ {2}([^\s:]+):(?: \{\})?\n(?:^ {4}[^\n]*\n|^\n)*/gm,
+    (entry, name) =>
+      (
+        scope === 'showcase'
+          ? showcaseImporters.has(name)
+          : name !== 'apps/showcase'
+      )
+        ? entry
+        : '',
+  );
+  return (
+    lockfile.slice(0, match.index) +
+    'importers:\n' +
+    importers +
+    lockfile.slice(match.index + match[0].length)
+  );
+}
+
+export function changedPaths({
+  before,
+  head,
+  pullRequest = false,
+  cwd,
+  scope,
+}) {
   const sha = /^[0-9a-f]{40}$/;
   if (!sha.test(before ?? '') || !sha.test(head ?? '') || /^0+$/.test(before))
     return null;
@@ -13,9 +48,24 @@ export function changedPaths({ before, head, pullRequest = false, cwd }) {
     });
   try {
     const base = pullRequest ? git('merge-base', before, head).trim() : before;
-    return git('diff', '--name-only', '--no-renames', '-z', base, head, '--')
+    const paths = git(
+      'diff',
+      '--name-only',
+      '--no-renames',
+      '-z',
+      base,
+      head,
+      '--',
+    )
       .split('\0')
       .filter(Boolean);
+    if (paths.includes('pnpm-lock.yaml')) {
+      const oldLock = git('show', `${base}:pnpm-lock.yaml`);
+      const newLock = git('show', `${head}:pnpm-lock.yaml`);
+      if (scopedLockfile(oldLock, scope) === scopedLockfile(newLock, scope))
+        return paths.filter((path) => path !== 'pnpm-lock.yaml');
+    }
+    return paths;
   } catch {
     return null;
   }
@@ -26,9 +76,20 @@ export function affectsPlatform(paths) {
     paths === null ||
     paths.some(
       (path) =>
-        !/^(?:content\/pedagogical\/|tooling\/content\/|\.github\/workflows\/content\.yml$|experiences\/|templates\/|tooling\/simulation\/|docs\/|\.github\/workflows\/simulations\.yml$)/.test(
+        !/^(?:apps\/showcase\/|infrastructure\/showcase\/|\.github\/workflows\/showcase\.yml$|content\/pedagogical\/|tooling\/content\/|\.github\/workflows\/content\.yml$|experiences\/|templates\/|tooling\/simulation\/|docs\/|\.github\/workflows\/simulations\.yml$)/.test(
           path,
         ),
+    )
+  );
+}
+
+export function affectsShowcase(paths) {
+  return (
+    paths === null ||
+    paths.some((path) =>
+      /^(?:apps\/showcase\/|packages\/(?:ui|simulation-sdk)\/|infrastructure\/showcase\/|apps\/web\/public\/visual\/(?:galaxy\/survey\.webp$|planets\/world-(?:07-(?:mobile|portrait)|12-mobile)\.webp$)|apps\/web\/src\/(?:campaign\/(?:use-chart-camera|use-reduced-motion|galaxy-model|model)|settings\/local-preferences)\.ts$|tooling\/simulation\/changes\.mjs$|\.github\/workflows\/showcase\.yml$|\.dockerignore$|\.nvmrc$|package\.json$|tsconfig\.base\.json$|eslint\.config\.js$|pnpm-(?:lock\.yaml|workspace\.yaml)$)/.test(
+        path,
+      ),
     )
   );
 }

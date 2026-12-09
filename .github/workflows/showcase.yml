@@ -1,0 +1,79 @@
+name: Showcase
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      showcase: ${{ steps.classify.outputs.showcase }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: classify
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          import { affectsShowcase, changedPaths } from './tooling/simulation/changes.mjs';
+          const paths = changedPaths({ before: process.env.BEFORE, head: process.env.HEAD_SHA, pullRequest: process.env.EVENT === 'pull_request', scope: 'showcase' });
+          appendFileSync(process.env.GITHUB_OUTPUT, `showcase=${affectsShowcase(paths)}\n`);
+          JS
+
+  verify:
+    needs: changes
+    if: needs.changes.outputs.showcase == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @simulation-academy/showcase typecheck
+      - run: pnpm exec eslint apps/showcase infrastructure/showcase tooling/simulation/changes.mjs --max-warnings 0
+      - run: pnpm exec vitest run tooling/simulation/changes.test.mjs
+      - run: docker build --file infrastructure/showcase/Dockerfile --tag showcase-check .
+      - run: infrastructure/showcase/smoke.sh showcase-check
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'nathanda95/SimulationLabs'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Publier l’image versionnée
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/nathanda95/simulationlabs-showcase
+        run: |
+          docker build --file infrastructure/showcase/Dockerfile \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --tag "${IMAGE}:sha-${GITHUB_SHA}" .
+          infrastructure/showcase/smoke.sh "${IMAGE}:sha-${GITHUB_SHA}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "${IMAGE}:sha-${GITHUB_SHA}"
+          image_ref=$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:sha-${GITHUB_SHA}")
+          [[ "$image_ref" =~ ^ghcr\.io/nathanda95/simulationlabs-showcase@sha256:[a-f0-9]{64}$ ]]
+          printf '\x60%s\x60\n' "$image_ref" >> "$GITHUB_STEP_SUMMARY"

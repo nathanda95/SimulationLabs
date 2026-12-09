@@ -1,0 +1,16 @@
+{
+  "illustrations": {
+    "galaxy": "99a5cf935820ca1e358a82bf0588af3f512143e7c7c6ab6a8648a6528b030698",
+    "system": "e2306b36ecd01cd606e92b17fad0eee6241adf62d6aedb5c1031dfc3adccb908",
+    "survey": "2952ea1d99d2282e1f777ca41d7cda8fa0c1b05a92814693b91cb2c1dd342654",
+    "world-07-mobile": "7b6f1889dc0e2db7bf320fc6a95d94952cffd03186c57e48f8fbc4630b3f67a5",
+    "world-07-portrait": "38afa261abcbca40918f6ff5beaa559fe0d35ebddb05818b6778b6a1fa205f90",
+    "world-12-mobile": "b219b8c466ebf9cd9fe3c882812ac726bffc521b3a068b3a550d9f40b39e1c9e"
+  },
+  "simulations": {
+    "orbital-beacon-1.0.0": {
+      "sha256": "035814c84b52f40523f94bd1cc9dfbec41cf71606fa19f7ff621ce660184843a",
+      "source": "apps/showcase/src/demo/orbital-beacon-1.0.0.wat"
+    }
+  }
+}

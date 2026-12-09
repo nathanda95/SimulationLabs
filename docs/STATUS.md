@@ -57,7 +57,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SHOW-001 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-002 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-004 | pending | Isolation et publication indépendante |
+| SHOW-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-005 | pending | FR/EN, SEO et valorisation professionnelle |
 
 ## Journal
@@ -637,3 +637,10 @@ Le Product Owner valide la séparation entre l’Académie privée et `showcase.
 - La nouvelle entrée statique `/etude-de-cas/` présente l’origine du projet, le monorepo, les frontières d’exécution et de données, la compilation des simulations, les trois chaînes de livraison et les décisions d’ingénierie. Les perspectives sont distinguées des réalisations. La vitrine conserve l’accès à la démo.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (73 tests) et `pnpm build` réussis. Chromium a vérifié la page, les six listes sémantiques, le clavier et la navigation à 1440, 390 et 320 px. Les sept liens vers les sources publiques ont été vérifiés au commit épinglé.
 - La [recette SHOW-003](recette/show-003/README.md) recense les sources, les captures et le parcours de validation. Ouvrir `http://127.0.0.1:4188/etude-de-cas/`. Le Product Owner valide SHOW-003 le 9 décembre 2026.
+
+### SHOW-004 — Recette isolée du 9 décembre 2026
+
+- SHOW-003 est accepté et poussé sur `main` dans `eb019b6`. Le nouveau service Showcase et l’opérateur de promotion sont dans `infrastructure/showcase/`. Le canal GitHub Actions publie une image versionnée indépendante et fournit son digest. Les filtres distinguent les modifications exclusives et partagées. Le [runbook](deployment/SHOWCASE.md) réserve la boucle locale 18082 en production.
+- Image statique vérifiée par manifeste, CSP recettée avec KaTeX et WASM, routes privées en 404, conteneur non privilégié et fixture HTTP inaccessible sur un autre bridge. La recette au registre Docker local a validé deux promotions, le rejet d’une image non saine, la restauration automatique et le retour explicite par digest.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (85 tests), `pnpm build`, build Docker, actionlint, smoke HTTP, Chromium et `git diff --check` réussis. Une première tentative a établi qu’un bridge Docker interne empêchait la liaison locale dans l’environnement de recette. Le bridge dédié sans masquerading a permis la liaison et préservé la séparation vérifiée. Le build externalise les polices pour respecter la CSP.
+- Les [preuves et captures](recette/show-004/README.md) sont locales. Le nouveau canal GHCR et sa lecture depuis Ubuntu restent à vérifier après la première publication autorisée. Le Product Owner valide SHOW-004 le 9 décembre 2026.

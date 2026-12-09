@@ -1,0 +1,26 @@
+name: simulationlabs-showcase
+
+services:
+  showcase:
+    image: ${SHOWCASE_IMAGE:?Indiquer la référence immuable Showcase}
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${SHOWCASE_PORT:-18082}:8080'
+    networks: [showcase]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 64
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+
+networks:
+  showcase:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: 'false'
