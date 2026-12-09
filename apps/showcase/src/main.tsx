@@ -19,6 +19,36 @@ const stack = [
   'WebAssembly',
 ];
 
+const authorSkills = [
+  [
+    local('Architecture logicielle', 'Software architecture'),
+    'M12 9v4m-6 3v-3h12v3M10 5h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z',
+  ],
+  [
+    local('Développement full-stack', 'Full-stack development'),
+    'm7 8-4 4 4 4m10-8 4 4-4 4m-3-10-4 12',
+  ],
+  [
+    local('DevOps et automatisation', 'DevOps and automation'),
+    'M4 4h6v6H4zM14 14h6v6h-6zM7 10v7h7',
+  ],
+  [
+    local('Conception produit', 'Product design'),
+    'M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0l-1 1H9z',
+  ],
+  [
+    local('Développement assisté par IA', 'AI-assisted development'),
+    'M5 8h14v11H5zM12 5v3M9 12v2m6-2v2',
+  ],
+  [
+    local(
+      'Validation et qualité logicielle',
+      'Validation and software quality',
+    ),
+    'm12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6zM8 12l3 3 5-6',
+  ],
+];
+
 function Showcase() {
   return (
     <>
@@ -32,6 +62,7 @@ function Showcase() {
         </a>
         <nav aria-label={local('Navigation principale', 'Main navigation')}>
           <a href="#academie">{local('L’Académie', 'The Academy')}</a>
+          <a href={pageUrl('demo')}>{local('Démonstration', 'Demo')}</a>
           <a href={pageUrl('case')}>{local('Étude de cas', 'Case study')}</a>
           <a className="source-link" href={repository}>
             GitHub <span aria-hidden="true">↗</span>
@@ -70,10 +101,16 @@ function Showcase() {
                   'A software engineering project that turns learning to build simulations into a scientific exploration campaign.',
                 )}
               </p>
-              <a className="button" href="#academie">
-                {local('Découvrir le projet', 'Explore the project')}{' '}
-                <span aria-hidden="true">↓</span>
-              </a>
+              <div className="hero-actions">
+                <a className="button" href={pageUrl('demo')}>
+                  {local('Lancer la démonstration', 'Launch the demo')}{' '}
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a className="hero-source" href={repository}>
+                  {local('Voir le code source', 'View source code')}{' '}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
             <dl
               className="facts"
@@ -177,8 +214,8 @@ function Showcase() {
               <h3>{local('Le contenu pédagogique', 'The learning content')}</h3>
               <p>
                 {local(
-                  'Le cursus prévoit 69 expériences. Le catalogue 1.0.0 a mis en ligne un premier cours. En décembre 2026, six cours du premier monde ont été vérifiés en recette éditoriale.',
-                  'The curriculum plans 69 experiments. Catalogue version 1.0.0 published the first lesson. Six lessons from the first world passed editorial acceptance testing in December 2026.',
+                  'Le cursus prévoit 69 expériences. Les cours sont publiés progressivement, en commençant par le premier monde.',
+                  'The curriculum is designed around 69 experiments. Lessons are released progressively, starting with the first world.',
                 )}
               </p>
             </article>
@@ -202,8 +239,8 @@ function Showcase() {
               </div>
               <p>
                 {local(
-                  'Les simulations compilées en WebAssembly s’exécutent dans le navigateur. L’Académie utilise une API Fastify et PostgreSQL pour conserver séparément la progression et les récompenses.',
-                  'Simulations compiled to WebAssembly run in the browser. The Academy uses a Fastify API and PostgreSQL to store progress and rewards separately.',
+                  'React et TypeScript pour l’interface, Fastify et PostgreSQL pour la progression, C++ et WebAssembly pour les simulations dans le navigateur.',
+                  'React and TypeScript for the interface, Fastify and PostgreSQL for progress, and C++ and WebAssembly for browser simulations.',
                 )}
               </p>
             </div>
@@ -240,22 +277,62 @@ function Showcase() {
             <span aria-hidden="true">→</span>
           </a>
         </section>
+        <section
+          className="frame author"
+          id="auteur"
+          aria-labelledby="author-title"
+        >
+          <h2 id="author-title">
+            {local('À propos de l’auteur', 'About the author')}
+          </h2>
+          <div className="author-card">
+            <p className="author-eyebrow">
+              {local('Derrière SimulationLabs', 'Behind SimulationLabs')}
+            </p>
+            <h3>Nathan Daligault</h3>
+            <p className="author-profile">
+              {local(
+                'Ingénieur en développement logiciel — EPITA',
+                'Software development engineer — EPITA',
+              )}
+            </p>
+            <p className="author-bio">
+              {local(
+                'Passionné par le développement logiciel, les jeux vidéo et les simulations scientifiques, j’ai conçu SimulationLabs pour transformer mon apprentissage en une véritable aventure interactive.',
+                'I’m passionate about software development, video games and scientific simulations. I designed SimulationLabs to turn my learning into an interactive adventure.',
+              )}
+            </p>
+            <ul
+              className="author-skills"
+              aria-label={local(
+                'Mes contributions au projet',
+                'My contributions to the project',
+              )}
+            >
+              {authorSkills.map(([label, icon]) => (
+                <li key={label}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={icon} />
+                  </svg>
+                  {label}
+                </li>
+              ))}
+            </ul>
+            <a className="author-link" href="https://github.com/nathanda95">
+              {local('Mon profil GitHub', 'My GitHub profile')}{' '}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
       </main>
-      <footer className="frame footer">
-        <div>
-          <h2>{local('À propos de l’auteur', 'About the author')}</h2>
-          <p>
-            {local(
-              'nathanda95 conçoit SimulationLabs pour apprendre à développer des simulations et documenter leur évolution.',
-              'nathanda95 designs and develops SimulationLabs to learn how to build simulations and document their evolution.',
-            )}
-          </p>
-        </div>
-        <a className="source-link" href={repository}>
-          {local('Consulter le dépôt GitHub', 'View the GitHub repository')}{' '}
-          <span aria-hidden="true">↗</span>
-        </a>
-      </footer>
     </>
   );
 }

@@ -87,5 +87,8 @@ Voir la [direction artistique](visual/VISUAL_DIRECTION.md) et le [guide de repri
 | [SHOW-003](tickets/SHOW-003.md) | P1 | M | Étude de cas technique | SHOW-001 |
 | [SHOW-004](tickets/SHOW-004.md) | P1 | L | Séparation, sécurité et canal de publication dédié | SHOW-001 à SHOW-003, DEP-001/002/004/005 |
 | [SHOW-005](tickets/SHOW-005.md) | P1 | M | FR/EN, SEO et valorisation professionnelle | SHOW-001 à SHOW-004 |
+| [SHOW-006](tickets/SHOW-006.md) | P1 | M | Optimisation de la landing et présentation de l’auteur | SHOW-001, SHOW-003, SHOW-005 |
+| [SHOW-007](tickets/SHOW-007.md) | P1 | XL | Démonstration immersive enrichie | SHOW-002, SHOW-004, SHOW-005, SHOW-006, VIS-001 à VIS-004 |
+| [SHOW-008](tickets/SHOW-008.md) | P1 | L | Diagrammes et étude de cas approfondie | SHOW-003, SHOW-005, SHOW-006 |
 
 Voir la [vision](showcase/SHOWCASE_VISION.md), le [guide de reprise](showcase/CODEX_START_SHOW.md) et les [statuts](STATUS.md). L’acceptation des quatre VIS s’applique à l’ensemble de la phase.

@@ -68,3 +68,7 @@ flowchart TD
 ```
 
 SHOW-002 et SHOW-003 partagent le socle SHOW-001. L’ordre recommandé figure dans la [roadmap](ROADMAP.md#v12--showcase). Les exigences de séparation s’appliquent à tous les tickets. L’absence de simulation autorisée empêche la recette WASM publiable. L’autorisation de mise en ligne intervient après l’acceptation des tickets et couvre séparément l’ajout de la route Cloudflare.
+
+### Amélioration du portfolio
+
+SHOW-006 s’appuie sur SHOW-001, SHOW-003 et SHOW-005. SHOW-007 requiert SHOW-006 accepté, le socle de démonstration et d’isolation de SHOW-002/004/005 et les quatre VIS. La provenance du nouveau WASM doit être validée avant sa publication. SHOW-008 s’appuie sur SHOW-003/005/006 et suit SHOW-007 dans l’ordre recommandé. Le parcours et les limites de publication de chaque ticket sont définis dans le [backlog](BACKLOG.md).

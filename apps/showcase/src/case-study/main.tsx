@@ -300,8 +300,8 @@ function CaseStudy() {
           <h2 id="suite-title">{local('Perspectives', 'What’s next')}</h2>
           <p>
             {local(
-              'Le prochain jalon consiste à publier Showcase sur son domaine dédié et à vérifier son affichage dans les moteurs et les liens de partage.',
-              'The next milestone is publishing Showcase on its own domain and verifying how it appears in search and shared links.',
+              'Showcase est en ligne. Les prochaines évolutions visent à enrichir la démonstration interactive et à mieux illustrer les choix d’architecture.',
+              'Showcase is live. Future work will expand the interactive demo and illustrate the project’s architectural decisions in more detail.',
             )}
           </p>
         </section>

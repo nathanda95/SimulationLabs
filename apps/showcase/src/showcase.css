@@ -438,3 +438,106 @@ figcaption span {
   flex-wrap: wrap;
   row-gap: 0.55rem;
 }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.15rem;
+  margin-top: 1.4rem;
+}
+.hero-actions .button {
+  margin: 0;
+}
+.hero-source {
+  color: #d3ecff;
+  font-weight: 650;
+  text-underline-offset: 0.24em;
+}
+.author {
+  border-top: 1px solid #303c56;
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem);
+}
+.author > h2 {
+  margin-bottom: 1.15rem;
+}
+.author-card {
+  max-width: 790px;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #2b3b50;
+  border-radius: var(--sa-radius-lg);
+  background: #0a101a;
+}
+.author-eyebrow {
+  color: var(--sa-primary);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.author-card h3 {
+  margin-block: 0.65rem;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+}
+.author-profile {
+  color: #b7a0fd;
+}
+.author-bio {
+  margin-top: 0.75rem;
+  color: #c6d3e4;
+}
+.author-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 1rem 0 0.8rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid #303c56;
+  list-style: none;
+}
+.author-skills li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--sa-radius-md);
+  background: #111b2b;
+  color: #dce5f2;
+  font-size: 0.86rem;
+}
+.author-skills svg {
+  flex: 0 0 1rem;
+  color: var(--sa-primary);
+}
+.author-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border: 1px solid #53667f;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.author-link:hover {
+  background: #17243a;
+}
+@media (max-width: 700px) {
+  .hero-actions {
+    margin-top: 1rem;
+  }
+}
+@media (max-width: 520px) {
+  .author-skills {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 365px) {
+  .hero-inner {
+    padding-top: 205px;
+  }
+  .hero-planet {
+    top: 96px;
+  }
+}

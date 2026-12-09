@@ -59,6 +59,9 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SHOW-003 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-004 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-005 | accepted | Validation du Product Owner le 9 décembre 2026 |
+| SHOW-006 | accepted | Validation du Product Owner le 9 décembre 2026 |
+| SHOW-007 | pending | Démonstration immersive enrichie |
+| SHOW-008 | pending | Étude de cas approfondie |
 
 ## Journal
 ### Initialisation du kit
@@ -651,3 +654,13 @@ Le Product Owner valide la séparation entre l’Académie privée et `showcase.
 - Vitrine, étude de cas et démo sont disponibles en FR et EN. Le sélecteur conserve l’ancre ou l’étape courante et les deux langues partagent la progression fictive locale. Les métadonnées sont statiques. Le sitemap énumère quatre pages indexables et les deux entrées de démo portent `noindex,follow`. La carte de partage utilise les assets VIS et un texte alternatif localisé.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (86 tests), `pnpm build`, build Docker et smoke HTTP réussis. Vérifications Chromium à 320, 390 et 1440 px, clavier, mouvement réduit, contraste du sélecteur, HTML sans JavaScript, parcours bilingue sous CSP et mesures locales avec gzip. La [recette SHOW-005](recette/show-005/README.md) réunit les captures, la carte de lien et les données de mesure.
 - Aperçu Docker à `http://127.0.0.1:18084/`. L’indexabilité réelle et le rendu par LinkedIn seront contrôlés après la mise en ligne autorisée. Le Product Owner valide SHOW-005 le 9 décembre 2026.
+
+### SHOW-006 — Optimisation de la landing
+
+Le Product Owner a confirmé l’ouverture de Showcase. La recette de production a vérifié les pages FR et EN, le WASM, le sitemap et le maintien de Cloudflare Access sur les origines privées.
+
+Le hero affiche les liens démo et source. La navigation comprend la démo, la section Auteur présente Nathan Daligault et les perspectives reflètent la mise en ligne. Le cursus conserve les 69 expériences prévues et indique la publication progressive des cours. Le hero renvoie vers le dépôt GitHub. La carte Auteur reprend la référence du Product Owner et renvoie vers le profil GitHub public demandé.
+
+`pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (86 tests), `pnpm build`, build Docker, smoke HTTP et `git diff --check` réussis. Chromium a couvert FR et EN à 1440, 390 et 320 px, liens, clavier, focus, mouvement réduit et absence d’appel privé. La [recette SHOW-006](recette/show-006/README.md) contient les captures et la procédure. L’aperçu final est à `http://127.0.0.1:4188/`. SHOW-007 et SHOW-008 restent en attente.
+
+Après retour sur la section Auteur, la carte FR/EN et ses six contributions ont été recettées à 1440, 390 et 320 px. Les captures Auteur ont été renouvelées. Le lint Showcase, le typecheck et le build ciblés repassent.

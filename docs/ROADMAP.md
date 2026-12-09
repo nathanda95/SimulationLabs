@@ -32,3 +32,11 @@ Ordre recommandé après acceptation de VIS-001 à VIS-004
 5. [SHOW-005](tickets/SHOW-005.md) — Langues, SEO et présentation professionnelle.
 
 L’ouverture publique intervient après la recette des cinq tickets et sur autorisation explicite. Le [cadrage validé](showcase/SHOWCASE_VISION.md) fixe le nouveau domaine et la séparation avec l’Académie.
+
+### Amélioration du portfolio après mise en ligne
+
+1. [SHOW-006](tickets/SHOW-006.md) — Accès à la démo et présentation de l’auteur.
+2. [SHOW-007](tickets/SHOW-007.md) — Réemploi des fonctionnalités de l’Académie dans une démo enrichie.
+3. [SHOW-008](tickets/SHOW-008.md) — Étude de cas et diagrammes.
+
+La première version est publique. Attendre la validation de SHOW-006 avant de lancer SHOW-007 et l’autorisation explicite avant tout push ou déploiement.
