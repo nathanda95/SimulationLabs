@@ -61,7 +61,7 @@ MVP SA-001 à SA-015 accepté. Cadrage de la phase production et simulations val
 | SHOW-005 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-006 | accepted | Validation du Product Owner le 9 décembre 2026 |
 | SHOW-007 | accepted | Validation du Product Owner le 9 décembre 2026 |
-| SHOW-008 | pending | Étude de cas approfondie |
+| SHOW-008 | accepted | Validation du Product Owner le 10 décembre 2026 |
 
 ## Journal
 ### Initialisation du kit
@@ -672,3 +672,11 @@ SHOW-006 est accepté et poussé sur `main` dans `8dedfa6`. Le workflow Showcase
 Showcase affiche les douze portraits et partage la cinématique de voyage avec l’Académie. La démo FR/EN propose un système complet, un accès direct à une simulation indépendante de champ d’ondes, une récompense fictive et un musée comparant deux configurations. Les autres activités servent à montrer les états et les prérequis. Le module et ses ressources sont contrôlés par le manifeste d’image.
 
 Formatage, lint, contrôle des types, build, 86 tests Vitest, 9 tests PostgreSQL et 7 parcours Playwright réussis. Le smoke HTTP, le build Docker et la recette Chromium Showcase ont vérifié l’accès direct, les routes verrouillées, la simulation, la progression locale et les erreurs. Le test éditorial Playwright conserve sa fixture dédiée. Voir la [recette SHOW-007](recette/show-007/README.md) pour les captures, la vidéo, le digest et les mesures. Aperçu local sur `http://127.0.0.1:4188/demo/`.
+
+### SHOW-008 — Refonte de l’étude de cas
+
+SHOW-007 est accepté et poussé sur `main` dans `d786cf4`. Les workflows Showcase, CI et Simulations sont réussis. L’étude de cas reste locale.
+
+La page FR/EN présente les frontières du monorepo, la compilation native et WebAssembly, les quatre chaînes de livraison et quatre décisions détaillées. Les flux sont structurés en HTML, les ancres et le sélecteur de langue restent en place, et les onze références publiques ont été vérifiées au commit épinglé.
+
+Formatage, lint, typecheck, 86 tests Vitest, build, build Docker, smoke HTTP et `git diff --check` réussis. Chromium a couvert les deux langues à 1440, 390 et 320 px, le clavier, les diagrammes et le retour vers la démo. Voir les [captures et la recette](recette/show-008/README.md). L’aperçu est à `http://127.0.0.1:4188/etude-de-cas/`. Le Product Owner valide SHOW-008 le 10 décembre 2026.

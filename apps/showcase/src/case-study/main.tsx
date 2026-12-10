@@ -4,121 +4,40 @@ import '@fontsource-variable/space-grotesk/wght.css';
 import '@simulation-academy/ui/tokens.css';
 import '../showcase.css';
 import { LanguageSwitch, local, pageUrl } from '../language';
+import {
+  academy,
+  decisions,
+  decisionLabels,
+  delivery,
+  repository,
+  showcase,
+  source,
+} from './content';
 import './case-study.css';
 
-const repository = 'https://github.com/nathanda95/SimulationLabs';
-const reference = `${repository}/blob/71d489aa662c804d2f144c4a8860386cc3c3ad75/`;
-
-const views = [
-  {
-    title: local('Académie privée', 'Private Academy'),
-    nodes: [
-      local('Interface React', 'React interface'),
-      local('API Fastify', 'Fastify API'),
-      'PostgreSQL',
-    ],
-    description: local(
-      'L’interface lit le catalogue et envoie les validations à l’API. PostgreSQL conserve les sessions, la progression et les récompenses.',
-      'The interface reads the catalogue and submits validations to the API. PostgreSQL stores sessions, progress and rewards.',
-    ),
-  },
-  {
-    title: local('Simulation dans l’Académie', 'Simulation in the Academy'),
-    nodes: [
-      local('Atelier React', 'React workshop'),
-      local('Lecteur isolé', 'Isolated player'),
-      local('Bundle WebAssembly', 'WebAssembly bundle'),
-    ],
-    description: local(
-      'L’atelier sélectionne une version disponible dans le registre. Le bundle s’exécute dans le navigateur, dans une iframe d’origine distincte.',
-      'The workshop selects a version from the registry. The bundle runs in the browser in a separate-origin iframe.',
-    ),
-  },
-  {
-    title: 'Showcase',
-    nodes: [
-      local('Site statique', 'Static site'),
-      local('Données fictives', 'Fictional data'),
-      local('Stockage navigateur', 'Browser storage'),
-    ],
-    description: local(
-      'La vitrine et sa démo ont leurs propres ressources. La progression fictive reste sur le navigateur du visiteur.',
-      'The showcase and demo have their own resources. Demo progress stays in the visitor’s browser.',
-    ),
-  },
-];
-
-const pipelines = [
-  {
-    title: local('Plateforme', 'Platform'),
-    nodes: [
-      local('Contrôles qualité et navigateur', 'Quality and browser checks'),
-      local('Images Web et API', 'Web and API images'),
-      local('Promotion de la paire', 'Joint promotion'),
-    ],
-    description: local(
-      'La CI vérifie puis publie les deux images ensemble. Sur l’hôte auto-hébergé, la récupération est sortante et la promotion attend les contrôles de santé. La version précédente peut être restaurée lorsque la compatibilité des données le permet.',
-      'CI verifies and publishes the two images together. The self-hosted server pulls releases and promotes them after health checks. It can restore the previous version when the data remains compatible.',
-    ),
-    source: '.github/workflows/ci.yml',
-    label: local('Workflow plateforme', 'Platform workflow'),
-  },
-  {
-    title: 'Simulations',
-    nodes: [
-      local('Manifeste et sélection', 'Manifest and selection'),
-      local('Build C++ natif ou Web', 'Native or Web C++ build'),
-      local('Bundle par version', 'Versioned bundle'),
-    ],
-    description: local(
-      'L’outillage découvre les projets auprès de leurs manifestes et choisit les cibles concernées. CMake construit les projets selon la cible et Emscripten produit le bundle Web. Un tag admissible identifie la version à publier. Le registre conserve une référence immuable par digest.',
-      'The tooling discovers projects from their manifests and selects the affected targets. CMake builds each target and Emscripten produces the Web bundle. An eligible tag identifies the version to publish. The registry stores an immutable reference by digest.',
-    ),
-    source: 'docs/experiences/BUILD_CONTRACT.md',
-    label: local('Contrat de compilation', 'Build contract'),
-  },
-  {
-    title: local('Contenus', 'Learning content'),
-    nodes: [
-      local(
-        'Catalogue et fichiers éditoriaux',
-        'Catalogue and editorial files',
-      ),
-      local('Validation du paquet', 'Package validation'),
-      local('Activation approuvée', 'Approved activation'),
-    ],
-    description: local(
-      'Les métadonnées, le Markdown et les illustrations suivent un canal distinct. La promotion du contenu approuvé vérifie sa compatibilité avec la version déployée.',
-      'Metadata, Markdown and illustrations use a separate delivery channel. Promoting approved content checks compatibility with the deployed application.',
-    ),
-    source: 'docs/content/CONTENT_CONTRACT.md',
-    label: local('Contrat éditorial', 'Editorial contract'),
-  },
-];
-
-function Diagram({
-  title,
-  nodes,
-  description,
-}: {
-  title: string;
-  nodes: string[];
-  description: string;
-}) {
+function Flow({ label, steps }: { label: string; steps: string[] }) {
   return (
-    <figure className="case-diagram">
-      <figcaption>{title}</figcaption>
-      <ol aria-label={local(`Étapes — ${title}`, `Steps — ${title}`)}>
-        {nodes.map((node) => (
-          <li key={node}>{node}</li>
-        ))}
-      </ol>
-      <p>{description}</p>
-    </figure>
+    <ol className="case-flow" aria-label={label} role="list">
+      {steps.map((step, index) => (
+        <li key={step}>
+          {index > 0 && <span className="flow-arrow" aria-hidden="true" />}
+          <span className="flow-node">{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Reference({ path, label }: { path: string; label: string }) {
+  return (
+    <a className="case-source" href={source(path)}>
+      {label} <span aria-hidden="true">↗</span>
+    </a>
   );
 }
 
 function CaseStudy() {
+  const arena = local('Académie privée', 'Private Academy');
   return (
     <>
       <a className="skip" href="#contenu">
@@ -140,7 +59,6 @@ function CaseStudy() {
           <LanguageSwitch page="case" />
         </nav>
       </header>
-
       <main id="contenu" tabIndex={-1}>
         <section className="case-hero" aria-labelledby="titre">
           <div className="frame">
@@ -154,8 +72,8 @@ function CaseStudy() {
             </h1>
             <p className="case-intro">
               {local(
-                'SimulationLabs est né d’un objectif d’apprentissage personnel : concevoir des simulations, observer leurs résultats et documenter leur évolution. Simulation Academy organise ce travail en missions, expériences et défis de synthèse.',
-                'SimulationLabs began as a personal learning project: design simulations, observe their results and document how they evolve. Simulation Academy structures that work into missions, experiments and capstone challenges.',
+                'SimulationLabs transforme un apprentissage personnel en campagne scientifique. L’enjeu est de relier des simulations C++ jouables dans le navigateur à un cursus capable de suivre et de valider la progression.',
+                'SimulationLabs turns a personal learning project into a scientific campaign. The challenge is to connect C++ simulations that run in the browser with a curriculum that can track and validate progress.',
               )}
             </p>
             <nav
@@ -165,6 +83,9 @@ function CaseStudy() {
               )}
             >
               <a href="#architecture">Architecture</a>
+              <a href="#compilation">
+                {local('Compilation', 'Build pipeline')}
+              </a>
               <a href="#livraison">{local('Livraison', 'Delivery')}</a>
               <a href="#decisions">{local('Décisions', 'Decisions')}</a>
             </nav>
@@ -178,132 +99,214 @@ function CaseStudy() {
         >
           <h2 id="architecture-title">
             {local(
-              'Trois parcours, des responsabilités distinctes',
-              'Three paths with distinct responsibilities',
+              'Un monorepo, deux applications',
+              'One monorepo, two applications',
             )}
           </h2>
           <p>
             {local(
-              'Un monorepo pnpm regroupe les applications, les contrats TypeScript, les composants d’interface, le SDK et l’outillage de compilation. L’Académie utilise React et Vite côté navigateur, Fastify pour les règles métier et PostgreSQL avec Drizzle pour la persistance.',
-              'A pnpm monorepo brings together the applications, TypeScript contracts, UI components, SDK and build tooling. The Academy uses React and Vite in the browser, Fastify for business rules, and PostgreSQL with Drizzle for persistence.',
+              'Les applications partagent des composants et des outils au moment du build. Les sessions, la progression et les données de l’Académie restent dans son environnement privé.',
+              'The applications share components and tooling at build time. Academy sessions, progress and data stay in its private environment.',
             )}
           </p>
-          <div className="case-diagrams">
-            {views.map((view) => (
-              <Diagram key={view.title} {...view} />
-            ))}
+          <figure className="case-figure boundary">
+            <figcaption className="boundary-origin">
+              <strong>Monorepo pnpm</strong>
+              <span>
+                {local(
+                  'Interface partagée · Contrats TypeScript · SDK · Outillage',
+                  'Shared UI · TypeScript contracts · SDK · Tooling',
+                )}
+              </span>
+            </figcaption>
+            <div className="boundary-branches">
+              <div className="boundary-lane" data-lane="academy">
+                <h3>{arena}</h3>
+                <Flow label={arena} steps={academy} />
+                <p>
+                  {local(
+                    'L’atelier sélectionne une version de simulation dans le registre. Le bundle s’exécute dans le navigateur sur une origine dédiée.',
+                    'The workshop selects a simulation version from the registry. The bundle runs in the browser on a dedicated origin.',
+                  )}
+                </p>
+              </div>
+              <div className="boundary-lane" data-lane="showcase">
+                <h3>Showcase</h3>
+                <Flow label="Showcase" steps={showcase} />
+                <p>
+                  {local(
+                    'Le navigateur charge une application statique et un WASM de démonstration. La validation fictive ne transmet aucune donnée à l’Académie.',
+                    'The browser loads a static application and a demo WASM module. Fictional validation sends no data to the Academy.',
+                  )}
+                </p>
+              </div>
+            </div>
+          </figure>
+          <Reference
+            path="docs/adr/0004-monorepo-experiences.md"
+            label={local('Décision de monorepo', 'Monorepo decision')}
+          />
+        </section>
+
+        <section
+          id="compilation"
+          className="case-band"
+          aria-labelledby="compilation-title"
+        >
+          <div className="frame case-section">
+            <h2 id="compilation-title">
+              {local(
+                'Un projet C++, deux cibles',
+                'One C++ project, two targets',
+              )}
+            </h2>
+            <p>
+              {local(
+                'Le planificateur découvre les manifestes, contrôle les identifiants de projet et de monde, puis sélectionne les cibles concernées. Pour un projet prêt à être publié, ces identifiants doivent correspondre à un nœud du catalogue de production.',
+                'The planner discovers manifests, checks project and world identifiers, then selects the affected targets. A project ready to publish must match a node in the production catalogue.',
+              )}
+            </p>
+            <figure className="case-figure boundary">
+              <figcaption className="boundary-origin">
+                <strong>simulation.json</strong>
+                <span>
+                  {local(
+                    'Identité du projet · Cibles · Sources C++ / CMake',
+                    'Project identity · Targets · C++ / CMake source',
+                  )}
+                </span>
+              </figcaption>
+              <div className="boundary-branches">
+                <div className="boundary-lane" data-lane="academy">
+                  <h3>{local('Cible native', 'Native target')}</h3>
+                  <Flow
+                    label={local('Compilation native', 'Native build')}
+                    steps={[
+                      'GCC / Clang',
+                      local('Binaire Linux', 'Linux binary'),
+                      local('Vérifications natives', 'Native checks'),
+                    ]}
+                  />
+                </div>
+                <div className="boundary-lane" data-lane="showcase">
+                  <h3>{local('Cible navigateur', 'Browser target')}</h3>
+                  <Flow
+                    label={local(
+                      'Compilation WebAssembly',
+                      'WebAssembly build',
+                    )}
+                    steps={[
+                      'Emscripten',
+                      local(
+                        'Bundle HTML, JS et WASM',
+                        'HTML, JS and WASM bundle',
+                      ),
+                      local(
+                        'Vérification en navigateur',
+                        'Browser verification',
+                      ),
+                    ]}
+                  />
+                </div>
+              </div>
+            </figure>
+            <div className="case-links">
+              <Reference
+                path="tooling/simulation/projects.mjs"
+                label={local(
+                  'Découverte et association des projets',
+                  'Project discovery and matching',
+                )}
+              />
+              <Reference
+                path="docs/experiences/BUILD_CONTRACT.md"
+                label={local('Contrat de compilation', 'Build contract')}
+              />
+            </div>
           </div>
-          <a
-            className="case-source"
-            href={reference + 'docs/adr/0004-monorepo-experiences.md'}
-          >
-            {local('Décision de monorepo', 'Monorepo decision')}{' '}
-            <span aria-hidden="true">↗</span>
-          </a>
         </section>
 
         <section
           id="livraison"
-          className="case-band"
+          className="frame case-section"
           aria-labelledby="livraison-title"
         >
-          <div className="frame case-section">
-            <h2 id="livraison-title">
-              {local('Trois chaînes de livraison', 'Three delivery pipelines')}
-            </h2>
-            <p>
-              {local(
-                'La plateforme, les simulations et les cours évoluent à des rythmes différents. Chaque chaîne valide et versionne ses propres artefacts.',
-                'The platform, simulations and lessons evolve at different rates. Each pipeline validates and versions its own artifacts.',
-              )}
-            </p>
-            <div className="case-pipelines">
-              {pipelines.map(({ source, label, ...pipeline }) => (
-                <div key={pipeline.title}>
-                  <Diagram {...pipeline} />
-                  <a className="case-source" href={reference + source}>
-                    {label} <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              ))}
-            </div>
-            <a
-              className="case-source"
-              href={reference + 'docs/adr/0007-deploiement-sortant.md'}
-            >
-              {local('Décision d’auto-hébergement', 'Self-hosting decision')}{' '}
-              <span aria-hidden="true">↗</span>
-            </a>
+          <h2 id="livraison-title">
+            {local('Quatre chaînes de livraison', 'Four delivery pipelines')}
+          </h2>
+          <p>
+            {local(
+              'L’Académie publie la plateforme, les simulations et le contenu par trois chaînes distinctes. Showcase possède son propre canal. L’hôte récupère les artefacts versionnés depuis le registre.',
+              'The Academy releases its platform, simulations and content through three separate pipelines. Showcase has its own channel. The server pulls versioned artifacts from the registry.',
+            )}
+          </p>
+          <div className="case-pipelines">
+            {delivery.map(({ label, steps, note, path }) => (
+              <figure className="case-figure pipeline" key={path}>
+                <figcaption>{label}</figcaption>
+                <Flow label={label} steps={steps} />
+                <p>{note}</p>
+                <Reference path={path} label={`Workflow · ${label}`} />
+              </figure>
+            ))}
           </div>
+          <Reference
+            path="docs/adr/0007-deploiement-sortant.md"
+            label={local(
+              'Décision d’auto-hébergement',
+              'Self-hosting decision',
+            )}
+          />
         </section>
 
         <section
           id="decisions"
-          className="frame case-section"
+          className="case-band"
           aria-labelledby="decisions-title"
         >
-          <h2 id="decisions-title">
-            {local(
-              'Ce que l’architecture résout',
-              'What the architecture solves',
-            )}
-          </h2>
-          <div className="case-decisions">
-            <article>
-              <h3>{local('Valider un acquis', 'Validate learning')}</h3>
-              <p>
-                {local(
-                  'Une simulation qui s’exécute fournit un support d’observation. Pour valider un acquis, le serveur vérifie les critères et les prérequis, puis enregistre les récompenses dans une transaction qui évite les doublons en cas de réessai.',
-                  'A running simulation gives learners something to observe. To validate learning, the server verifies the criteria and prerequisites, then records rewards in a transaction that prevents duplicates on retries.',
-                )}
-              </p>
-              <a
-                className="case-source"
-                href={reference + 'apps/api/src/progression/routes.ts'}
-              >
-                {local('Règles de progression', 'Progression rules')}{' '}
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-            <article>
-              <h3>{local('Rejouer une version', 'Replay a version')}</h3>
-              <p>
-                {local(
-                  'Le registre identifie les bundles par digest pour retrouver une version précise dans l’atelier. L’origine distincte réserve au lecteur la surface nécessaire à l’exécution du bundle.',
-                  'The registry identifies bundles by digest so the workshop can retrieve an exact version. A separate origin isolates the player when it runs the bundle.',
-                )}
-              </p>
-              <a
-                className="case-source"
-                href={reference + 'docs/adr/0008-isolation-web.md'}
-              >
-                {local('Décision d’isolation Web', 'Web isolation decision')}{' '}
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-            <article>
-              <h3>{local('Montrer le produit', 'Show the product')}</h3>
-              <p>
-                {local(
-                  'La démo statique réemploie le rendu planétaire et propose une simulation technique explicitement autorisée. Son jeu de données et son stockage restent propres à Showcase.',
-                  'The static demo reuses the planetary rendering and runs a technical simulation explicitly approved for publication. Its data and storage belong to Showcase.',
-                )}
-              </p>
-              <a className="case-source" href={pageUrl('demo')}>
-                {local('Essayer la démo', 'Try the demo')}{' '}
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
+          <div className="frame case-section">
+            <h2 id="decisions-title">
+              {local(
+                'Les décisions derrière le produit',
+                'The decisions behind the product',
+              )}
+            </h2>
+            <div className="case-decisions">
+              {decisions.map(({ title, details, path }) => (
+                <details key={path}>
+                  <summary>{title}</summary>
+                  <dl>
+                    {details.map((detail, index) => (
+                      <div key={decisionLabels[index]}>
+                        <dt>{decisionLabels[index]}</dt>
+                        <dd>{detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Reference
+                    path={path}
+                    label={local(
+                      'Voir la source technique',
+                      'Read the technical source',
+                    )}
+                  />
+                </details>
+              ))}
+            </div>
           </div>
         </section>
         <section className="frame case-next" aria-labelledby="suite-title">
           <h2 id="suite-title">{local('Perspectives', 'What’s next')}</h2>
           <p>
             {local(
-              'Showcase est en ligne. Les prochaines évolutions visent à enrichir la démonstration interactive et à mieux illustrer les choix d’architecture.',
-              'Showcase is live. Future work will expand the interactive demo and illustrate the project’s architectural decisions in more detail.',
+              'Showcase est en ligne. L’indexation et l’aperçu des liens restent à observer sur les services de recherche et de partage.',
+              'Showcase is live. Search indexing and link previews are still to be verified on search and sharing services.',
             )}
           </p>
+          <a className="button" href={pageUrl('demo')}>
+            {local('Essayer la démo', 'Try the demo')}{' '}
+            <span aria-hidden="true">→</span>
+          </a>
         </section>
       </main>
       <footer className="frame footer">
